@@ -1,0 +1,205 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+import 'package:cached_network_image/cached_network_image.dart';
+import '../providers/discovery_providers.dart';
+import '../../../../core/router/app_router.dart';
+import '../widgets/discovery_widgets.dart';
+
+class BusinessDetailScreen extends ConsumerWidget {
+  const BusinessDetailScreen({super.key, required this.businessId});
+  final String businessId;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    // businessDetailProvider is a family provider — pass businessId as the key
+    final detail = ref.watch(businessDetailProvider(businessId));
+    final theme  = Theme.of(context);
+
+    return Scaffold(
+      body: detail.when(
+        loading: () => const _DetailSkeleton(),
+        error: (err, _) => Scaffold(
+          appBar: AppBar(),
+          body: ErrorRetryWidget(
+            message: err.toString(),
+            onRetry: () => ref.invalidate(businessDetailProvider(businessId)),
+          ),
+        ),
+        data: (business) => CustomScrollView(
+          slivers: [
+            SliverAppBar(
+              expandedHeight: 240,
+              pinned: true,
+              flexibleSpace: FlexibleSpaceBar(
+                background: business.thumbnailUrl != null
+                    ? CachedNetworkImage(
+                  imageUrl:   business.thumbnailUrl!,
+                  fit:        BoxFit.cover,
+                  errorWidget: (_, __, ___) => Container(
+                    color: theme.colorScheme.surfaceContainerHighest,
+                  ),
+                )
+                    : Container(
+                  color: theme.colorScheme.primaryContainer,
+                  child: Icon(Icons.spa_outlined,
+                      size: 64,
+                      color: theme.colorScheme.onPrimaryContainer),
+                ),
+              ),
+            ),
+
+            SliverToBoxAdapter(
+              child: Padding(
+                padding: const EdgeInsets.all(20),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(children: [
+                      Expanded(
+                        child: Text(business.businessName,
+                            style: theme.textTheme.headlineSmall?.copyWith(
+                                fontWeight: FontWeight.w700)),
+                      ),
+                      if (business.isVerified)
+                        Chip(
+                          avatar: Icon(Icons.verified,
+                              size: 14, color: theme.colorScheme.primary),
+                          label: const Text('Verified'),
+                          padding: EdgeInsets.zero,
+                        ),
+                    ]),
+                    const SizedBox(height: 8),
+
+                    Row(children: [
+                      Icon(Icons.star_rounded,
+                          size: 18, color: Colors.amber[700]),
+                      const SizedBox(width: 4),
+                      Text(business.averageRating.toStringAsFixed(1),
+                          style: theme.textTheme.titleSmall?.copyWith(
+                              fontWeight: FontWeight.w600)),
+                      Text(' · ${business.totalReviews} reviews',
+                          style: theme.textTheme.bodySmall?.copyWith(
+                              color: theme.colorScheme.onSurfaceVariant)),
+                    ]),
+                    const SizedBox(height: 12),
+
+                    // ── Location ─────────────────────────────────────────
+                    if (business.primaryLocation != null)
+                      Row(children: [
+                        Icon(Icons.location_on_outlined,
+                            size: 16,
+                            color: theme.colorScheme.onSurfaceVariant),
+                        const SizedBox(width: 4),
+                        Expanded(
+                          child: Text(
+                            '${business.primaryLocation!.address}, ${business.primaryLocation!.city}',
+                            style: theme.textTheme.bodyMedium?.copyWith(
+                                color: theme.colorScheme.onSurfaceVariant),
+                          ),
+                        ),
+                      ]),
+                    const SizedBox(height: 16),
+
+                    if (business.description != null) ...[
+                      Text(business.description!,
+                          style: theme.textTheme.bodyMedium),
+                      const SizedBox(height: 20),
+                    ],
+
+                    Row(children: [
+                      if (business.whatsapp != null)
+                        Expanded(
+                          child: OutlinedButton.icon(
+                            onPressed: () {},
+                            icon:  const Icon(Icons.chat_outlined, size: 18),
+                            label: const Text('WhatsApp'),
+                          ),
+                        ),
+                      if (business.whatsapp != null && business.instagram != null)
+                        const SizedBox(width: 12),
+                      if (business.instagram != null)
+                        Expanded(
+                          child: OutlinedButton.icon(
+                            onPressed: () {},
+                            icon:  const Icon(Icons.camera_alt_outlined, size: 18),
+                            label: const Text('Instagram'),
+                          ),
+                        ),
+                    ]),
+                    const SizedBox(height: 24),
+
+                    if (business.services.isNotEmpty) ...[
+                      Text('Services',
+                          style: theme.textTheme.titleLarge?.copyWith(
+                              fontWeight: FontWeight.w600)),
+                      const SizedBox(height: 8),
+                      ...business.services.map((s) => ServiceTile(
+                        service: s,
+                        onTap: () => context.push(
+                          '/book/${s.id}/availability',
+                        ),
+                      )),
+                    ],
+                  ],
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+
+      // ── Book now button (floating) ─────────────────────────────────────────
+      bottomNavigationBar: detail.maybeWhen(
+        data: (business) => SafeArea(
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(20, 8, 20, 12),
+            child: ElevatedButton(
+              onPressed: business.services.isNotEmpty
+                  ? () => context.push(
+                '/book/${business.services.first.id}/availability',
+              )
+                  : null,
+              child: const Text('Book now'),
+            ),
+          ),
+        ),
+        orElse: () => null,
+      ),
+    );
+  }
+}
+
+/// Skeleton shown while the detail is loading
+class _DetailSkeleton extends StatelessWidget {
+  const _DetailSkeleton();
+
+  @override
+  Widget build(BuildContext context) {
+    return CustomScrollView(
+      slivers: [
+        const SliverAppBar(expandedHeight: 240, pinned: true),
+        SliverToBoxAdapter(
+          child: Padding(
+            padding: const EdgeInsets.all(20),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                const ShimmerCard(height: 32),
+                const SizedBox(height: 12),
+                const ShimmerCard(height: 20),
+                const SizedBox(height: 12),
+                const ShimmerCard(height: 80),
+                const SizedBox(height: 20),
+                ...List.generate(3, (_) => const Padding(
+                  padding: EdgeInsets.only(bottom: 12),
+                  child: ShimmerCard(height: 72),
+                )),
+              ],
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+}
