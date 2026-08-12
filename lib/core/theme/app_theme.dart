@@ -33,7 +33,7 @@ class AppColors {
 class AppTextStyles {
   AppTextStyles._();
 
-  static const String _font = 'Nunito';
+  static const String _font = 'Smooch Sans';
 
   static const TextStyle displayLg = TextStyle(
     fontFamily: _font, fontSize: 32, fontWeight: FontWeight.w700, height: 1.2,

@@ -35,9 +35,7 @@ final getBusinessDetailUseCaseProvider = Provider<GetBusinessDetailUseCase>(
       (ref) => GetBusinessDetailUseCase(ref.watch(discoveryRepositoryProvider)),
 );
 
-// ── Categories provider ───────────────────────────────────────────────────────
-// AsyncNotifierProvider: perfect for "load once, display" data.
-// The UI calls ref.watch(categoriesProvider) and gets AsyncValue<List<Category>>.
+// ── Categories ────────────────────────────────────────────────────────────────
 
 final categoriesProvider =
 AsyncNotifierProvider<CategoriesNotifier, List<Category>>(
@@ -47,13 +45,13 @@ AsyncNotifierProvider<CategoriesNotifier, List<Category>>(
 class CategoriesNotifier extends AsyncNotifier<List<Category>> {
   @override
   Future<List<Category>> build() async {
-    final result = await ref.watch(getCategoriesUseCaseProvider).call();
+    final result = await ref.read(getCategoriesUseCaseProvider).call();
     if (result.failure != null) throw result.failure!;
     return result.categories!;
   }
 }
 
-// ── Featured businesses provider ──────────────────────────────────────────────
+// ── Featured businesses ───────────────────────────────────────────────────────
 
 final featuredBusinessesProvider =
 AsyncNotifierProvider<FeaturedNotifier, List<Business>>(
@@ -63,8 +61,7 @@ AsyncNotifierProvider<FeaturedNotifier, List<Business>>(
 class FeaturedNotifier extends AsyncNotifier<List<Business>> {
   @override
   Future<List<Business>> build() async {
-    // TODO: pass real device location from a geolocatorProvider
-    final result = await ref.watch(getFeaturedUseCaseProvider).call();
+    final result = await ref.read(getFeaturedUseCaseProvider).call();
     if (result.failure != null) throw result.failure!;
     return result.businesses!;
   }
@@ -80,26 +77,25 @@ class FeaturedNotifier extends AsyncNotifier<List<Business>> {
 }
 
 // ── Search state ──────────────────────────────────────────────────────────────
-// StateNotifier (not AsyncNotifier) because we manage pagination manually.
 
 class SearchState {
   final List<Business> results;
   final int currentPage;
   final bool hasNextPage;
-  final bool isLoading;       // initial load
-  final bool isLoadingMore;   // loading page 2+
-  final bool isRefreshing;    // pull-to-refresh
+  final bool isLoading;
+  final bool isLoadingMore;
+  final bool isRefreshing;
   final Failure? failure;
   final String? query;
   final String? categoryId;
 
   const SearchState({
-    this.results      = const [],
-    this.currentPage  = 0,
-    this.hasNextPage  = false,
-    this.isLoading    = false,
+    this.results       = const [],
+    this.currentPage   = 0,
+    this.hasNextPage   = false,
+    this.isLoading     = false,
     this.isLoadingMore = false,
-    this.isRefreshing = false,
+    this.isRefreshing  = false,
     this.failure,
     this.query,
     this.categoryId,
@@ -126,7 +122,7 @@ class SearchState {
       isLoading:     isLoading     ?? this.isLoading,
       isLoadingMore: isLoadingMore ?? this.isLoadingMore,
       isRefreshing:  isRefreshing  ?? this.isRefreshing,
-      failure:       clearFailure ? null : (failure ?? this.failure),
+      failure:       clearFailure  ? null : (failure ?? this.failure),
       query:         query         ?? this.query,
       categoryId:    categoryId    ?? this.categoryId,
     );
@@ -134,28 +130,30 @@ class SearchState {
 }
 
 final searchNotifierProvider =
-StateNotifierProvider<SearchNotifier, SearchState>((ref) {
-  return SearchNotifier(ref.watch(searchBusinessesUseCaseProvider));
-});
+NotifierProvider<SearchNotifier, SearchState>(SearchNotifier.new);
 
-class SearchNotifier extends StateNotifier<SearchState> {
-  SearchNotifier(this._searchUseCase) : super(const SearchState());
+class SearchNotifier extends Notifier<SearchState> {
+  @override
+  SearchState build() => const SearchState();
 
-  final SearchBusinessesUseCase _searchUseCase;
-
-  // ── Initial search / filter change ───────────────────────────────────────
-  // Replaces results. Called when query or category changes.
+  SearchBusinessesUseCase get _useCase =>
+      ref.read(searchBusinessesUseCaseProvider);
 
   Future<void> search({String? query, String? categoryId}) async {
-    // Don't search if nothing changed
-    if (query == state.query && categoryId == state.categoryId && state.results.isNotEmpty) return;
+    if (query == state.query &&
+        categoryId == state.categoryId &&
+        state.results.isNotEmpty) return;
 
     state = state.copyWith(
-      isLoading: true, results: [], currentPage: 0,
-      query: query, categoryId: categoryId, clearFailure: true,
+      isLoading:    true,
+      results:      [],
+      currentPage:  0,
+      query:        query,
+      categoryId:   categoryId,
+      clearFailure: true,
     );
 
-    final result = await _searchUseCase(SearchParams(
+    final result = await _useCase(SearchParams(
       query:      query,
       categoryId: categoryId,
       page:       1,
@@ -167,22 +165,18 @@ class SearchNotifier extends StateNotifier<SearchState> {
     }
 
     state = state.copyWith(
-      isLoading:    false,
-      results:      result.businesses!,
-      currentPage:  1,
-      hasNextPage:  result.hasNextPage,
+      isLoading:   false,
+      results:     result.businesses ?? [],
+      currentPage: 1,
+      hasNextPage: result.hasNextPage,
     );
   }
 
-  // ── Load next page ────────────────────────────────────────────────────────
-  // Appends to existing results. Called when user scrolls near bottom.
-
   Future<void> loadMore() async {
     if (!state.hasNextPage || state.isLoadingMore) return;
-
     state = state.copyWith(isLoadingMore: true);
 
-    final result = await _searchUseCase(SearchParams(
+    final result = await _useCase(SearchParams(
       query:      state.query,
       categoryId: state.categoryId,
       page:       state.currentPage + 1,
@@ -195,20 +189,17 @@ class SearchNotifier extends StateNotifier<SearchState> {
 
     state = state.copyWith(
       isLoadingMore: false,
-      // KEY: we append — not replace — so the list doesn't flash
-      results:      [...state.results, ...result.businesses!],
-      currentPage:  state.currentPage + 1,
-      hasNextPage:  result.hasNextPage,
+      results:       [...state.results, ...result.businesses ?? []],
+      currentPage:   state.currentPage + 1,
+      hasNextPage:   result.hasNextPage,
     );
   }
-
-  // ── Pull-to-refresh ───────────────────────────────────────────────────────
 
   Future<void> refresh() async {
     if (state.isRefreshing) return;
     state = state.copyWith(isRefreshing: true, clearFailure: true);
 
-    final result = await _searchUseCase(SearchParams(
+    final result = await _useCase(SearchParams(
       query:      state.query,
       categoryId: state.categoryId,
       page:       1,
@@ -220,28 +211,37 @@ class SearchNotifier extends StateNotifier<SearchState> {
     }
 
     state = state.copyWith(
-      isRefreshing:  false,
-      results:       result.businesses!,
-      currentPage:   1,
-      hasNextPage:   result.hasNextPage,
+      isRefreshing: false,
+      results:      result.businesses ?? [],
+      currentPage:  1,
+      hasNextPage:  result.hasNextPage,
     );
   }
 
   void clearFailure() => state = state.copyWith(clearFailure: true);
 }
 
-
-
-final businessDetailProvider =
-AsyncNotifierProvider.family<BusinessDetailNotifier, Business, String>(
-  BusinessDetailNotifier.new,
+final businessDetailProvider = AsyncNotifierProvider.family<
+    BusinessDetailNotifier, Business, String>(
+      (arg) => BusinessDetailNotifier(arg),
 );
 
-class BusinessDetailNotifier extends FamilyAsyncNotifier<Business, String> {
+class BusinessDetailNotifier extends AsyncNotifier<Business> {
+  BusinessDetailNotifier(this.businessId);
+
+  final String businessId;
+
   @override
-  Future<Business> build(String arg) async {
-    final result = await ref.read(getBusinessDetailUseCaseProvider).call(arg);
+  Future<Business> build() async {
+    final result = await ref
+        .read(getBusinessDetailUseCaseProvider)
+        .call(businessId);
     if (result.failure != null) throw result.failure!;
     return result.business!;
+  }
+
+  Future<void> retry() async {
+    state = const AsyncLoading();
+    state = await AsyncValue.guard(build);
   }
 }
