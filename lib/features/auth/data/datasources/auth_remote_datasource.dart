@@ -1,6 +1,7 @@
 import 'package:beauty_app/core/core.dart';
 import 'package:beauty_app/features/auth/data/models/user_model.dart';
 import 'package:dio/dio.dart';
+import 'package:flutter/cupertino.dart';
 
 class AuthRemoteDatasource {
   final Dio _dio;
@@ -12,40 +13,26 @@ class AuthRemoteDatasource {
   Future<({UserModel? user, String? accessToken, String? refreshToken, Failure? failure})> login ({required String email, required String password}) async {
     try{
 
-      await Future.delayed(const Duration(seconds: 1));
+      final response =  await _dio.post('/auth/login' , data: {'email': email, 'password' : password});
+      debugPrint('LOGIN RESPONSE STATUS: ${response.statusCode}');
+      debugPrint('LOGIN RESPONSE DATA: ${response.data}');
+      final data = response.data['data'] as Map<String, dynamic>;
 
       return (
-      user: UserModel(
-        id: '1',
-        uuid: 'mock-uuid',
-        email: email,
-        phone: '0700000000',
-        firstName: 'Brian',
-        lastName: 'Lodeki',
-        userType: 'customer',
-        profileImage: null,
-        emailVerifiedAt: DateTime.now().toIso8601String(),
-        phoneVerifiedAt: DateTime.now().toIso8601String(),
-        isActive: true,
-        createdAt: DateTime.now().toIso8601String()
-      ),
-      accessToken: 'mock_access_token',
-      refreshToken: 'mock_refresh_token',
+      user: UserModel.fromJson(data['user'] as Map<String, dynamic>),
+      accessToken: data['token'] as String,
+      refreshToken: null,
       failure: null
       );
-      // final response =  await _dio.post('/auth/login' , data: {'email': email, 'password' : password});
-      // final data = response.data['data'] as Map<String, dynamic>;
-
-      // return (
-      // user: UserModel.fromJson(data['user'] as Map<String, dynamic>),
-      // accessToken: data['access_token'] as String,
-      // refreshToken: data['refresh_token'] as String,
-      // failure: null
-      // );
 
     } on DioException catch(e){
+      debugPrint('LOGIN DIO ERROR: ${e.message}');
+      debugPrint('LOGIN STATUS: ${e.response?.statusCode}');
+      debugPrint('LOGIN RESPONSE: ${e.response?.data}');
       return (user:null , accessToken: null , refreshToken: null , failure: AppException.fromDioError(e).failure);
     } catch(e){
+      debugPrint('LOGIN UNKNOWN ERROR: $e');
+
       return (user:null , accessToken: null , refreshToken: null , failure: UnknownFailure(e.toString()));
     }
   }
@@ -68,8 +55,8 @@ Future<({UserModel? user , String? accessToken , String? refreshToken , Failure?
 
       return (
       user: UserModel.fromJson(data['user'] as Map<String, dynamic>),
-      accessToken: data['access_token'] as String,
-      refreshToken: data['refresh_token'] as String,
+      accessToken: data['token'] as String,
+      refreshToken: null,
       failure: null
       );
     } on DioException catch(e){

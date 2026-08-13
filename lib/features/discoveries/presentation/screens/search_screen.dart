@@ -102,7 +102,7 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
                 padding:
                 const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
                 itemCount: cats.length + 1, // +1 for "All" chip
-                separatorBuilder: (_, __) => const SizedBox(width: 8),
+                separatorBuilder: (_, _) => const SizedBox(width: 8),
                 itemBuilder: (_, i) {
                   if (i == 0) {
                     // "All" chip — clears category filter

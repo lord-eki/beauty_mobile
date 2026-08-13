@@ -25,7 +25,7 @@ class AuthRepositoryImpl implements IAuthRepository {
     final result = await _remote.login(email: email, password: password);
     if(result.failure != null) return (user: null , failure: result.failure);
 
-    await _saveSession(user: result.user! , accessToken: result.accessToken! , refreshToken: result.refreshToken!);
+    await _saveSession(user: result.user! , accessToken: result.accessToken! , refreshToken: result.refreshToken);
 
     return (user:result.user!.toEntity(),failure: null);
   }
@@ -135,14 +135,29 @@ class AuthRepositoryImpl implements IAuthRepository {
   Future<void> _saveSession({
     required UserModel user,
     required String accessToken,
-    required String refreshToken,
+    String? refreshToken,
   }) async {
-    await Future.wait([
-      _storage.write(key: AppConstants.keyAccessToken,  value: accessToken),
-      _storage.write(key: AppConstants.keyRefreshToken, value: refreshToken),
-      _storage.write(key: AppConstants.keyUserUuid,     value: user.uuid),
-      _userBox.put('current_user', user.toHive()),
-    ]);
+    await _storage.write(
+      key: AppConstants.keyAccessToken,
+      value: accessToken,
+    );
+
+    if (refreshToken != null) {
+      await _storage.write(
+        key: AppConstants.keyRefreshToken,
+        value: refreshToken,
+      );
+    }
+
+    await _storage.write(
+      key: AppConstants.keyUserUuid,
+      value: user.uuid,
+    );
+
+    await _userBox.put(
+      'current_user',
+      user.toHive(),
+    );
   }
 
   Future<void> _clearSession() async {

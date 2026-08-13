@@ -10,8 +10,8 @@ class UserModel {
    final String lastName;
    final String? profileImage;
    final String userType;
-   final String? emailVerifiedAt;
-   final String? phoneVerifiedAt;
+   final bool emailVerified;
+   final bool phoneVerified;
    final bool isActive;
    final String createdAt;
 
@@ -24,10 +24,10 @@ class UserModel {
     required this.lastName,
     required this.userType,
     this.profileImage,
-    this.emailVerifiedAt,
-    this.phoneVerifiedAt,
+    required this.emailVerified,
+    required this.phoneVerified,
     required this.isActive,
-    required this.createdAt
+    required this.createdAt,
 });
 
 
@@ -41,8 +41,8 @@ class UserModel {
       lastName: json['last_name'] as String,
       profileImage: json['profile_image'] as String?,
       userType: json['user_type'] as String,
-      emailVerifiedAt: json['email_verified_at'] as String?,
-      phoneVerifiedAt: json['phone_verified_at'] as String,
+      emailVerified: json['email_verified'] as bool? ?? false,
+      phoneVerified: json['phone_verified'] as bool? ?? false,
       isActive: json['is_active'] as bool? ?? true,
       createdAt: json['created_at'] as String
     );
@@ -57,8 +57,8 @@ class UserModel {
     'last_name':         lastName,
     'profile_image':     profileImage,
     'user_type':         userType,
-    'email_verified_at': emailVerifiedAt,
-    'phone_verified_at': phoneVerifiedAt,
+    'email_verified_at': emailVerified,
+    'phone_verified_at': phoneVerified,
     'is_active':         isActive,
     'created_at':        createdAt,
   };
@@ -73,8 +73,8 @@ class UserModel {
      lastName:        lastName,
      profileImage:    profileImage,
      userType:        userType == 'provider' ? UserType.provider : UserType.customer,
-     isEmailVerified: emailVerifiedAt != null,
-     isPhoneVerified: phoneVerifiedAt != null,
+     isEmailVerified: emailVerified,
+     isPhoneVerified: phoneVerified,
      isActive:        isActive,
      createdAt:       DateTime.tryParse(createdAt) ?? DateTime.now(),
    );

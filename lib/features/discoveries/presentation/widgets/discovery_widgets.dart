@@ -41,7 +41,7 @@ class _ShimmerCardState extends State<ShimmerCard>
     final color = Theme.of(context).colorScheme.surfaceContainerHighest;
     return AnimatedBuilder(
       animation: _anim,
-      builder: (_, __) => Opacity(
+      builder: (_, _) => Opacity(
         opacity: _anim.value,
         child: Container(
           height: widget.height,
@@ -280,8 +280,8 @@ class ServiceTile extends StatelessWidget {
               ? CachedNetworkImage(
             imageUrl:    service.thumbnailUrl!,
             fit:         BoxFit.cover,
-            placeholder: (_, __) => const ShimmerCard(height: 56),
-            errorWidget: (_, __, ___) => Container(
+            placeholder: (_, _) => const ShimmerCard(height: 56),
+            errorWidget: (_, _, _) => Container(
               color: scheme.surfaceContainerHighest,
               child: Icon(Icons.spa_outlined,
                   color: scheme.onSurfaceVariant),

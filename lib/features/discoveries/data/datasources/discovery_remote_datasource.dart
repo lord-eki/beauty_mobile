@@ -73,8 +73,8 @@ Future<({List<BusinessModel>? businesses , bool hasNextPage , Failure? failure})
     try {
       final res = await _dio.get('/search/services', queryParameters: {
         'featured': true,
-        if (lat != null) 'lat': lat,
-        if (lng != null) 'lng': lng,
+        'lat': ?lat,
+        'lng': ?lng,
         'per_page': 10,
       });
       final data = res.data['data'] as List;

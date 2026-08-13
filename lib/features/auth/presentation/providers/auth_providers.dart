@@ -3,6 +3,7 @@ import 'package:beauty_app/features/auth/data/repositories/auth_repository_impl.
 import 'package:beauty_app/features/auth/domain/entitiies/user.dart';
 import 'package:beauty_app/features/auth/domain/repositories/IAuthRepository.dart';
 import 'package:beauty_app/features/auth/domain/usecases/auth_usecases.dart';
+import 'package:flutter/cupertino.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/legacy.dart';
 import '../../../../../core/errors/failures.dart';
@@ -125,11 +126,17 @@ class AuthNotifier extends StateNotifier<AuthState> {
 
   Future<void> login({required String email, required String password}) async {
     state = AuthLoading();
+
+    debugPrint('LOGIN: starting for $email');
+
     final result = await _login(email: email, password: password);
+    debugPrint('LOGIN: user = ${result.user}');
+    debugPrint('LOGIN: failure = ${result.failure}');
     if (result.failure != null) {
       state = AuthError(result.failure!);
       return;
     }
+    debugPrint('LOGIN: SUCCESS');
     state = AuthAuthenticated(result.user!);
   }
 

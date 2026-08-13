@@ -81,8 +81,8 @@ class HomeScreen extends ConsumerWidget {
                           scrollDirection: Axis.horizontal,
                           padding: const EdgeInsets.symmetric(horizontal: 20),
                           itemCount: 5,
-                          separatorBuilder: (_, __) => const SizedBox(width: 8),
-                          itemBuilder: (_, __) => const ShimmerCard(height: 40),
+                          separatorBuilder: (_, _) => const SizedBox(width: 8),
+                          itemBuilder: (_, _) => const ShimmerCard(height: 40),
                         ),
                         error: (err, _) => Padding(
                           padding: const EdgeInsets.symmetric(horizontal: 20),
@@ -94,7 +94,7 @@ class HomeScreen extends ConsumerWidget {
                           scrollDirection: Axis.horizontal,
                           padding: const EdgeInsets.symmetric(horizontal: 20),
                           itemCount: cats.length,
-                          separatorBuilder: (_, __) => const SizedBox(width: 8),
+                          separatorBuilder: (_, _) => const SizedBox(width: 8),
                           itemBuilder: (ctx, i) => CategoryChip(
                             category:   cats[i],
                             isSelected: false,

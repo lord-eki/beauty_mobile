@@ -1,6 +1,5 @@
 import '../../domain/entities/business.dart';
 import '../../domain/entities/business_location.dart';
-import '../../domain/entities/category.dart';
 import '../../domain/entities/service.dart';
 import 'category_model.dart';
 

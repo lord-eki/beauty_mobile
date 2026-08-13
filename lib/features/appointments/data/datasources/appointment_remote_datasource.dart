@@ -147,7 +147,7 @@ class AppointmentRemoteDataSource {
         '/appointments/$appointmentId',
         data: {
           'status':         statusStr,
-          if (businessNotes != null) 'business_notes': businessNotes,
+          'business_notes': ?businessNotes,
         },
       );
       final data = res.data['data'] as Map<String, dynamic>;

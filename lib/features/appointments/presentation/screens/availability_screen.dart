@@ -208,7 +208,7 @@ class _DateStrip extends StatelessWidget {
         scrollDirection: Axis.horizontal,
         padding:         const EdgeInsets.symmetric(horizontal: 16),
         itemCount:       dates.length,
-        separatorBuilder: (_, __) => const SizedBox(width: 8),
+        separatorBuilder: (_, _) => const SizedBox(width: 8),
         itemBuilder: (_, i) {
           final date       = dates[i];
           final isSelected = date.day == selectedDate.day &&

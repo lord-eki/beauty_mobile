@@ -142,7 +142,9 @@ class SearchNotifier extends Notifier<SearchState> {
   Future<void> search({String? query, String? categoryId}) async {
     if (query == state.query &&
         categoryId == state.categoryId &&
-        state.results.isNotEmpty) return;
+        state.results.isNotEmpty) {
+      return;
+    }
 
     state = state.copyWith(
       isLoading:    true,
