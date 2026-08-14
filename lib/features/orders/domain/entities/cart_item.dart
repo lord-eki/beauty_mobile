@@ -6,7 +6,7 @@ class CartItem {
   final String businessName;
   final String productName;
   final String? thumbnailUrl;
-  final double price;           // unit price at time of adding
+  final double price;
   final double? discountedPrice;
   final int quantity;
   final String? sku;

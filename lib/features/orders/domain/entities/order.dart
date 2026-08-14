@@ -28,14 +28,13 @@ extension OrderStatusX on OrderStatus {
           this == OrderStatus.processing ||
           this == OrderStatus.shipped;
 
-  /// Index in the timeline (0-4). Used to colour the progress bar.
   int get timelineStep => switch (this) {
     OrderStatus.pending    => 0,
     OrderStatus.confirmed  => 1,
     OrderStatus.processing => 2,
     OrderStatus.shipped    => 3,
     OrderStatus.delivered  => 4,
-    _                      => -1, // cancelled / refunded — off timeline
+    _                      => -1,
   };
 }
 
