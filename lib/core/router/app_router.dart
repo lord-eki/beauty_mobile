@@ -1,12 +1,22 @@
+import 'package:beauty_app/features/appointments/presentation/screens/availability_screen.dart';
+import 'package:beauty_app/features/appointments/presentation/screens/confirm_booking_screen.dart';
+import 'package:beauty_app/features/appointments/presentation/screens/my_appointment_screen.dart';
 import 'package:beauty_app/features/auth/presentation/screens/login_screen.dart';
 import 'package:beauty_app/features/auth/presentation/screens/register_screen.dart';
 import 'package:beauty_app/features/auth/presentation/screens/splash_screen.dart';
+import 'package:beauty_app/features/chat/presentation/screens/conversation_screen.dart';
+import 'package:beauty_app/features/chat/presentation/screens/inbox_screen.dart';
 import 'package:beauty_app/features/discoveries/presentation/screens/business_detail_screen.dart';
+import 'package:beauty_app/features/discoveries/presentation/screens/home_screen.dart';
+import 'package:beauty_app/features/discoveries/presentation/screens/search_screen.dart';
+import 'package:beauty_app/features/orders/presentation/screens/cart_screen.dart';
+import 'package:beauty_app/features/orders/presentation/screens/checkout_screen.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../features/auth/presentation/providers/auth_providers.dart';
+import '../../features/dashboard/presentation/screens/dashboard_home_screen.dart';
 
 
 class AppRoutes {
@@ -123,19 +133,19 @@ final appRouterProvider = Provider<GoRouter>((ref) {
         routes: [
           GoRoute(
             path: AppRoutes.home,
-            builder: (_, _) => const _PlaceholderScreen('Home'),
+            builder: (_, _) => const HomeScreen(),
           ),
           GoRoute(
             path: AppRoutes.search,
-            builder: (_, _) => const _PlaceholderScreen('Search'),
+            builder: (_, _) => const SearchScreen(),
           ),
           GoRoute(
             path: AppRoutes.myAppointments,
-            builder: (_, _) => const _PlaceholderScreen('My Appointments'),
+            builder: (_, _) => const MyAppointmentsScreen(),
           ),
           GoRoute(
             path: AppRoutes.inbox,
-            builder: (_, _) => const _PlaceholderScreen('Inbox'),
+            builder: (_, _) => const InboxScreen(),
           ),
           GoRoute(
             path: AppRoutes.profile,
@@ -150,25 +160,19 @@ final appRouterProvider = Provider<GoRouter>((ref) {
       ),
       GoRoute(
         path: '/book/:serviceId/availability',
-        builder: (_, state) => _PlaceholderScreen(
-          'Availability for service ${state.pathParameters['serviceId']}',
-        ),
+        builder: (_, state) => AvailabilityScreen(serviceId: state.pathParameters['serviceId']!, businessId: state.pathParameters['businessId']!, serviceName: state.pathParameters['serviceName']!, businessName: state.pathParameters['businessName']!),
       ),
       GoRoute(
         path: '/book/:serviceId/confirm',
-        builder: (_, state) => _PlaceholderScreen(
-          'Confirm booking for ${state.pathParameters['serviceId']}',
-        ),
+        builder: (_, state) => ConfirmBookingScreen(),
       ),
       GoRoute(
         path: '/appointments/:appointmentId',
-        builder: (_, state) => _PlaceholderScreen(
-          'Appointment ${state.pathParameters['appointmentId']}',
-        ),
+        builder: (_, state) => MyAppointmentsScreen(),
       ),
 
-      GoRoute(path: AppRoutes.cart,     builder: (_, _) => const _PlaceholderScreen('Cart')),
-      GoRoute(path: AppRoutes.checkout, builder: (_, _) => const _PlaceholderScreen('Checkout')),
+      GoRoute(path: AppRoutes.cart,     builder: (_, _) => const CartScreen()),
+      GoRoute(path: AppRoutes.checkout, builder: (_, _) => const CheckoutScreen()),
       GoRoute(path: AppRoutes.orders,   builder: (_, _) => const _PlaceholderScreen('Orders')),
       GoRoute(
         path: '/orders/:orderId',
@@ -179,15 +183,13 @@ final appRouterProvider = Provider<GoRouter>((ref) {
 
       GoRoute(
         path: '/inbox/:conversationId',
-        builder: (_, state) => _PlaceholderScreen(
-          'Conversation ${state.pathParameters['conversationId']}',
-        ),
+        builder: (_, state) => ConversationScreen(conversationId: state.pathParameters['conversationId']!, businessName: state.pathParameters['businessName']!),
       ),
 
       ShellRoute(
         builder: (context, state, child) => _DashboardShell(child: child),
         routes: [
-          GoRoute(path: AppRoutes.dashboard,          builder: (_, _) => const _PlaceholderScreen('Dashboard Home')),
+          GoRoute(path: AppRoutes.dashboard,          builder: (_, _) => const DashboardHomeScreen()),
           GoRoute(path: AppRoutes.dashboardServices,  builder: (_, _) => const _PlaceholderScreen('My Services')),
           GoRoute(path: AppRoutes.dashboardProducts,  builder: (_, _) => const _PlaceholderScreen('My Products')),
           GoRoute(path: AppRoutes.dashboardSchedule,  builder: (_, _) => const _PlaceholderScreen('Schedule')),
