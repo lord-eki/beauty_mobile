@@ -284,6 +284,33 @@ class MyOrdersNotifier extends AsyncNotifier<List<Order>> {
   }
 }
 
+// ── Single order detail (used by OrderDetailScreen / deep links) ──────────────
+//
+// Mirrors the businessDetailProvider family pattern in discovery_providers.dart:
+// each orderId gets its own cached AsyncNotifier instance.
+
+final orderDetailProvider =
+AsyncNotifierProvider.family<OrderDetailNotifier, Order, String>(
+      (arg) => OrderDetailNotifier(arg),
+);
+
+class OrderDetailNotifier extends AsyncNotifier<Order> {
+  OrderDetailNotifier(this.orderId);
+  final String orderId;
+
+  @override
+  Future<Order> build() async {
+    final result = await ref.read(getOrderDetailUseCaseProvider).call(orderId);
+    if (result.failure != null) throw result.failure!;
+    return result.order!;
+  }
+
+  Future<void> retry() async {
+    state = const AsyncLoading();
+    state = await AsyncValue.guard(build);
+  }
+}
+
 // ── Business orders ───────────────────────────────────────────────────────────
 
 final businessOrdersProvider =

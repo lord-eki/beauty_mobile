@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 import '../providers/discovery_providers.dart';
 import '../widgets/discovery_widgets.dart';
+import '../../../../core/router/app_router.dart';
 
 class BusinessDetailScreen extends ConsumerWidget {
   const BusinessDetailScreen({super.key, required this.businessId});
@@ -135,8 +136,14 @@ class BusinessDetailScreen extends ConsumerWidget {
                       const SizedBox(height: 8),
                       ...business.services.map((s) => ServiceTile(
                         service: s,
-                        onTap: () => context.push(
-                          '/book/${s.id}/availability',
+                        onTap: () => AppRoutes.goToAvailability(
+                          context,
+                          serviceId: s.id,
+                          businessId: business.id,
+                          serviceName: s.name,
+                          businessName: business.businessName,
+                          servicePrice: s.priceMin,
+                          durationMinutes: s.durationMinutes,
                         ),
                       )),
                     ],
@@ -155,9 +162,18 @@ class BusinessDetailScreen extends ConsumerWidget {
             padding: const EdgeInsets.fromLTRB(20, 8, 20, 12),
             child: ElevatedButton(
               onPressed: business.services.isNotEmpty
-                  ? () => context.push(
-                '/book/${business.services.first.id}/availability',
-              )
+                  ? () {
+                final s = business.services.first;
+                AppRoutes.goToAvailability(
+                  context,
+                  serviceId: s.id,
+                  businessId: business.id,
+                  serviceName: s.name,
+                  businessName: business.businessName,
+                  servicePrice: s.priceMin,
+                  durationMinutes: s.durationMinutes,
+                );
+              }
                   : null,
               child: const Text('Book now'),
             ),
