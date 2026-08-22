@@ -1,6 +1,9 @@
 sealed class Failure {
   late final String message;
    Failure(this.message);
+
+   @override
+  String toString() => message;
 }
 
 class UnauthorizedFailure extends Failure {
@@ -37,6 +40,13 @@ class TimeoutFailure extends Failure{
 class CacheFailure extends Failure{
   CacheFailure([super.message = 'Failed to read local data']);
 }
+
+class SubscriptionRequiredFailure extends Failure {
+   SubscriptionRequiredFailure([
+    super.message = 'An active subscription is required to access this feature.',
+  ]);
+}
+
 
 class UnknownFailure extends Failure{
   UnknownFailure([super.message = 'An unexpected error occurred']);
