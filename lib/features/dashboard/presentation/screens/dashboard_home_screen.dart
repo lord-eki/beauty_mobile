@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:ionicons_plus/ionicons_plus.dart';
 import '../providers/dashboard_providers.dart';
 import '../../../appointments/presentation/providers/appointment_providers.dart';
-import '../../../orders/presentation/providers/order_providers.dart';
 import '../../../../core/router/app_router.dart';
 import '../../../../features/auth/presentation/providers/auth_providers.dart';
 
@@ -98,7 +98,7 @@ class DashboardHomeScreen extends ConsumerWidget {
                           _StatCard(
                             label:  "Today's bookings",
                             value:  '$todayCount',
-                            icon:   Icons.calendar_today_outlined,
+                            icon:   Ionicons.calendar_outline,
                             color:  scheme.primary,
                             onTap:  () => context.go(
                                 AppRoutes.dashboardSchedule),
@@ -106,7 +106,7 @@ class DashboardHomeScreen extends ConsumerWidget {
                           _StatCard(
                             label: 'Pending orders',
                             value: '$pendingOrders',
-                            icon:  Icons.shopping_bag_outlined,
+                            icon:  Ionicons.cart_outline,
                             color: Colors.orange[700]!,
                             onTap: () =>
                                 context.go(AppRoutes.dashboardOrders),
@@ -114,14 +114,14 @@ class DashboardHomeScreen extends ConsumerWidget {
                           _StatCard(
                             label: 'Unread messages',
                             value: '$unreadMessages',
-                            icon:  Icons.chat_bubble_outline,
+                            icon:  Ionicons.chatbox_ellipses_outline,
                             color: Colors.blue[600]!,
                             onTap: () => context.go(AppRoutes.inbox),
                           ),
                           _StatCard(
                             label: 'Revenue this month',
                             value: 'KSh ${monthlyRevenue.toStringAsFixed(0)}',
-                            icon:  Icons.trending_up,
+                            icon:  Ionicons.analytics_outline,
                             color: Colors.green[700]!,
                             onTap: () =>
                                 context.go(AppRoutes.dashboardAnalytics),
@@ -150,28 +150,28 @@ class DashboardHomeScreen extends ConsumerWidget {
                     children: [
                       _ActionChip(
                         label: 'Add service',
-                        icon:  Icons.spa_outlined,
+                        icon:  Ionicons.add_circle_outline,
                         onTap: () =>
                             context.go(AppRoutes.dashboardServices),
                       ),
                       const SizedBox(width: 10),
                       _ActionChip(
                         label: 'Add product',
-                        icon:  Icons.add_box_outlined,
+                        icon:  Ionicons.bag_add_outline,
                         onTap: () =>
                             context.go(AppRoutes.dashboardProducts),
                       ),
                       const SizedBox(width: 10),
                       _ActionChip(
                         label: 'Set schedule',
-                        icon:  Icons.schedule_outlined,
+                        icon:  Ionicons.hourglass_outline,
                         onTap: () =>
                             context.go(AppRoutes.dashboardSchedule),
                       ),
                       const SizedBox(width: 10),
                       _ActionChip(
                         label: 'Analytics',
-                        icon:  Icons.bar_chart,
+                        icon:  Ionicons.stats_chart_outline,
                         onTap: () =>
                             context.go(AppRoutes.dashboardAnalytics),
                       ),
@@ -371,7 +371,7 @@ class _WarningBadge extends StatelessWidget {
         child: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Icon(Icons.warning_amber_outlined,
+            Icon(Ionicons.alert_circle_outline,
                 size: 14, color: Colors.orange[700]),
             const SizedBox(width: 4),
             Text(label,

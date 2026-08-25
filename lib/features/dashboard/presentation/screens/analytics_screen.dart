@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:ionicons_plus/ionicons_plus.dart';
 import '../providers/dashboard_providers.dart';
 import '../widgets/dashboard_error_widget.dart';
 
@@ -18,7 +19,7 @@ class AnalyticsScreen extends ConsumerWidget {
         title: const Text('Analytics'),
         actions: [
           IconButton(
-            icon: const Icon(Icons.refresh),
+            icon: const Icon(Ionicons.refresh_circle_sharp),
             onPressed: () =>
                 ref.read(analyticsProvider.notifier).refresh(),
           ),
@@ -47,7 +48,7 @@ class AnalyticsScreen extends ConsumerWidget {
                   label: 'Revenue',
                   value:
                   'KSh ${data.totalRevenueThisMonth.toStringAsFixed(0)}',
-                  icon:   Icons.payments_outlined,
+                  icon:   Ionicons.cash_outline,
                   color:  Colors.green[600]!,
                   growth: data.revenueGrowthPercent,
                 ),
@@ -55,7 +56,7 @@ class AnalyticsScreen extends ConsumerWidget {
                 _MetricCard(
                   label: 'Appointments',
                   value: '${data.totalAppointmentsThisMonth}',
-                  icon:  Icons.calendar_month_outlined,
+                  icon:  Ionicons.calendar_outline,
                   color: scheme.primary,
                 ),
               ]),
@@ -64,14 +65,14 @@ class AnalyticsScreen extends ConsumerWidget {
                 _MetricCard(
                   label: 'Orders',
                   value: '${data.totalOrdersThisMonth}',
-                  icon:  Icons.shopping_bag_outlined,
+                  icon:  Ionicons.cart_outline,
                   color: Colors.orange[700]!,
                 ),
                 const SizedBox(width: 12),
                 _MetricCard(
                   label: 'New customers',
                   value: '${data.newCustomersThisMonth}',
-                  icon:  Icons.person_add_outlined,
+                  icon:  Ionicons.person_add_outline,
                   color: Colors.blue[600]!,
                 ),
               ]),
@@ -90,7 +91,7 @@ class AnalyticsScreen extends ConsumerWidget {
                   border:       Border.all(color: theme.dividerColor),
                 ),
                 child: Row(children: [
-                  Icon(Icons.star_rounded,
+                  Icon(Ionicons.star_outline,
                       color: Colors.amber[700], size: 32),
                   const SizedBox(width: 12),
                   Text(
@@ -196,8 +197,8 @@ class _MetricCard extends StatelessWidget {
               Row(children: [
                 Icon(
                   growth! >= 0
-                      ? Icons.arrow_upward
-                      : Icons.arrow_downward,
+                      ? Ionicons.arrow_up_circle_outline
+                      : Ionicons.arrow_down_circle_outline,
                   size: 12,
                   color: growth! >= 0 ? Colors.green[600] : scheme.error,
                 ),

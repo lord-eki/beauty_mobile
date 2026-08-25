@@ -1,4 +1,4 @@
-import '../../domain/entitiies/user.dart';
+import '../../domain/entities/user.dart';
 
 class UserModel {
 

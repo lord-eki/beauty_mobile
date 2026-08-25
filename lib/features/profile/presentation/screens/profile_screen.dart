@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:ionicons_plus/ionicons_plus.dart';
 import '../../../auth/presentation/providers/auth_providers.dart';
 import '../../../../core/router/app_router.dart';
 
@@ -53,28 +54,28 @@ class ProfileScreen extends ConsumerWidget {
             ),
           const SizedBox(height: 24),
           ListTile(
-            leading: const Icon(Icons.edit_outlined),
+            leading: const Icon(Ionicons.create_outline),
             title: const Text('Edit profile'),
             trailing: const Icon(Icons.chevron_right),
             onTap: () => context.push(AppRoutes.editProfile),
           ),
           if (isProvider)
             ListTile(
-              leading: const Icon(Icons.workspace_premium_outlined),
+              leading: const Icon(Ionicons.ribbon_outline),
               title: const Text('Subscription'),
               trailing: const Icon(Icons.chevron_right),
               onTap: () => context.push(AppRoutes.subscription),
             ),
           if (!isProvider)
             ListTile(
-              leading: const Icon(Icons.receipt_long_outlined),
+              leading: const Icon(Ionicons.receipt_outline),
               title: const Text('Orders'),
               trailing: const Icon(Icons.chevron_right),
               onTap: () => context.push(AppRoutes.orders),
             ),
           const Divider(height: 32),
           ListTile(
-            leading: const Icon(Icons.logout, color: Colors.red),
+            leading: const Icon(Ionicons.log_out_outline, color: Colors.red),
             title: const Text('Log out', style: TextStyle(color: Colors.red)),
             onTap: () => ref.read(authNotifierProvider.notifier).logout(),
           ),

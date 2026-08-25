@@ -1,14 +1,9 @@
 import 'package:hive_flutter/hive_flutter.dart';
 import '../datasources/order_remote_datasource.dart';
-import '../models/order_model.dart';
 import '../../domain/entities/cart_item.dart';
 import '../../domain/entities/order.dart';
 import '../../domain/repositories/i_order_repository.dart';
 import '../../../../core/errors/failures.dart';
-
-// ── Cart repository ───────────────────────────────────────────────────────────
-// The cart is stored in Hive so it survives app restarts.
-// All operations are synchronous — no network, no async.
 
 class CartRepositoryImpl implements ICartRepository {
   CartRepositoryImpl({required Box<dynamic> cartBox}) : _box = cartBox;

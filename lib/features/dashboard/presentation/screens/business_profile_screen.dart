@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:ionicons_plus/ionicons_plus.dart';
 import '../providers/dashboard_providers.dart';
 import '../widgets/dashboard_error_widget.dart';
 import '../../../../core/errors/failures.dart';
@@ -20,7 +21,7 @@ class BusinessProfileScreen extends ConsumerWidget {
         actions: [
           profile.maybeWhen(
             data: (_) => IconButton(
-              icon: const Icon(Icons.edit_outlined),
+              icon: const Icon(Ionicons.create_outline),
               onPressed: () => _showEditSheet(context, ref),
             ),
             orElse: () => const SizedBox.shrink(),
@@ -45,7 +46,7 @@ class BusinessProfileScreen extends ConsumerWidget {
               ),
               if (p.isVerified)
                 Chip(
-                  avatar: Icon(Icons.verified,
+                  avatar: Icon(Ionicons.shield_half_outline,
                       size: 14, color: scheme.primary),
                   label: const Text('Verified'),
                   padding: EdgeInsets.zero,
@@ -65,8 +66,8 @@ class BusinessProfileScreen extends ConsumerWidget {
                 children: [
                   Icon(
                     p.hasActiveSubscription
-                        ? Icons.check_circle_outline
-                        : Icons.warning_amber_outlined,
+                        ? Ionicons.checkmark_circle_outline
+                        : Ionicons.alert_circle_outline,
                     color: p.hasActiveSubscription
                         ? Colors.green[600]
                         : Colors.orange[700],
@@ -136,19 +137,19 @@ class BusinessProfileScreen extends ConsumerWidget {
               child: Column(
                 children: [
                   _InfoRow(
-                      icon: Icons.phone_outlined,
+                      icon: Ionicons.logo_whatsapp,
                       label: 'WhatsApp',
                       value: p.whatsapp),
                   _InfoRow(
-                      icon: Icons.camera_alt_outlined,
+                      icon: Ionicons.logo_instagram,
                       label: 'Instagram',
                       value: p.instagram),
                   _InfoRow(
-                      icon: Icons.facebook_outlined,
+                      icon: Ionicons.logo_facebook,
                       label: 'Facebook',
                       value: p.facebook),
                   _InfoRow(
-                      icon: Icons.language_outlined,
+                      icon: Ionicons.globe_outline,
                       label: 'Website',
                       value: p.website),
                 ],
@@ -162,7 +163,7 @@ class BusinessProfileScreen extends ConsumerWidget {
               title: 'Ratings',
               child: Row(
                 children: [
-                  Icon(Icons.star_rounded,
+                  Icon(Ionicons.star_outline,
                       color: Colors.amber[700], size: 22),
                   const SizedBox(width: 6),
                   Text(p.averageRating.toStringAsFixed(1),
@@ -180,7 +181,7 @@ class BusinessProfileScreen extends ConsumerWidget {
             // ── Logout ────────────────────────────────────────────────
             OutlinedButton.icon(
               onPressed: () => _confirmLogout(context, ref),
-              icon:  Icon(Icons.logout, color: scheme.error),
+              icon:  Icon(Ionicons.log_out_outline, color: scheme.error),
               label: Text('Log out',
                   style: TextStyle(color: scheme.error)),
               style: OutlinedButton.styleFrom(
@@ -385,7 +386,7 @@ class _EditProfileSheetState extends State<_EditProfileSheet> {
                 keyboardType: TextInputType.phone,
                 decoration: const InputDecoration(
                     labelText: 'WhatsApp number',
-                    prefixIcon: Icon(Icons.phone_outlined)),
+                    prefixIcon: Icon(Ionicons.phone_portrait_outline)),
               ),
               const SizedBox(height: 14),
               TextFormField(
@@ -393,7 +394,7 @@ class _EditProfileSheetState extends State<_EditProfileSheet> {
                 decoration: const InputDecoration(
                     labelText:  'Instagram handle',
                     prefixText: '@',
-                    prefixIcon: Icon(Icons.camera_alt_outlined)),
+                    prefixIcon: Icon(Ionicons.logo_instagram)),
                 validator: Validators.instagram,
               ),
               const SizedBox(height: 14),
@@ -402,7 +403,7 @@ class _EditProfileSheetState extends State<_EditProfileSheet> {
                 keyboardType: TextInputType.url,
                 decoration: const InputDecoration(
                     labelText:  'Website URL',
-                    prefixIcon: Icon(Icons.language_outlined)),
+                    prefixIcon: Icon(Ionicons.globe_outline)),
                 validator: Validators.url,
               ),
               const SizedBox(height: 24),

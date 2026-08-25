@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:go_router/go_router.dart';
-import '../providers/auth_providers.dart';
+
 
 
 class SplashScreen extends ConsumerWidget {
@@ -9,13 +8,13 @@ class SplashScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    ref.listen<AuthState>(authNotifierProvider, (_, next) {
-      if(next is AuthAuthenticated){
-        context.go('/home');
-      }else{
-        context.go('/auth/login');
-      }
-    });
+    // ref.listen<AuthState>(authNotifierProvider, (_, next) {
+    //   if(next is AuthAuthenticated){
+    //     context.go('/home');
+    //   }else{
+    //     context.go('/auth/login');
+    //   }
+    // });
 
     final theme = Theme.of(context);
 

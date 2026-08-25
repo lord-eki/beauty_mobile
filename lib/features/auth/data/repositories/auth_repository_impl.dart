@@ -1,11 +1,11 @@
 import 'package:beauty_app/core/core.dart';
 import 'package:beauty_app/features/auth/data/datasources/auth_remote_datasource.dart';
 import 'package:beauty_app/features/auth/data/models/user_model.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:hive_flutter/hive_flutter.dart';
-
-import '../../domain/entitiies/user.dart';
-import '../../domain/repositories/IAuthRepository.dart';
+import '../../domain/entities/user.dart';
+import '../../domain/repositories/i_auth_repository.dart';
 
 class AuthRepositoryImpl implements IAuthRepository {
 
@@ -71,6 +71,7 @@ class AuthRepositoryImpl implements IAuthRepository {
   @override
   Future<({User? user, Failure? failure})> restoreSession() async {
     final token = await _storage.read(key: AppConstants.keyAccessToken);
+
     if (token == null) return (user: null, failure: null);
 
     final cached = _getCachedUser();
@@ -79,13 +80,19 @@ class AuthRepositoryImpl implements IAuthRepository {
       return (user: cached, failure: null);
     }
 
-    final result = await _remote.getProfile();
+    final result = await _remote.getProfile().timeout(
+      const Duration(seconds: 10),
+      onTimeout: () => (user: null, failure:  NetworkFailure('Request timed out.')),
+    );
+
     if (result.failure != null) {
       await _clearSession();
       return (user: null, failure: null);
     }
 
     await _userBox.put('current_user', result.user!.toHive());
+
+
     return (user: result.user!.toEntity(), failure: null);
   }
 
@@ -171,8 +178,14 @@ class AuthRepositoryImpl implements IAuthRepository {
     final raw = _userBox.get('current_user');
     if (raw == null) return null;
     try {
-      return UserModel.fromHive(raw as Map).toEntity();
-    } catch (_) {
+      final map = raw is List
+          ? Map<dynamic, dynamic>.from(raw.first as Map)
+          : Map<dynamic, dynamic>.from(raw as Map);
+      return UserModel.fromHive(map).toEntity();
+    } catch (e) {
+      if (kDebugMode) {
+        print('❌ _getCachedUser failed: $e');
+      }
       return null;
     }
   }

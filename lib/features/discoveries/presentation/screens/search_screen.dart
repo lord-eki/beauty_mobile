@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:ionicons_plus/ionicons_plus.dart';
 import '../providers/discovery_providers.dart';
 import '../widgets/discovery_widgets.dart';
 
@@ -83,7 +84,7 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
         actions: [
           if (_searchCtrl.text.isNotEmpty)
             IconButton(
-              icon:      const Icon(Icons.clear),
+              icon:      const Icon(Ionicons.close_circle_outline),
               onPressed: () {
                 _searchCtrl.clear();
                 _onQueryChanged('');
@@ -173,7 +174,7 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
                   child: Column(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      Icon(Icons.search_off,
+                      Icon(Ionicons.search_circle_sharp,
                           size: 48,
                           color: theme.colorScheme.onSurfaceVariant),
                       const SizedBox(height: 16),

@@ -151,7 +151,6 @@ class CheckoutNotifier extends Notifier<CheckoutState> {
   static const _maxPolls = 40;
   static const _pollInterval = Duration(seconds: 3);
 
-  @override
   void dispose() {
     _pollTimer?.cancel();
   }

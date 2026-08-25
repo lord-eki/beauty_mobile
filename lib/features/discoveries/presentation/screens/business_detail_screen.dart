@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:go_router/go_router.dart';
 import 'package:cached_network_image/cached_network_image.dart';
+import 'package:ionicons_plus/ionicons_plus.dart';
 import '../providers/discovery_providers.dart';
 import '../widgets/discovery_widgets.dart';
 import '../../../../core/router/app_router.dart';
@@ -42,7 +42,7 @@ class BusinessDetailScreen extends ConsumerWidget {
                 )
                     : Container(
                   color: theme.colorScheme.primaryContainer,
-                  child: Icon(Icons.spa_outlined,
+                  child: Icon(Ionicons.business_outline,
                       size: 64,
                       color: theme.colorScheme.onPrimaryContainer),
                 ),
@@ -63,7 +63,7 @@ class BusinessDetailScreen extends ConsumerWidget {
                       ),
                       if (business.isVerified)
                         Chip(
-                          avatar: Icon(Icons.verified,
+                          avatar: Icon(Ionicons.shield_half_outline,
                               size: 14, color: theme.colorScheme.primary),
                           label: const Text('Verified'),
                           padding: EdgeInsets.zero,
@@ -72,7 +72,7 @@ class BusinessDetailScreen extends ConsumerWidget {
                     const SizedBox(height: 8),
 
                     Row(children: [
-                      Icon(Icons.star_rounded,
+                      Icon(Ionicons.star_outline,
                           size: 18, color: Colors.amber[700]),
                       const SizedBox(width: 4),
                       Text(business.averageRating.toStringAsFixed(1),
@@ -87,7 +87,7 @@ class BusinessDetailScreen extends ConsumerWidget {
                     // ── Location ─────────────────────────────────────────
                     if (business.primaryLocation != null)
                       Row(children: [
-                        Icon(Icons.location_on_outlined,
+                        Icon(Ionicons.location_outline,
                             size: 16,
                             color: theme.colorScheme.onSurfaceVariant),
                         const SizedBox(width: 4),
@@ -112,7 +112,7 @@ class BusinessDetailScreen extends ConsumerWidget {
                         Expanded(
                           child: OutlinedButton.icon(
                             onPressed: () {},
-                            icon:  const Icon(Icons.chat_outlined, size: 18),
+                            icon:  const Icon(Ionicons.logo_whatsapp, size: 18),
                             label: const Text('WhatsApp'),
                           ),
                         ),
@@ -122,7 +122,7 @@ class BusinessDetailScreen extends ConsumerWidget {
                         Expanded(
                           child: OutlinedButton.icon(
                             onPressed: () {},
-                            icon:  const Icon(Icons.camera_alt_outlined, size: 18),
+                            icon:  const Icon(Ionicons.logo_instagram, size: 18),
                             label: const Text('Instagram'),
                           ),
                         ),

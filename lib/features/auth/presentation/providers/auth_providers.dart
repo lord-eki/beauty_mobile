@@ -1,13 +1,13 @@
 import 'package:beauty_app/features/auth/data/datasources/auth_remote_datasource.dart';
 import 'package:beauty_app/features/auth/data/repositories/auth_repository_impl.dart';
-import 'package:beauty_app/features/auth/domain/entitiies/user.dart';
-import 'package:beauty_app/features/auth/domain/repositories/IAuthRepository.dart';
+import 'package:beauty_app/features/auth/domain/repositories/i_auth_repository.dart';
 import 'package:beauty_app/features/auth/domain/usecases/auth_usecases.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/legacy.dart';
 import '../../../../../core/errors/failures.dart';
 import '../../../../../shared/providers/core_providers.dart';
+import '../../domain/entities/user.dart';
 
 final authRemoteDsProvider = Provider<AuthRemoteDatasource>((ref) {
   return AuthRemoteDatasource(ref.watch(dioProvider));
@@ -117,10 +117,15 @@ class AuthNotifier extends StateNotifier<AuthState> {
 
   Future<void> restoreSession() async {
     state = AuthLoading();
-    final result = await _restoreSession();
-    state = result.user != null
-        ? AuthAuthenticated(result.user!)
-        : AuthUnauthenticated();
+    try {
+      final result = await _restoreSession();
+      state = result.user != null
+          ? AuthAuthenticated(result.user!)
+          : AuthUnauthenticated();
+    } catch (e) {
+      debugPrint('❌ restoreSession failed: $e');
+      state = AuthUnauthenticated();
+    }
   }
 
 

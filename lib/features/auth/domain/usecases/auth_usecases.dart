@@ -1,5 +1,5 @@
-import '../entitiies/user.dart';
-import '../repositories/IAuthRepository.dart';
+import '../entities/user.dart';
+import '../repositories/i_auth_repository.dart';
 import '../../../../core/errors/failures.dart';
 
 

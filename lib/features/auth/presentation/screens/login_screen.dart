@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:ionicons_plus/ionicons_plus.dart';
 import '../providers/auth_providers.dart';
 import '../widgets/auth_widgets.dart';
 import '../../../../core/errors/failures.dart';
@@ -97,7 +98,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                     label:          'Email',
                     controller:     _emailCtrl,
                     keyboardType:   TextInputType.emailAddress,
-                    prefixIcon:     Icons.email_outlined,
+                    prefixIcon:     Ionicons.mail_open_outline,
                     autofillHints:  const [AutofillHints.email],
                     textInputAction: TextInputAction.next,
                     enabled:        !isLoading,

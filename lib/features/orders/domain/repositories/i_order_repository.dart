@@ -12,22 +12,10 @@ abstract class ICartRepository {
 
 abstract class IOrderRepository {
   /// POST /api/orders
-  Future<({Order? order, Failure? failure})> placeOrder({
-    required List<CartItem> items,
-    required String businessProfileId,
-    required DeliveryType deliveryType,
-    Map<String, dynamic>? deliveryAddress,
-    String? notes,
-    String? promoCode,
-  });
+  Future<({Order? order, Failure? failure})> placeOrder({required List<CartItem> items, required String businessProfileId, required DeliveryType deliveryType, Map<String, dynamic>? deliveryAddress, String? notes, String? promoCode,});
 
   /// POST /api/subscription/pay  — triggers M-Pesa STK push
-  Future<({bool? success, String? checkoutRequestId, Failure? failure})>
-  initiateMpesaPayment({
-    required String orderId,
-    required double amount,
-    required String phone,
-  });
+  Future<({bool? success, String? checkoutRequestId, Failure? failure})> initiateMpesaPayment({required String orderId, required double amount, required String phone,});
 
   /// GET /api/orders/{id} — poll until payment_status = paid
   Future<({Order? order, Failure? failure})> getOrderDetail(String orderId);

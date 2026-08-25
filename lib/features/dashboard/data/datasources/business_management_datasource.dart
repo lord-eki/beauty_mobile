@@ -1,8 +1,10 @@
 import 'package:dio/dio.dart';
+import 'package:flutter/foundation.dart';
 import '../models/dashboard_models.dart';
-import '../../domain/entities/business_profile.dart';
 import '../../../../core/errors/app_exception.dart';
 import '../../../../core/errors/failures.dart';
+import '../../../discoveries/data/models/category_model.dart';
+import '../../../discoveries/data/models/business_model.dart';
 
 class BusinessManagementDataSource {
   const BusinessManagementDataSource(this._dio);
@@ -12,7 +14,11 @@ class BusinessManagementDataSource {
   getMyProfile() async {
     try {
       final res  = await _dio.get('/business/profile');
-      final data = res.data['data'] as Map<String, dynamic>;
+      if (kDebugMode) {
+        print('BUSINESS PROFILE RESPONSE: ${res.data}');
+      }
+      final raw = res.data['data'];
+      final data = raw is List ? Map<String, dynamic>.from(raw.first as Map) : Map<String, dynamic>.from(raw as Map);
       return (profile: BusinessProfileModel.fromJson(data), failure: null);
     } on DioException catch (e) {
       return (profile: null, failure: AppException.fromDioError(e).failure);
@@ -141,6 +147,30 @@ class BusinessManagementDataSource {
       return (success: false, failure: AppException.fromDioError(e).failure);
     } catch (e) {
       return (success: false, failure: UnknownFailure(e.toString()));
+    }
+  }
+
+  Future<({Map<String, dynamic>? service, Failure? failure})> addService(
+      Map<String, dynamic> data) async {
+    try {
+      final res = await _dio.post('/business/services', data: data);
+      return (service: res.data['data'] as Map<String, dynamic>, failure: null);
+    } on DioException catch (e) {
+      return (service: null, failure: AppException.fromDioError(e).failure);
+    } catch (e) {
+      return (service: null, failure: UnknownFailure(e.toString()));
+    }
+  }
+
+  Future<({Map<String, dynamic>? product, Failure? failure})> addProduct(
+      Map<String, dynamic> data) async {
+    try {
+      final res = await _dio.post('/business/products', data: data);
+      return (product: res.data['data'] as Map<String, dynamic>, failure: null);
+    } on DioException catch (e) {
+      return (product: null, failure: AppException.fromDioError(e).failure);
+    } catch (e) {
+      return (product: null, failure: UnknownFailure(e.toString()));
     }
   }
 }

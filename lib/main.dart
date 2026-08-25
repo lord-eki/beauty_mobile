@@ -35,9 +35,6 @@ Future<void> main() async {
         overrides: [
           sharedPrefsProvider.overrideWithValue(prefs),
         ],
-        observers: [
-          // _ProviderLogger(),
-        ],
         child: const BeautyMarketplaceApp(),
       ),
     ),
@@ -55,7 +52,7 @@ class BeautyMarketplaceApp extends ConsumerWidget {
 
     return MaterialApp.router(
       title: 'Beauty Marketplace',
-      debugShowCheckedModeBanner: false,
+      debugShowCheckedModeBanner: true,
       theme: AppTheme.light,
       darkTheme: AppTheme.dark,
       themeMode: themeMode,

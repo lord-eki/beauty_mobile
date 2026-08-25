@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:ionicons_plus/ionicons_plus.dart';
 
 
 class AuthTextField extends StatelessWidget {
@@ -86,9 +87,9 @@ class _PasswordFieldState extends State<PasswordField> {
       validator:       widget.validator,
       decoration: InputDecoration(
         labelText: widget.label,
-        prefixIcon: const Icon(Icons.lock_outline),
+        prefixIcon: const Icon(Ionicons.lock_closed_outline),
         suffixIcon: IconButton(
-          icon: Icon(_obscure ? Icons.visibility_outlined : Icons.visibility_off_outlined),
+          icon: Icon(_obscure ? Ionicons.eye_outline : Ionicons.eye_off_outline),
           onPressed: () => setState(() => _obscure = !_obscure),
           tooltip: _obscure ? 'Show password' : 'Hide password',
         ),
@@ -162,13 +163,12 @@ class UserTypeSelector extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
     return Row(
       children: [
         _Tile(
           label:    'Customer',
           subtitle: 'Book services & buy products',
-          icon:     Icons.person_outline,
+          icon:     Ionicons.person_add_outline,
           selected: selected == 'customer',
           onTap:    () => onChanged('customer'),
         ),
@@ -176,7 +176,7 @@ class UserTypeSelector extends StatelessWidget {
         _Tile(
           label:    'Business',
           subtitle: 'Offer services & sell products',
-          icon:     Icons.storefront_outlined,
+          icon:     Ionicons.people_circle_outline,
           selected: selected == 'provider',
           onTap:    () => onChanged('provider'),
         ),
@@ -246,7 +246,6 @@ class _Tile extends StatelessWidget {
 }
 
 // ── Validation error banner ───────────────────────────────────────────────────
-// Shows Laravel 422 validation errors as a list above the form.
 
 class ValidationErrorBanner extends StatelessWidget {
   const ValidationErrorBanner({super.key, required this.errors});
@@ -270,7 +269,7 @@ class ValidationErrorBanner extends StatelessWidget {
             .map((m) => Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Icon(Icons.error_outline,
+            Icon(Ionicons.alert_circle_outline,
                 size: 16,
                 color: Theme.of(context).colorScheme.onErrorContainer),
             const SizedBox(width: 6),

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:ionicons_plus/ionicons_plus.dart';
 import '../providers/order_providers.dart';
 import '../../domain/entities/order.dart';
 
@@ -21,7 +22,7 @@ class OrdersScreen extends ConsumerWidget {
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              Icon(Icons.error_outline, size: 48, color: scheme.onSurfaceVariant),
+              Icon(Ionicons.alert_circle_outline, size: 48, color: scheme.onSurfaceVariant),
               const SizedBox(height: 12),
               Text(err.toString(),
                   textAlign: TextAlign.center,
@@ -40,7 +41,7 @@ class OrdersScreen extends ConsumerWidget {
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  Icon(Icons.shopping_bag_outlined,
+                  Icon(Ionicons.cart_outline,
                       size: 64, color: scheme.onSurfaceVariant),
                   const SizedBox(height: 16),
                   Text('No orders yet', style: theme.textTheme.titleMedium),

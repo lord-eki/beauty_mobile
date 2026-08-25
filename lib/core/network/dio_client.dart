@@ -1,4 +1,5 @@
 import 'package:dio/dio.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import '../constants/app_constants.dart';
 import '../errors/app_exception.dart';
@@ -117,7 +118,9 @@ class _LoggingInterceptor extends Interceptor {
   @override
   void onResponse(Response response, ResponseInterceptorHandler handler) {
     assert(() {
-      print('← ${response.statusCode} ${response.requestOptions.path}');
+      if (kDebugMode) {
+        print('← ${response.statusCode} ${response.requestOptions.path}');
+      }
       return true;
     }());
     handler.next(response);
@@ -126,7 +129,9 @@ class _LoggingInterceptor extends Interceptor {
   @override
   void onError(DioException err, ErrorInterceptorHandler handler) {
     assert(() {
-      print('✗ ${err.response?.statusCode} ${err.requestOptions.path}: ${err.message}');
+      if (kDebugMode) {
+        print('✗ ${err.response?.statusCode} ${err.requestOptions.path}: ${err.message}');
+      }
       return true;
     }());
     handler.next(err);

@@ -35,42 +35,51 @@ class BusinessProfileModel {
     this.subscriptionEndDate,
   });
 
-  factory BusinessProfileModel.fromJson(Map<String, dynamic> j) =>
-      BusinessProfileModel(
-        id:                 j['id'].toString(),
-        userId:             j['user_id'].toString(),
-        businessName:       j['business_name'] as String,
-        businessType:       j['business_type'] as String,
-        description:        j['description'] as String?,
-        website:            j['website'] as String?,
-        instagram:          j['instagram'] as String?,
-        facebook:           j['facebook'] as String?,
-        whatsapp:           j['whatsapp'] as String?,
-        averageRating:      (j['average_rating'] as num?)?.toDouble() ?? 0,
-        totalReviews:       j['total_reviews'] as int? ?? 0,
-        isVerified:         j['is_verified'] as bool? ?? false,
-        businessHours:      j['business_hours'] != null
-            ? Map<String, dynamic>.from(j['business_hours'] as Map)
-            : null,
-        subscriptionStatus: j['subscription_status'] as String?,
-        subscriptionEndDate: j['subscription_end_date'] as String?,
-      );
+  factory BusinessProfileModel.fromJson(Map<String, dynamic> j) {
+    // API currently returns business_hours: []
+    // We only accept a Map for this model.
+    Map<String, dynamic>? parsedBusinessHours;
+
+    final hours = j['business_hours'];
+
+    if (hours is Map) {
+      parsedBusinessHours = Map<String, dynamic>.from(hours);
+    }
+
+    return BusinessProfileModel(
+      id: j['id']?.toString() ?? '',
+      userId: j['user_id']?.toString() ?? '',
+      businessName: j['business_name'] as String? ?? '',
+      businessType: j['business_type'] as String? ?? '',
+      description: j['description'] as String?,
+      website: j['website'] as String?,
+      instagram: j['instagram'] as String?,
+      facebook: j['facebook'] as String?,
+      whatsapp: j['whatsapp'] as String?,
+      averageRating: (j['average_rating'] as num?)?.toDouble() ?? 0.0,
+      totalReviews: (j['total_reviews'] as num?)?.toInt() ?? 0,
+      isVerified: j['is_verified'] as bool? ?? false,
+      businessHours: parsedBusinessHours,
+      subscriptionStatus: j['subscription_status'] as String?,
+      subscriptionEndDate: j['subscription_end_date'] as String?,
+    );
+  }
 
   BusinessProfile toEntity() => BusinessProfile(
-    id:                  id,
-    userId:              userId,
-    businessName:        businessName,
-    businessType:        businessType,
-    description:         description,
-    website:             website,
-    instagram:           instagram,
-    facebook:            facebook,
-    whatsapp:            whatsapp,
-    averageRating:       averageRating,
-    totalReviews:        totalReviews,
-    isVerified:          isVerified,
-    businessHours:       businessHours,
-    subscriptionStatus:  subscriptionStatus,
+    id: id,
+    userId: userId,
+    businessName: businessName,
+    businessType: businessType,
+    description: description,
+    website: website,
+    instagram: instagram,
+    facebook: facebook,
+    whatsapp: whatsapp,
+    averageRating: averageRating,
+    totalReviews: totalReviews,
+    isVerified: isVerified,
+    businessHours: businessHours,
+    subscriptionStatus: subscriptionStatus,
     subscriptionEndDate: subscriptionEndDate != null
         ? DateTime.tryParse(subscriptionEndDate!)
         : null,

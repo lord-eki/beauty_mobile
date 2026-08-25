@@ -10,6 +10,8 @@ import '../../../../shared/providers/core_providers.dart';
 import '../../../appointments/presentation/providers/appointment_providers.dart';
 import '../../../orders/presentation/providers/order_providers.dart';
 import '../../../chat/presentation/providers/chat_providers.dart';
+import '../../../discoveries/domain/entities/service.dart';
+import '../../../discoveries/presentation/providers/discovery_providers.dart';
 
 // ── Dependency wiring ─────────────────────────────────────────────────────────
 
@@ -49,6 +51,13 @@ final getAnalyticsUseCaseProvider = Provider<GetAnalyticsUseCase>(
 );
 final paySubscriptionUseCaseProvider = Provider<PaySubscriptionUseCase>(
       (ref) => PaySubscriptionUseCase(ref.watch(businessMgmtRepoProvider)),
+);
+
+final addServiceUseCaseProvider = Provider<AddServiceUseCase>(
+      (ref) => AddServiceUseCase(ref.watch(businessMgmtRepoProvider)),
+);
+final addProductUseCaseProvider = Provider<AddProductUseCase>(
+      (ref) => AddProductUseCase(ref.watch(businessMgmtRepoProvider)),
 );
 
 // ── Business profile ──────────────────────────────────────────────────────────
@@ -160,6 +169,65 @@ class StaffNotifier extends AsyncNotifier<List<StaffMember>> {
     return null;
   }
 }
+
+// ── Services & Products ──────────────────────────────────────────────────────
+
+final dashboardServicesProvider = Provider((ref) {
+  final profile = ref.watch(myBusinessProfileProvider).value;
+  if (profile == null) return const AsyncValue.loading();
+  return ref.watch(businessDetailProvider(profile.id));
+});
+
+class DashboardManagementNotifier extends Notifier<void> {
+  @override
+  void build() {}
+
+  Future<Failure?> addService({
+    required String name,
+    required String categoryId,
+    required double price,
+    int? durationMinutes,
+    String? description,
+  }) async {
+    final result = await ref.read(addServiceUseCaseProvider).call(
+      name: name,
+      categoryId: categoryId,
+      price: price,
+      durationMinutes: durationMinutes,
+      description: description,
+    );
+    
+    if (result.failure != null) return result.failure;
+    
+    // Invalidate the business detail to refresh services
+    final profile = ref.read(myBusinessProfileProvider).value;
+    if (profile != null) {
+      ref.invalidate(businessDetailProvider(profile.id));
+    }
+    return null;
+  }
+
+  Future<Failure?> addProduct({
+    required String name,
+    required double price,
+    required int stock,
+    String? description,
+  }) async {
+    final result = await ref.read(addProductUseCaseProvider).call(
+      name: name,
+      price: price,
+      stock: stock,
+      description: description,
+    );
+    if (result.failure != null) return result.failure;
+    
+    // TODO: Invalidate products provider when implemented
+    return null;
+  }
+}
+
+final dashboardManagementNotifierProvider = 
+  NotifierProvider<DashboardManagementNotifier, void>(DashboardManagementNotifier.new);
 
 // ── Analytics ─────────────────────────────────────────────────────────────────
 

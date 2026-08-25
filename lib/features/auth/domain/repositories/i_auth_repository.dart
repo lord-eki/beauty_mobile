@@ -1,18 +1,11 @@
 import 'package:beauty_app/core/errors/failures.dart';
 
-import '../entitiies/user.dart';
+import '../entities/user.dart';
 
 abstract class IAuthRepository{
   Future<({User? user , Failure? failure})> login({required String email , required String password});
 
-  Future<({User? user , Failure? failure})>register({
-   required String firstName,
-   required String lastName,
-   required String email,
-   required String phone,
-   required String password,
-   required String userType
-});
+  Future<({User? user , Failure? failure})>register({required String firstName, required String lastName, required String email, required String phone, required String password, required String userType});
 
   Future<({bool? success , Failure? failure })>logout();
 

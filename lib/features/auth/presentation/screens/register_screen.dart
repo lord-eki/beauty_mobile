@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:ionicons_plus/ionicons_plus.dart';
 import '../providers/auth_providers.dart';
 import '../widgets/auth_widgets.dart';
 import '../../../../core/errors/failures.dart';
@@ -79,7 +80,7 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
       appBar: AppBar(
         title: const Text('Create account'),
         leading: IconButton(
-          icon: const Icon(Icons.arrow_back),
+          icon: const Icon(Ionicons.arrow_back_circle_outline),
           onPressed: isLoading ? null : () => context.pop(),
         ),
       ),
@@ -110,7 +111,7 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                         child: AuthTextField(
                           label:         'First name',
                           controller:    _firstNameCtrl,
-                          prefixIcon:    Icons.person_outline,
+                          prefixIcon:    Ionicons.person_circle_outline,
                           autofillHints: const [AutofillHints.givenName],
                           enabled:       !isLoading,
                           validator:     (v) => Validators.required(v, fieldName: 'First name'),
@@ -134,7 +135,7 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                     label:         'Email',
                     controller:    _emailCtrl,
                     keyboardType:  TextInputType.emailAddress,
-                    prefixIcon:    Icons.email_outlined,
+                    prefixIcon:    Ionicons.mail_open_outline,
                     autofillHints: const [AutofillHints.email],
                     enabled:       !isLoading,
                     validator:     Validators.email,
@@ -145,7 +146,7 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                     label:         'Phone number',
                     controller:    _phoneCtrl,
                     keyboardType:  TextInputType.phone,
-                    prefixIcon:    Icons.phone_outlined,
+                    prefixIcon:    Ionicons.call_outline,
                     hint:          '07XX XXX XXX',
                     autofillHints: const [AutofillHints.telephoneNumber],
                     enabled:       !isLoading,

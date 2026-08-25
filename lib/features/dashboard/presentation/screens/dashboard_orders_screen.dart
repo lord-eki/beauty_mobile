@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:ionicons_plus/ionicons_plus.dart';
 import '../../../orders/presentation/providers/order_providers.dart';
 import '../../../orders/domain/entities/order.dart';
 import '../../../../core/errors/failures.dart';
@@ -21,7 +22,7 @@ class DashboardOrdersScreen extends ConsumerWidget {
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              Icon(Icons.error_outline, size: 48, color: scheme.onSurfaceVariant),
+              Icon(Ionicons.alert_circle_outline, size: 48, color: scheme.onSurfaceVariant),
               const SizedBox(height: 12),
               Text(err is Failure ? err.message : err.toString()),
               const SizedBox(height: 16),

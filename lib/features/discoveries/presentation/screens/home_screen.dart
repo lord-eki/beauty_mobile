@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:ionicons_plus/ionicons_plus.dart';
 import '../providers/discovery_providers.dart';
 import '../../../../core/router/app_router.dart';
 import '../widgets/discovery_widgets.dart';
@@ -49,7 +50,7 @@ class HomeScreen extends ConsumerWidget {
                             borderRadius: BorderRadius.circular(14),
                           ),
                           child: Row(children: [
-                            Icon(Icons.search,
+                            Icon(Ionicons.search_outline,
                                 color: theme.colorScheme.onSurfaceVariant),
                             const SizedBox(width: 10),
                             Text('Search services, salons...',

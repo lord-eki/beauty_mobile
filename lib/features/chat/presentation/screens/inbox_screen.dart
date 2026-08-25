@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:cached_network_image/cached_network_image.dart';
+import 'package:ionicons_plus/ionicons_plus.dart';
 import '../providers/chat_providers.dart';
 import '../../domain/entities/conversation.dart';
 
@@ -22,7 +23,7 @@ class InboxScreen extends ConsumerWidget {
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              Icon(Icons.error_outline,
+              Icon(Ionicons.alert_circle_outline,
                   size: 48, color: scheme.onSurfaceVariant),
               const SizedBox(height: 12),
               Text(err.toString(), textAlign: TextAlign.center),
@@ -41,7 +42,7 @@ class InboxScreen extends ConsumerWidget {
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  Icon(Icons.chat_bubble_outline,
+                  Icon(Ionicons.chatbox_ellipses_outline,
                       size: 64, color: scheme.onSurfaceVariant),
                   const SizedBox(height: 16),
                   Text('No conversations yet',

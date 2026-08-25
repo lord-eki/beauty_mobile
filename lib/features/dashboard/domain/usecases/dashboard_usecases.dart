@@ -1,6 +1,7 @@
 import '../entities/business_profile.dart';
 import '../repositories/i_business_management_repository.dart';
 import '../../../../core/errors/failures.dart';
+import '../../../discoveries/domain/entities/service.dart';
 
 class GetMyProfileUseCase {
   const GetMyProfileUseCase(this._repo);
@@ -87,4 +88,40 @@ class PaySubscriptionUseCase {
   final IBusinessManagementRepository _repo;
   Future<({bool? success, Failure? failure})> call({required String phone}) =>
       _repo.paySubscription(phone: phone);
+}
+
+class AddServiceUseCase {
+  const AddServiceUseCase(this._repo);
+  final IBusinessManagementRepository _repo;
+  Future<({Service? service, Failure? failure})> call({
+    required String name,
+    required String categoryId,
+    required double price,
+    int? durationMinutes,
+    String? description,
+  }) =>
+      _repo.addService(
+        name: name,
+        categoryId: categoryId,
+        price: price,
+        durationMinutes: durationMinutes,
+        description: description,
+      );
+}
+
+class AddProductUseCase {
+  const AddProductUseCase(this._repo);
+  final IBusinessManagementRepository _repo;
+  Future<({dynamic product, Failure? failure})> call({
+    required String name,
+    required double price,
+    required int stock,
+    String? description,
+  }) =>
+      _repo.addProduct(
+        name: name,
+        price: price,
+        stock: stock,
+        description: description,
+      );
 }

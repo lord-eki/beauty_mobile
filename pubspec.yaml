@@ -36,6 +36,7 @@ dependencies:
   riverpod_annotation: ^4.0.2
   flutter_riverpod: ^3.3.1
   sentry_flutter: ^9.19.0
+  ionicons_plus: ^0.2.5
 
 dev_dependencies:
   flutter_test:

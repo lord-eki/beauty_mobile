@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:ionicons_plus/ionicons_plus.dart';
 import '../providers/order_providers.dart';
 import '../../domain/entities/order.dart';
 import '../../../../core/errors/failures.dart';
@@ -23,7 +24,7 @@ class OrderDetailScreen extends ConsumerWidget {
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              Icon(Icons.error_outline, size: 48, color: scheme.onSurfaceVariant),
+              Icon(Ionicons.alert_circle_outline, size: 48, color: scheme.onSurfaceVariant),
               const SizedBox(height: 12),
               Text(
                 err is Failure ? err.message : err.toString(),
@@ -64,7 +65,7 @@ class OrderDetailScreen extends ConsumerWidget {
                       ?.copyWith(color: scheme.onSurfaceVariant)),
               const SizedBox(height: 8),
               Row(children: [
-                Icon(Icons.local_shipping_outlined,
+                Icon(Ionicons.rocket_outline,
                     size: 16, color: scheme.onSurfaceVariant),
                 const SizedBox(width: 6),
                 Text(
@@ -76,7 +77,7 @@ class OrderDetailScreen extends ConsumerWidget {
                 ),
                 if (o.paymentReference != null) ...[
                   const SizedBox(width: 12),
-                  Icon(Icons.receipt_long_outlined,
+                  Icon(Ionicons.reader_outline,
                       size: 16, color: scheme.onSurfaceVariant),
                   const SizedBox(width: 6),
                   Text(o.paymentReference!,

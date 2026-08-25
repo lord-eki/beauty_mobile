@@ -1,5 +1,6 @@
 import '../entities/business_profile.dart';
 import '../../../../core/errors/failures.dart';
+import '../../../discoveries/domain/entities/service.dart';
 
 abstract class IBusinessManagementRepository {
   /// GET /api/business/profile
@@ -17,12 +18,10 @@ abstract class IBusinessManagementRepository {
   });
 
   /// GET /api/business/schedule
-  Future<({List<ServiceAvailability>? schedule, Failure? failure})>
-  getSchedule();
+  Future<({List<ServiceAvailability>? schedule, Failure? failure})> getSchedule();
 
   /// POST /api/business/schedule
-  Future<({List<ServiceAvailability>? schedule, Failure? failure})>
-  updateSchedule(List<ServiceAvailability> schedule);
+  Future<({List<ServiceAvailability>? schedule, Failure? failure})> updateSchedule(List<ServiceAvailability> schedule);
 
   /// GET /api/business/staff
   Future<({List<StaffMember>? staff, Failure? failure})> getStaff();
@@ -38,11 +37,28 @@ abstract class IBusinessManagementRepository {
   /// DELETE /api/business/staff/{id}
   Future<({bool? success, Failure? failure})> removeStaff(String staffId);
 
-  /// GET /api/business/analytics (custom endpoint you'll build in Laravel)
+  /// GET /api/business/analytics
   Future<({AnalyticsSummary? analytics, Failure? failure})> getAnalytics();
 
   /// POST /api/subscription/pay
   Future<({bool? success, Failure? failure})> paySubscription({
     required String phone,
+  });
+
+  /// POST /api/business/services
+  Future<({Service? service, Failure? failure})> addService({
+    required String name,
+    required String categoryId,
+    required double price,
+    int? durationMinutes,
+    String? description,
+  });
+
+  /// POST /api/business/products
+  Future<({dynamic product, Failure? failure})> addProduct({
+    required String name,
+    required double price,
+    required int stock,
+    String? description,
   });
 }

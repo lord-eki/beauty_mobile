@@ -1,11 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:cached_network_image/cached_network_image.dart';
+import 'package:ionicons_plus/ionicons_plus.dart';
 import '../../domain/entities/business.dart';
 import '../../domain/entities/category.dart';
 import '../../domain/entities/service.dart';
 
-// ── Shimmer card (loading placeholder) ───────────────────────────────────────
-// Shown while data is loading — much better UX than a spinner.
 
 class ShimmerCard extends StatefulWidget {
   const ShimmerCard({super.key, this.height = 200});
@@ -117,14 +116,14 @@ class BusinessCard extends StatelessWidget {
                         ),
                       ),
                       if (business.isVerified)
-                        Icon(Icons.verified, size: 16, color: scheme.primary),
+                        Icon(Ionicons.shield_half_outline, size: 16, color: scheme.primary),
                     ],
                   ),
                   const SizedBox(height: 4),
                   if (business.city != null)
                     Row(
                       children: [
-                        Icon(Icons.location_on_outlined,
+                        Icon(Ionicons.location_outline,
                             size: 13,
                             color: scheme.onSurfaceVariant),
                         const SizedBox(width: 2),
@@ -140,7 +139,7 @@ class BusinessCard extends StatelessWidget {
                   Row(
                     children: [
                       // Rating
-                      Icon(Icons.star_rounded, size: 14, color: Colors.amber[700]),
+                      Icon(Ionicons.star_outline, size: 14, color: Colors.amber[700]),
                       const SizedBox(width: 2),
                       Text(
                         business.averageRating.toStringAsFixed(1),
@@ -175,7 +174,7 @@ class _PlaceholderImage extends StatelessWidget {
     return Container(
       color: Theme.of(context).colorScheme.surfaceContainerHighest,
       child: Icon(
-        Icons.spa_outlined,
+        Ionicons.barcode_outline,
         size: 40,
         color: Theme.of(context).colorScheme.onSurfaceVariant,
       ),
@@ -283,13 +282,13 @@ class ServiceTile extends StatelessWidget {
             placeholder: (_, _) => const ShimmerCard(height: 56),
             errorWidget: (_, _, _) => Container(
               color: scheme.surfaceContainerHighest,
-              child: Icon(Icons.spa_outlined,
+              child: Icon(Ionicons.barcode_outline,
                   color: scheme.onSurfaceVariant),
             ),
           )
               : Container(
             color: scheme.surfaceContainerHighest,
-            child: Icon(Icons.spa_outlined, color: scheme.onSurfaceVariant),
+            child: Icon(Ionicons.barcode_outline, color: scheme.onSurfaceVariant),
           ),
         ),
       ),
@@ -318,7 +317,7 @@ class ServiceTile extends StatelessWidget {
               ),
             if (service.durationMinutes != null) ...[
               const SizedBox(width: 8),
-              Icon(Icons.timer_outlined, size: 12, color: scheme.onSurfaceVariant),
+              Icon(Ionicons.timer_outline, size: 12, color: scheme.onSurfaceVariant),
               const SizedBox(width: 2),
               Text('${service.durationMinutes} min',
                   style: theme.textTheme.bodySmall?.copyWith(
@@ -326,7 +325,7 @@ class ServiceTile extends StatelessWidget {
             ],
             if (service.isHomeService) ...[
               const SizedBox(width: 8),
-              Icon(Icons.home_outlined, size: 12, color: scheme.primary),
+              Icon(Ionicons.home_outline, size: 12, color: scheme.primary),
               const SizedBox(width: 2),
               Text('Home visit',
                   style: TextStyle(fontSize: 11, color: scheme.primary)),
@@ -334,7 +333,7 @@ class ServiceTile extends StatelessWidget {
           ]),
         ],
       ),
-      trailing: const Icon(Icons.chevron_right),
+      trailing: const Icon(Ionicons.chevron_forward_circle_outline),
     );
   }
 }
@@ -359,7 +358,7 @@ class ErrorRetryWidget extends StatelessWidget {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Icon(Icons.wifi_off_rounded, size: 48, color: scheme.onSurfaceVariant),
+            Icon(Ionicons.wifi_outline, size: 48, color: scheme.onSurfaceVariant),
             const SizedBox(height: 16),
             Text(message,
                 textAlign: TextAlign.center,
@@ -367,7 +366,7 @@ class ErrorRetryWidget extends StatelessWidget {
             const SizedBox(height: 24),
             OutlinedButton.icon(
               onPressed: onRetry,
-              icon:  const Icon(Icons.refresh),
+              icon:  const Icon(Ionicons.refresh_circle),
               label: const Text('Try again'),
             ),
           ],

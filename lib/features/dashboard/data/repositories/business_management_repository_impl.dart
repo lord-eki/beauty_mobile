@@ -2,6 +2,8 @@ import '../datasources/business_management_datasource.dart';
 import '../../domain/entities/business_profile.dart';
 import '../../domain/repositories/i_business_management_repository.dart';
 import '../../../../core/errors/failures.dart';
+import '../../../discoveries/domain/entities/service.dart';
+import '../../../discoveries/data/models/category_model.dart';
 
 class BusinessManagementRepositoryImpl
     implements IBusinessManagementRepository {
@@ -31,12 +33,12 @@ class BusinessManagementRepositoryImpl
   }) async {
     final r = await _ds.updateProfile({
       'business_name': businessName,
-      if (description   != null) 'description':    description,
-      if (website       != null) 'website':         website,
-      if (instagram     != null) 'instagram':       instagram,
-      if (facebook      != null) 'facebook':        facebook,
-      if (whatsapp      != null) 'whatsapp':        whatsapp,
-      if (businessHours != null) 'business_hours':  businessHours,
+      'description': description,
+      'website': website,
+      'instagram': instagram,
+      'facebook': facebook,
+      'whatsapp': whatsapp,
+      'business_hours': businessHours,
     });
     if (r.failure != null) return (profile: null, failure: r.failure);
     return (profile: r.profile!.toEntity(), failure: null);
@@ -48,8 +50,8 @@ class BusinessManagementRepositoryImpl
     final r = await _ds.getSchedule();
     if (r.failure != null) return (schedule: null, failure: r.failure);
     return (
-    schedule: r.schedule!.map((s) => s.toEntity()).toList(),
-    failure:  null,
+      schedule: r.schedule!.map((s) => s.toEntity()).toList(),
+      failure: null,
     );
   }
 
@@ -59,18 +61,18 @@ class BusinessManagementRepositoryImpl
     final r = await _ds.updateSchedule(
       schedule
           .map((s) => {
-        if (s.id != null) 'id': s.id,
-        'day_of_week':  s.dayOfWeek,
-        'start_time':   s.startTime,
-        'end_time':     s.endTime,
-        'is_available': s.isAvailable,
-      })
+                if (s.id != null) 'id': s.id,
+                'day_of_week': s.dayOfWeek,
+                'start_time': s.startTime,
+                'end_time': s.endTime,
+                'is_available': s.isAvailable,
+              })
           .toList(),
     );
     if (r.failure != null) return (schedule: null, failure: r.failure);
     return (
-    schedule: r.schedule!.map((s) => s.toEntity()).toList(),
-    failure:  null,
+      schedule: r.schedule!.map((s) => s.toEntity()).toList(),
+      failure: null,
     );
   }
 
@@ -90,9 +92,9 @@ class BusinessManagementRepositoryImpl
   }) async {
     final r = await _ds.addStaff({
       'name': name,
-      if (email      != null) 'email':      email,
-      if (phone      != null) 'phone':      phone,
-      if (specialties != null) 'specialties': specialties,
+      'email': email,
+      'phone': phone,
+      'specialties': specialties,
     });
     if (r.failure != null) return (member: null, failure: r.failure);
     return (member: r.member!.toEntity(), failure: null);
@@ -119,5 +121,61 @@ class BusinessManagementRepositoryImpl
   }) async {
     final r = await _ds.paySubscription(phone);
     return (success: r.success, failure: r.failure);
+  }
+
+  @override
+  Future<({Service? service, Failure? failure})> addService({
+    required String name,
+    required String categoryId,
+    required double price,
+    int? durationMinutes,
+    String? description,
+  }) async {
+    final r = await _ds.addService({
+      'name': name,
+      'category_id': categoryId,
+      'price': price,
+      'duration_minutes': durationMinutes,
+      'description': description,
+    });
+    if (r.failure != null) return (service: null, failure: r.failure);
+    
+    // Convert Map to Service entity. Assuming a specific structure or using a factory.
+    // Since I don't have a ServiceModel for dashboard yet, I'll try to map it manually or find a way.
+    // For now, returning a basic entity if possible.
+    
+    return (
+      service: Service(
+        id: r.service!['id'].toString(),
+        businessProfileId: r.service!['business_profile_id'].toString(),
+        name: r.service!['name'],
+        description: r.service!['description'],
+        priceMin: (r.service!['price'] as num?)?.toDouble(),
+        priceMax: (r.service!['price'] as num?)?.toDouble(),
+        durationMinutes: r.service!['duration_minutes'],
+        category: CategoryModel.fromJson(r.service!['category']).toEntity(),
+        images: [],
+        isActive: true,
+        isHomeService: false,
+      ),
+      failure: null
+    );
+  }
+
+  @override
+  Future<({dynamic product, Failure? failure})> addProduct({
+    required String name,
+    required double price,
+    required int stock,
+    String? description,
+  }) async {
+    final r = await _ds.addProduct({
+      'name': name,
+      'price': price,
+      'stock': stock,
+      'description': description,
+    });
+    if (r.failure != null) return (product: null, failure: r.failure);
+    return (product: r.product, failure: null);
   }
 }

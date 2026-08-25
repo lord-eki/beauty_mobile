@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:ionicons_plus/ionicons_plus.dart';
 import '../providers/dashboard_providers.dart';
 import '../../../../core/errors/failures.dart';
 
@@ -20,7 +21,7 @@ class DashboardAnalyticsScreen extends ConsumerWidget {
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              Icon(Icons.error_outline, size: 48, color: scheme.onSurfaceVariant),
+              Icon(Ionicons.alert_circle_outline, size: 48, color: scheme.onSurfaceVariant),
               const SizedBox(height: 12),
               Text(err is Failure ? err.message : err.toString()),
               const SizedBox(height: 16),
@@ -110,7 +111,7 @@ class _StatCard extends StatelessWidget {
               Row(
                 children: [
                   Icon(
-                    delta! >= 0 ? Icons.trending_up : Icons.trending_down,
+                    delta! >= 0 ? Ionicons.trending_up_outline : Ionicons.trending_down_outline,
                     size: 14,
                     color: delta! >= 0 ? Colors.green : scheme.error,
                   ),

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:go_router/go_router.dart';
+import 'package:ionicons_plus/ionicons_plus.dart';
 import '../providers/order_providers.dart';
 import '../../../../core/router/app_router.dart';
 
@@ -22,7 +23,7 @@ class CartScreen extends ConsumerWidget {
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              Icon(Icons.shopping_bag_outlined,
+              Icon(Ionicons.cart_outline,
                   size: 72, color: scheme.onSurfaceVariant),
               const SizedBox(height: 16),
               Text('Your cart is empty', style: theme.textTheme.titleMedium),
@@ -54,7 +55,7 @@ class CartScreen extends ConsumerWidget {
       body: ListView.separated(
         padding: const EdgeInsets.all(16),
         itemCount: cart.length,
-        separatorBuilder: (_, __) => const SizedBox(height: 12),
+        separatorBuilder: (_, _) => const SizedBox(height: 12),
         itemBuilder: (_, i) {
           final item = cart[i];
           return Card(
@@ -74,7 +75,7 @@ class CartScreen extends ConsumerWidget {
                       )
                           : Container(
                         color: scheme.surfaceContainerHighest,
-                        child: Icon(Icons.inventory_2_outlined,
+                        child: Icon(Ionicons.bag_remove_outline,
                             color: scheme.onSurfaceVariant),
                       ),
                     ),
@@ -231,7 +232,7 @@ class _QuantityStepper extends StatelessWidget {
             style: const TextStyle(fontWeight: FontWeight.w700),
           ),
         ),
-        _Btn(icon: Icons.add, onTap: onIncrement, scheme: scheme),
+        _Btn(icon: Ionicons.add_circle_outline, onTap: onIncrement, scheme: scheme),
       ],
     );
   }

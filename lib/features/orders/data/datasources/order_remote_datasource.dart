@@ -24,9 +24,9 @@ class OrderRemoteDataSource {
         'delivery_type': deliveryType == DeliveryType.delivery
             ? 'delivery'
             : 'pickup',
-        if (deliveryAddress != null) 'delivery_address': deliveryAddress,
-        if (notes != null) 'notes': notes,
-        if (promoCode != null) 'promo_code': promoCode,
+        'delivery_address': ?deliveryAddress,
+        'notes': ?notes,
+        'promo_code': ?promoCode,
         'items': items
             .map((i) => {
           'product_id': i.productId,

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:ionicons_plus/ionicons_plus.dart';
 import '../providers/order_providers.dart';
 import '../../domain/entities/order.dart';
 import '../../../../core/utils/validators.dart';
@@ -144,7 +145,7 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
               Row(children: [
                 _DeliveryOption(
                   label:     'Pickup',
-                  icon:      Icons.store_outlined,
+                  icon:      Ionicons.walk_outline,
                   selected:  _deliveryType == DeliveryType.pickup,
                   onTap:     () =>
                       setState(() => _deliveryType = DeliveryType.pickup),
@@ -152,7 +153,7 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
                 const SizedBox(width: 12),
                 _DeliveryOption(
                   label:     'Delivery',
-                  icon:      Icons.delivery_dining_outlined,
+                  icon:      Ionicons.bicycle_outline,
                   selected:  _deliveryType == DeliveryType.delivery,
                   onTap:     () =>
                       setState(() => _deliveryType = DeliveryType.delivery),
@@ -164,7 +165,7 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
                   controller: _addressCtrl,
                   decoration: const InputDecoration(
                     labelText:  'Delivery address',
-                    prefixIcon: Icon(Icons.location_on_outlined),
+                    prefixIcon: Icon(Ionicons.location_outline),
                   ),
                   validator: (v) =>
                       Validators.required(v, fieldName: 'Delivery address'),
@@ -199,7 +200,7 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
                 keyboardType: TextInputType.phone,
                 decoration: const InputDecoration(
                   labelText:  'M-Pesa phone number',
-                  prefixIcon: Icon(Icons.phone_outlined),
+                  prefixIcon: Icon(Ionicons.phone_portrait_outline),
                   hintText:   '07XX XXX XXX',
                 ),
                 validator: Validators.phone,

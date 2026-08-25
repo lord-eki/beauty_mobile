@@ -1,12 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import '../providers/dashboard_providers.dart';
+import 'package:ionicons_plus/ionicons_plus.dart';
 import '../widgets/dashboard_error_widget.dart';
 import '../../../appointments/presentation/providers/appointment_providers.dart';
 import '../../../appointments/presentation/widgets/appointment_widgets.dart';
 import '../../../appointments/domain/entities/appointment.dart';
-import '../../../../core/router/app_router.dart';
 
 class DashboardAppointmentsScreen extends ConsumerWidget {
   const DashboardAppointmentsScreen({super.key});
@@ -52,7 +51,6 @@ class DashboardAppointmentsScreen extends ConsumerWidget {
           }
 
           // Group by date
-          final today    = DateTime.now();
           final upcoming = list.where((a) => a.isUpcoming).toList()
             ..sort((a, b) => a.appointmentDate.compareTo(b.appointmentDate));
           final past = list.where((a) => !a.isUpcoming).toList()
@@ -138,7 +136,7 @@ class _BusinessAppointmentCard extends StatelessWidget {
             ]),
             const SizedBox(height: 6),
             Row(children: [
-              Icon(Icons.calendar_today_outlined,
+              Icon(Ionicons.calendar_outline,
                   size: 13, color: scheme.onSurfaceVariant),
               const SizedBox(width: 5),
               Text(appointment.displayDateTime,
@@ -148,7 +146,7 @@ class _BusinessAppointmentCard extends StatelessWidget {
             if (appointment.staffName != null) ...[
               const SizedBox(height: 4),
               Row(children: [
-                Icon(Icons.person_outline,
+                Icon(Ionicons.person_circle_outline,
                     size: 13, color: scheme.onSurfaceVariant),
                 const SizedBox(width: 5),
                 Text(appointment.staffName!,

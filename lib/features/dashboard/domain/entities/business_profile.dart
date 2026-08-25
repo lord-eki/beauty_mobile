@@ -1,9 +1,8 @@
-/// The provider's own business profile — editable from the dashboard.
 class BusinessProfile {
   final String id;
   final String userId;
   final String businessName;
-  final String businessType;   // 'services' | 'products' | 'both'
+  final String businessType;
   final String? description;
   final String? website;
   final String? instagram;
@@ -12,8 +11,8 @@ class BusinessProfile {
   final double averageRating;
   final int totalReviews;
   final bool isVerified;
-  final Map<String, dynamic>? businessHours; // from Laravel JSON column
-  final String? subscriptionStatus;          // 'active' | 'expired' | 'pending'
+  final Map<String, dynamic>? businessHours;
+  final String? subscriptionStatus;
   final DateTime? subscriptionEndDate;
 
   const BusinessProfile({
@@ -29,7 +28,7 @@ class BusinessProfile {
     required this.averageRating,
     required this.totalReviews,
     required this.isVerified,
-    this.businessHours,
+     this.businessHours,
     this.subscriptionStatus,
     this.subscriptionEndDate,
   });

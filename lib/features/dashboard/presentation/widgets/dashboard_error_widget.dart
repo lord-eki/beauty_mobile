@@ -1,10 +1,6 @@
 import 'package:flutter/material.dart';
 import '../../../../core/errors/failures.dart';
 
-/// Smart error widget that shows different UI based on the failure type.
-/// — 402 SubscriptionRequired → shows subscribe CTA, not a generic error
-/// — 404 Not Found → shows "coming soon" placeholder
-/// — Everything else → shows retry button
 class DashboardErrorWidget extends StatelessWidget {
   const DashboardErrorWidget({
     super.key,
@@ -12,7 +8,6 @@ class DashboardErrorWidget extends StatelessWidget {
     this.onRetry,
     this.onSubscribe,
   });
-
   final Object error;
   final VoidCallback? onRetry;
   final VoidCallback? onSubscribe;
@@ -24,29 +19,21 @@ class DashboardErrorWidget extends StatelessWidget {
         : UnknownFailure(error.toString());
 
     return switch (failure) {
-      SubscriptionRequiredFailure() => _SubscriptionWall(
-        onSubscribe: onSubscribe,
-      ),
-      NotFoundFailure() => _ComingSoon(),
-      _ => _GenericError(
-        message: failure.message,
-        onRetry: onRetry,
-      ),
+      SubscriptionRequiredFailure() => _SubWall(onSubscribe: onSubscribe),
+      NotFoundFailure()             => const _ComingSoon(),
+      _                             => _GenericError(message: failure.message, onRetry: onRetry),
     };
   }
 }
 
-// ── 402 — subscription wall ───────────────────────────────────────────────────
-
-class _SubscriptionWall extends StatelessWidget {
-  const _SubscriptionWall({this.onSubscribe});
+class _SubWall extends StatelessWidget {
+  const _SubWall({this.onSubscribe});
   final VoidCallback? onSubscribe;
 
   @override
   Widget build(BuildContext context) {
     final theme  = Theme.of(context);
     final scheme = theme.colorScheme;
-
     return Center(
       child: Padding(
         padding: const EdgeInsets.all(32),
@@ -54,37 +41,29 @@ class _SubscriptionWall extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           children: [
             Container(
-              width:  72,
-              height: 72,
+              width: 72, height: 72,
               decoration: BoxDecoration(
-                color:        scheme.primaryContainer,
-                borderRadius: BorderRadius.circular(20),
-              ),
+                  color: scheme.primaryContainer,
+                  borderRadius: BorderRadius.circular(20)),
               child: Icon(Icons.workspace_premium_outlined,
                   size: 36, color: scheme.primary),
             ),
             const SizedBox(height: 20),
-            Text(
-              'Subscription required',
-              style: theme.textTheme.titleLarge?.copyWith(
-                  fontWeight: FontWeight.w700),
-            ),
+            Text('Subscription required',
+                style: theme.textTheme.titleLarge
+                    ?.copyWith(fontWeight: FontWeight.w700)),
             const SizedBox(height: 10),
             Text(
               'Activate your subscription to unlock appointments, '
                   'orders, analytics and more.',
               textAlign: TextAlign.center,
-              style: theme.textTheme.bodyMedium?.copyWith(
-                  color: scheme.onSurfaceVariant),
+              style: theme.textTheme.bodyMedium
+                  ?.copyWith(color: scheme.onSurfaceVariant),
             ),
-            const SizedBox(height: 8),
-            Text(
-              'KSh 479 / month',
-              style: theme.textTheme.titleMedium?.copyWith(
-                fontWeight: FontWeight.w700,
-                color: scheme.primary,
-              ),
-            ),
+            const SizedBox(height: 6),
+            Text('KSh 479 / month',
+                style: theme.textTheme.titleMedium?.copyWith(
+                    fontWeight: FontWeight.w700, color: scheme.primary)),
             const SizedBox(height: 24),
             SizedBox(
               width: double.infinity,
@@ -94,12 +73,10 @@ class _SubscriptionWall extends StatelessWidget {
                 label: const Text('Activate subscription'),
               ),
             ),
-            const SizedBox(height: 12),
-            Text(
-              'Pay securely via M-Pesa',
-              style: theme.textTheme.bodySmall?.copyWith(
-                  color: scheme.onSurfaceVariant),
-            ),
+            const SizedBox(height: 10),
+            Text('Pay via M-Pesa · Go to My Business tab',
+                style: theme.textTheme.bodySmall
+                    ?.copyWith(color: scheme.onSurfaceVariant)),
           ],
         ),
       ),
@@ -107,14 +84,11 @@ class _SubscriptionWall extends StatelessWidget {
   }
 }
 
-// ── 404 — coming soon ─────────────────────────────────────────────────────────
-
 class _ComingSoon extends StatelessWidget {
+  const _ComingSoon();
   @override
   Widget build(BuildContext context) {
-    final theme  = Theme.of(context);
-    final scheme = theme.colorScheme;
-
+    final scheme = Theme.of(context).colorScheme;
     return Center(
       child: Padding(
         padding: const EdgeInsets.all(32),
@@ -125,15 +99,18 @@ class _ComingSoon extends StatelessWidget {
                 size: 56, color: scheme.onSurfaceVariant),
             const SizedBox(height: 16),
             Text('Coming soon',
-                style: theme.textTheme.titleLarge?.copyWith(
-                    fontWeight: FontWeight.w700)),
+                style: Theme.of(context)
+                    .textTheme
+                    .titleLarge
+                    ?.copyWith(fontWeight: FontWeight.w700)),
             const SizedBox(height: 8),
             Text(
-              'This feature is being set up on the server. '
-                  'Check back shortly.',
+              'This feature is being set up on the server.',
               textAlign: TextAlign.center,
-              style: theme.textTheme.bodyMedium?.copyWith(
-                  color: scheme.onSurfaceVariant),
+              style: Theme.of(context)
+                  .textTheme
+                  .bodyMedium
+                  ?.copyWith(color: scheme.onSurfaceVariant),
             ),
           ],
         ),
@@ -142,8 +119,6 @@ class _ComingSoon extends StatelessWidget {
   }
 }
 
-// ── Generic error ─────────────────────────────────────────────────────────────
-
 class _GenericError extends StatelessWidget {
   const _GenericError({required this.message, this.onRetry});
   final String message;
@@ -151,28 +126,27 @@ class _GenericError extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme  = Theme.of(context);
-    final scheme = theme.colorScheme;
-
+    final scheme = Theme.of(context).colorScheme;
     return Center(
       child: Padding(
         padding: const EdgeInsets.all(32),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Icon(Icons.wifi_off_rounded,
-                size: 56, color: scheme.onSurfaceVariant),
+            Icon(Icons.wifi_off_rounded, size: 56, color: scheme.onSurfaceVariant),
             const SizedBox(height: 16),
             Text('Something went wrong',
-                style: theme.textTheme.titleMedium?.copyWith(
-                    fontWeight: FontWeight.w600)),
+                style: Theme.of(context)
+                    .textTheme
+                    .titleMedium
+                    ?.copyWith(fontWeight: FontWeight.w600)),
             const SizedBox(height: 8),
-            Text(
-              message,
-              textAlign: TextAlign.center,
-              style: theme.textTheme.bodySmall?.copyWith(
-                  color: scheme.onSurfaceVariant),
-            ),
+            Text(message,
+                textAlign: TextAlign.center,
+                style: Theme.of(context)
+                    .textTheme
+                    .bodySmall
+                    ?.copyWith(color: scheme.onSurfaceVariant)),
             if (onRetry != null) ...[
               const SizedBox(height: 20),
               OutlinedButton.icon(

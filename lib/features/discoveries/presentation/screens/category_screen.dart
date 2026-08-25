@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:ionicons_plus/ionicons_plus.dart';
 import '../providers/discovery_providers.dart';
 import '../widgets/discovery_widgets.dart';
 
@@ -53,7 +54,7 @@ class CategoryScreen extends ConsumerWidget {
                         if (c.icon != null)
                           Icon(_iconFor(c.icon!), size: 28)
                         else
-                          const Icon(Icons.category_outlined, size: 28),
+                          const Icon(Ionicons.barcode_outline, size: 28),
                         const SizedBox(height: 8),
                         Text(c.name,
                             style: theme.textTheme.titleSmall
@@ -75,16 +76,16 @@ class CategoryScreen extends ConsumerWidget {
     switch (icon) {
       case 'hair':
       case 'scissors':
-        return Icons.content_cut;
+        return Ionicons.cut_outline;
       case 'nails':
-        return Icons.back_hand_outlined;
+        return Ionicons.hand_right_outline;
       case 'spa':
       case 'massage':
-        return Icons.spa_outlined;
+        return Ionicons.water_outline;
       case 'makeup':
-        return Icons.brush_outlined;
+        return Ionicons.brush_outline;
       default:
-        return Icons.category_outlined;
+        return Ionicons.barcode_outline;
     }
   }
 }

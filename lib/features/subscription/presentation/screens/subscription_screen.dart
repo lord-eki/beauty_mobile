@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:ionicons_plus/ionicons_plus.dart';
 import '../../../dashboard/presentation/providers/dashboard_providers.dart';
 import '../../../../core/errors/failures.dart';
 
@@ -48,7 +49,7 @@ class _SubscriptionScreenState extends ConsumerState<SubscriptionScreen> {
                       Row(
                         children: [
                           Icon(
-                            active ? Icons.check_circle : Icons.error_outline,
+                            active ? Ionicons.checkmark_circle_outline : Ionicons.alert_circle_outline,
                             color: active ? Colors.green : scheme.error,
                           ),
                           const SizedBox(width: 8),
