@@ -1,3 +1,4 @@
+import 'package:beauty_app/shared/widgets/gradient_background.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:hive_flutter/hive_flutter.dart';
@@ -52,11 +53,13 @@ class BeautyMarketplaceApp extends ConsumerWidget {
 
     return MaterialApp.router(
       title: 'Beauty Marketplace',
-      debugShowCheckedModeBanner: true,
+      debugShowCheckedModeBanner: false,
       theme: AppTheme.light,
-      darkTheme: AppTheme.dark,
       themeMode: themeMode,
       routerConfig: router,
+      builder: (context, child){
+        return GradientBackground(child: child ?? const SizedBox.shrink());
+      },
     );
   }
 }

@@ -62,7 +62,7 @@ class DashboardServicesScreen extends ConsumerWidget {
               return ListView.separated(
                 padding: const EdgeInsets.all(16),
                 itemCount: business.services.length,
-                separatorBuilder: (_, __) => const SizedBox(height: 12),
+                separatorBuilder: (_, _) => const SizedBox(height: 12),
                 itemBuilder: (context, index) {
                   return ServiceTile(
                     service: business.services[index],
@@ -179,13 +179,13 @@ class _AddServiceSheetState extends ConsumerState<_AddServiceSheet> {
               const SizedBox(height: 16),
               categories.when(
                 data: (list) => DropdownButtonFormField<String>(
-                  value: _selectedCategoryId,
+                  initialValue: _selectedCategoryId,
                   decoration: const InputDecoration(labelText: 'Category'),
                   items: list.map((c) => DropdownMenuItem(value: c.id, child: Text(c.name))).toList(),
                   onChanged: (v) => setState(() => _selectedCategoryId = v),
                 ),
                 loading: () => const LinearProgressIndicator(),
-                error: (_, __) => const Text('Error loading categories'),
+                error: (_, _) => const Text('Error loading categories'),
               ),
               const SizedBox(height: 16),
               Row(

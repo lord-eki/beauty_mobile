@@ -20,12 +20,12 @@ dependencies:
   freezed_annotation:
   json_annotation:
   cached_network_image:
-  image_picker:
+  image_picker: ^1.2.3
   flutter_svg:
   shimmer:
   toastification:
   geolocator:
-  google_maps_flutter:
+  google_maps_flutter: ^2.18.0
   intl:
   url_launcher:
   permission_handler:
@@ -35,8 +35,8 @@ dependencies:
   shared_preferences: ^2.5.5
   riverpod_annotation: ^4.0.2
   flutter_riverpod: ^3.3.1
-  sentry_flutter: ^9.19.0
   ionicons_plus: ^0.2.5
+  sentry_flutter: ^9.29.0
 
 dev_dependencies:
   flutter_test:
@@ -47,3 +47,12 @@ dev_dependencies:
 
 flutter:
   uses-material-design: true
+
+  fonts:
+    - family: Nunito
+      fonts:
+        - asset: assets/fonts/Nunito-Regular.ttf
+        - asset: assets/fonts/Nunito-SemiBold.ttf
+          weight: 600
+        - asset: assets/fonts/Nunito-Bold.ttf
+          weight: 700

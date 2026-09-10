@@ -41,7 +41,7 @@ class SplashScreen extends ConsumerWidget {
               height: 24,
               child: CircularProgressIndicator(
                 strokeWidth: 2.5,
-                color: theme.colorScheme.onPrimary.withOpacity(0.7),
+                color: theme.colorScheme.onPrimary.withValues(alpha: 0.7),
               ),
             ),
           ],

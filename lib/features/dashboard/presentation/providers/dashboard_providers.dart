@@ -10,7 +10,6 @@ import '../../../../shared/providers/core_providers.dart';
 import '../../../appointments/presentation/providers/appointment_providers.dart';
 import '../../../orders/presentation/providers/order_providers.dart';
 import '../../../chat/presentation/providers/chat_providers.dart';
-import '../../../discoveries/domain/entities/service.dart';
 import '../../../discoveries/presentation/providers/discovery_providers.dart';
 
 // ── Dependency wiring ─────────────────────────────────────────────────────────
