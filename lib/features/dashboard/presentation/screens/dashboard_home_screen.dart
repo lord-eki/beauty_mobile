@@ -6,6 +6,7 @@ import '../providers/dashboard_providers.dart';
 import '../../../appointments/presentation/providers/appointment_providers.dart';
 import '../../../../core/router/app_router.dart';
 import '../../../../features/auth/presentation/providers/auth_providers.dart';
+import '../../../../shared/widgets/email_verification_banner.dart';
 
 class DashboardHomeScreen extends ConsumerWidget {
   const DashboardHomeScreen({super.key});
@@ -75,6 +76,9 @@ class DashboardHomeScreen extends ConsumerWidget {
                   ),
                 ),
               ),
+
+              // ── Email verification reminder ──────────────────────────────
+              const SliverToBoxAdapter(child: EmailVerificationBanner()),
 
               // ── Stat cards ────────────────────────────────────────────
               SliverToBoxAdapter(

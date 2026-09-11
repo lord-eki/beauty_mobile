@@ -6,6 +6,7 @@ import '../providers/auth_providers.dart';
 import '../widgets/auth_widgets.dart';
 import '../../../../core/errors/failures.dart';
 import '../../../../core/router/app_router.dart';
+import '../../../../core/theme/app_theme.dart';
 import '../../../../core/utils/validators.dart';
 
 class LoginScreen extends ConsumerStatefulWidget {
@@ -69,91 +70,214 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
     final theme      = Theme.of(context);
 
     return Scaffold(
-      body: SafeArea(
-        child: SingleChildScrollView(
-          padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 32),
-          child: Form(
-            key: _formKey,
-            child: AutofillGroup(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  const SizedBox(height: 24),
+      backgroundColor: AppColors.warmWhite,
+      body: Column(
+        children: [
+          _AuthHeader(
+            title: 'Beauty Marketplace',
+            subtitle: 'Your beauty, booked simply',
+          ),
+          Expanded(
+            child: Transform.translate(
+              offset: const Offset(0, -28),
+              child: Container(
+                width: double.infinity,
+                decoration: BoxDecoration(
+                  color: AppColors.warmWhite,
+                  borderRadius: const BorderRadius.vertical(
+                      top: Radius.circular(32)),
+                  boxShadow: [
+                    BoxShadow(
+                      color: Colors.black.withValues(alpha: 0.04),
+                      blurRadius: 24,
+                      offset: const Offset(0, -6),
+                    ),
+                  ],
+                ),
+                child: SingleChildScrollView(
+                  padding: const EdgeInsets.fromLTRB(24, 36, 24, 24),
+                  child: Form(
+                    key: _formKey,
+                    child: AutofillGroup(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text('Welcome back',
+                              style: theme.textTheme.headlineMedium
+                                  ?.copyWith(fontWeight: FontWeight.w800)),
+                          const SizedBox(height: 8),
+                          Text(
+                            'Sign in to enjoy the best beauty experience',
+                            style: theme.textTheme.bodyMedium?.copyWith(
+                              color: AppColors.textMid,
+                            ),
+                          ),
+                          const SizedBox(height: 32),
 
+                          ValidationErrorBanner(errors: _validationErrors),
 
-                  Text('Welcome back', style: theme.textTheme.headlineMedium?.copyWith(fontWeight: FontWeight.w700)),
-                  const SizedBox(height: 8),
-                  Text(
-                    'Sign in to continue',
-                    style: theme.textTheme.bodyMedium?.copyWith(
-                      color: theme.colorScheme.onSurfaceVariant,
+                          AuthTextField(
+                            label:          'Email',
+                            controller:     _emailCtrl,
+                            keyboardType:   TextInputType.emailAddress,
+                            prefixIcon:     Ionicons.mail_open_outline,
+                            autofillHints:  const [AutofillHints.email],
+                            textInputAction: TextInputAction.next,
+                            enabled:        !isLoading,
+                            validator:      Validators.email,
+                          ),
+                          const SizedBox(height: 16),
+
+                          PasswordField(
+                            label:          'Password',
+                            controller:     _passwordCtrl,
+                            enabled:        !isLoading,
+                            textInputAction: TextInputAction.done,
+                            autofillHints:   const [AutofillHints.password],
+                            onFieldSubmitted: (_) => _submit(),
+                            validator: (v) =>
+                                Validators.required(v, fieldName: 'Password'),
+                          ),
+                          const SizedBox(height: 8),
+
+                          Align(
+                            alignment: Alignment.centerRight,
+                            child: TextButton(
+                              onPressed: isLoading
+                                  ? null
+                                  : () => context.push(AppRoutes.resetPwd),
+                              child: const Text('Forgot password?'),
+                            ),
+                          ),
+                          const SizedBox(height: 16),
+
+                          AuthButton(
+                            label:     'Log in',
+                            onPressed: _submit,
+                            isLoading: isLoading,
+                          ),
+                          const SizedBox(height: 28),
+
+                          const OrDivider(label: 'Or login with'),
+                          const SizedBox(height: 20),
+
+                          Row(
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            children: [
+                              _SocialButton(icon: Ionicons.logo_google),
+                              const SizedBox(width: 16),
+                              _SocialButton(icon: Ionicons.logo_apple),
+                              const SizedBox(width: 16),
+                              _SocialButton(icon: Ionicons.logo_facebook),
+                            ],
+                          ),
+                          const SizedBox(height: 28),
+
+                          Row(
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            children: [
+                              Text(
+                                "Don't have an account? ",
+                                style: theme.textTheme.bodyMedium,
+                              ),
+                              TextButton(
+                                onPressed: isLoading
+                                    ? null
+                                    : () => context.push(AppRoutes.register),
+                                child: const Text('Sign up'),
+                              ),
+                            ],
+                          ),
+                        ],
+                      ),
                     ),
                   ),
-                  const SizedBox(height: 40),
-
-                  ValidationErrorBanner(errors: _validationErrors),
-
-
-                  AuthTextField(
-                    label:          'Email',
-                    controller:     _emailCtrl,
-                    keyboardType:   TextInputType.emailAddress,
-                    prefixIcon:     Ionicons.mail_open_outline,
-                    autofillHints:  const [AutofillHints.email],
-                    textInputAction: TextInputAction.next,
-                    enabled:        !isLoading,
-                    validator:      Validators.email,
-                  ),
-                  const SizedBox(height: 16),
-
-                  PasswordField(
-                    label:          'Password',
-                    controller:     _passwordCtrl,
-                    enabled:        !isLoading,
-                    textInputAction: TextInputAction.done,
-                    autofillHints:   [AutofillHints.password],
-                    onFieldSubmitted: (_) => _submit(),
-                    validator: (v) => Validators.required(v, fieldName: 'Password'),
-                  ),
-                  const SizedBox(height: 12),
-
-                  Align(
-                    alignment: Alignment.centerRight,
-                    child: TextButton(
-                      onPressed: isLoading ? null : () => context.push(AppRoutes.resetPwd),
-                      child: const Text('Forgot password?'),
-                    ),
-                  ),
-                  const SizedBox(height: 24),
-
-                  AuthButton(
-                    label:     'Sign in',
-                    onPressed: _submit,
-                    isLoading: isLoading,
-                  ),
-                  const SizedBox(height: 32),
-
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      Text(
-                        "Don't have an account? ",
-                        style: theme.textTheme.bodyMedium,
-                      ),
-                      TextButton(
-                        onPressed: isLoading
-                            ? null
-                            : () => context.push(AppRoutes.register),
-                        child: const Text('Sign up'),
-                      ),
-                    ],
-                  ),
-                ],
+                ),
               ),
             ),
           ),
+        ],
+      ),
+    );
+  }
+}
+
+class _AuthHeader extends StatelessWidget {
+  const _AuthHeader({required this.title, required this.subtitle});
+  final String title;
+  final String subtitle;
+
+  @override
+  Widget build(BuildContext context) {
+    final topPadding = MediaQuery.of(context).padding.top;
+
+    return Container(
+      width: double.infinity,
+      padding: EdgeInsets.fromLTRB(24, topPadding + 28, 24, 64),
+      decoration: const BoxDecoration(
+        gradient: LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: [AppColors.primary, AppColors.primaryDark],
         ),
       ),
+      child: Column(
+        children: [
+          Container(
+            width: 64,
+            height: 64,
+            decoration: BoxDecoration(
+              color: Colors.white,
+              borderRadius: BorderRadius.circular(20),
+              boxShadow: [
+                BoxShadow(
+                  color: Colors.black.withValues(alpha: 0.12),
+                  blurRadius: 16,
+                  offset: const Offset(0, 6),
+                ),
+              ],
+            ),
+            child: const Icon(Icons.spa_rounded,
+                size: 30, color: AppColors.primary),
+          ),
+          const SizedBox(height: 14),
+          Text(
+            title,
+            style: Theme.of(context).textTheme.titleLarge?.copyWith(
+                  color: Colors.white,
+                  fontWeight: FontWeight.w800,
+                ),
+          ),
+          const SizedBox(height: 4),
+          Text(
+            subtitle,
+            style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                  color: Colors.white.withValues(alpha: 0.85),
+                ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _SocialButton extends StatelessWidget {
+  const _SocialButton({required this.icon});
+  final IconData icon;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      width: 52,
+      height: 52,
+      decoration: BoxDecoration(
+        shape: BoxShape.circle,
+        color: AppColors.lavender.withValues(alpha: 0.45),
+        border: Border.all(
+          color: AppColors.primary.withValues(alpha: 0.1),
+        ),
+      ),
+      child: Icon(icon, color: AppColors.textDark, size: 22),
     );
   }
 }

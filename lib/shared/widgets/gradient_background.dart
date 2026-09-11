@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../core/theme/app_theme.dart';
 
 class GradientBackground extends StatelessWidget
 {
@@ -9,16 +10,16 @@ class GradientBackground extends StatelessWidget
   @override
   Widget build(BuildContext context){
     return Container(
-      decoration: const BoxDecoration(
+      decoration: BoxDecoration(
       gradient:  LinearGradient(
         begin: Alignment.topLeft,
         end: Alignment.bottomRight,
         colors: [
-          Color(0xFFEDE8F7),
-          Color(0xFFFAF0F8),
-          Color(0xFFFAEDE8)
+          AppColors.warmWhite,
+          Color.lerp(AppColors.warmWhite, AppColors.peach, 0.55)!,
+          Color.lerp(AppColors.warmWhite, AppColors.lavender, 0.5)!,
         ],
-        stops: [0.0,0.5,1.0]
+        stops: const [0.0,0.5,1.0]
       ),
     ),
     child: child,

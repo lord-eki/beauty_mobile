@@ -52,6 +52,11 @@ final resendOtpUseCaseProvider = Provider<ResendOtpUseCase>(
       (ref) => ResendOtpUseCase(ref.watch(authRepositoryProvider)),
 );
 
+final resendEmailVerificationUseCaseProvider =
+    Provider<ResendEmailVerificationUsecase>(
+      (ref) => ResendEmailVerificationUsecase(ref.watch(authRepositoryProvider)),
+);
+
 
 /// The three possible states of auth.
 sealed class AuthState {}
@@ -80,6 +85,8 @@ StateNotifierProvider<AuthNotifier, AuthState>((ref) {
     forgotPasswordUseCase: ref.watch(forgotPasswordUseCaseProvider),
     verifyPhoneUseCase:    ref.watch(verifyPhoneUseCaseProvider),
     resendOtpUseCase:      ref.watch(resendOtpUseCaseProvider),
+    resendEmailVerificationUseCase:
+        ref.watch(resendEmailVerificationUseCaseProvider),
   );
 });
 
@@ -92,6 +99,7 @@ class AuthNotifier extends StateNotifier<AuthState> {
     required ForgotPasswordUseCase forgotPasswordUseCase,
     required VerifyPhoneUseCase verifyPhoneUseCase,
     required ResendOtpUseCase resendOtpUseCase,
+    required ResendEmailVerificationUsecase resendEmailVerificationUseCase,
   })  : _login          = loginUseCase,
         _register       = registerUseCase,
         _logout         = logoutUseCase,
@@ -99,6 +107,7 @@ class AuthNotifier extends StateNotifier<AuthState> {
         _forgotPassword = forgotPasswordUseCase,
         _verifyPhone    = verifyPhoneUseCase,
         _resendOtp      = resendOtpUseCase,
+        _resendEmailVerification = resendEmailVerificationUseCase,
         super(AuthInitial()) {
     restoreSession();
   }
@@ -110,6 +119,7 @@ class AuthNotifier extends StateNotifier<AuthState> {
   final ForgotPasswordUseCase _forgotPassword;
   final VerifyPhoneUseCase    _verifyPhone;
   final ResendOtpUseCase      _resendOtp;
+  final ResendEmailVerificationUsecase _resendEmailVerification;
 
   User? get currentUser =>
       state is AuthAuthenticated ? (state as AuthAuthenticated).user : null;
@@ -203,6 +213,12 @@ class AuthNotifier extends StateNotifier<AuthState> {
 
   Future<Failure?> resendOtp({required String phone}) async {
     final result = await _resendOtp(phone: phone);
+    return result.failure;
+  }
+
+
+  Future<Failure?> resendEmailVerification() async {
+    final result = await _resendEmailVerification();
     return result.failure;
   }
 

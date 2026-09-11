@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:ionicons_plus/ionicons_plus.dart';
 
+import '../../../../core/theme/app_theme.dart';
+
 
 class AuthTextField extends StatelessWidget {
   const AuthTextField({
@@ -113,15 +115,51 @@ class AuthButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return ElevatedButton(
-      onPressed: isLoading ? null : onPressed,
-      child: isLoading
-          ? const SizedBox(
-        height: 22,
-        width:  22,
-        child:  CircularProgressIndicator(strokeWidth: 2.5, color: Colors.white),
-      )
-          : Text(label),
+    return Opacity(
+      opacity: isLoading ? 0.85 : 1,
+      child: Material(
+        color: Colors.transparent,
+        child: InkWell(
+          borderRadius: BorderRadius.circular(16),
+          onTap: isLoading ? null : onPressed,
+          child: Ink(
+            height: 52,
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(16),
+              gradient: const LinearGradient(
+                colors: [AppColors.primary, AppColors.primaryDark],
+                begin: Alignment.centerLeft,
+                end: Alignment.centerRight,
+              ),
+              boxShadow: [
+                BoxShadow(
+                  color: AppColors.primary.withValues(alpha: 0.32),
+                  blurRadius: 18,
+                  offset: const Offset(0, 8),
+                ),
+              ],
+            ),
+            child: Center(
+              child: isLoading
+                  ? const SizedBox(
+                      height: 22,
+                      width: 22,
+                      child: CircularProgressIndicator(
+                          strokeWidth: 2.5, color: Colors.white),
+                    )
+                  : Text(
+                      label,
+                      style: const TextStyle(
+                        fontFamily: 'Nunito',
+                        fontSize: 15,
+                        fontWeight: FontWeight.w700,
+                        color: Colors.white,
+                      ),
+                    ),
+            ),
+          ),
+        ),
+      ),
     );
   }
 }
@@ -245,7 +283,7 @@ class _Tile extends StatelessWidget {
   }
 }
 
-// ── Validation error banner ───────────────────────────────────────────────────
+// ── Validation error banner 
 
 class ValidationErrorBanner extends StatelessWidget {
   const ValidationErrorBanner({super.key, required this.errors});

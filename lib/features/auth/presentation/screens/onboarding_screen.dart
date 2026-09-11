@@ -93,14 +93,15 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
                     duration: const Duration(milliseconds: 200),
                     opacity: isLast ? 0 : 1,
                     child: TextButton(
-                      onPressed:
-                          isLast ? null : () => context.go(AppRoutes.login),
+                      onPressed: isLast
+                          ? null
+                          : () => context.go(AppRoutes.login),
                       child: Text(
                         'Skip',
                         style: Theme.of(context).textTheme.titleSmall?.copyWith(
-                              color: AppColors.textMid,
-                              fontWeight: FontWeight.w700,
-                            ),
+                          color: AppColors.textMid,
+                          fontWeight: FontWeight.w700,
+                        ),
                       ),
                     ),
                   ),
@@ -162,7 +163,9 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
                         ],
                       ),
                       child: Icon(
-                        isLast ? Icons.check_rounded : Icons.arrow_forward_rounded,
+                        isLast
+                            ? Icons.check_rounded
+                            : Icons.arrow_forward_rounded,
                         color: Colors.white,
                         size: 22,
                       ),

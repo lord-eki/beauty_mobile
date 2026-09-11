@@ -2,7 +2,6 @@ import '../entities/user.dart';
 import '../repositories/i_auth_repository.dart';
 import '../../../../core/errors/failures.dart';
 
-
 class LoginUseCase {
   const LoginUseCase(this._repository);
   final IAuthRepository _repository;
@@ -14,7 +13,6 @@ class LoginUseCase {
     return _repository.login(email: email, password: password);
   }
 }
-
 
 class RegisterUseCase {
   const RegisterUseCase(this._repository);
@@ -39,7 +37,6 @@ class RegisterUseCase {
   }
 }
 
-
 class LogoutUseCase {
   const LogoutUseCase(this._repository);
   final IAuthRepository _repository;
@@ -49,7 +46,6 @@ class LogoutUseCase {
   }
 }
 
-
 class RestoreSessionUseCase {
   const RestoreSessionUseCase(this._repository);
   final IAuthRepository _repository;
@@ -58,7 +54,6 @@ class RestoreSessionUseCase {
     return _repository.restoreSession();
   }
 }
-
 
 class ForgotPasswordUseCase {
   const ForgotPasswordUseCase(this._repository);
@@ -102,12 +97,21 @@ class VerifyPhoneUseCase {
   }
 }
 
-
 class ResendOtpUseCase {
   const ResendOtpUseCase(this._repository);
   final IAuthRepository _repository;
 
   Future<({bool? success, Failure? failure})> call({required String phone}) {
     return _repository.resendOtp(phone: phone);
+  }
+}
+
+// ---- Verify email -------
+class ResendEmailVerificationUsecase {
+  const ResendEmailVerificationUsecase(this._repository);
+  final IAuthRepository _repository;
+
+  Future<({bool? success , Failure? failure})> call(){
+    return _repository.resendEmailVerification();
   }
 }

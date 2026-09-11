@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 import 'package:ionicons_plus/ionicons_plus.dart';
 import '../providers/discovery_providers.dart';
 import '../../../../core/router/app_router.dart';
+import '../../../../shared/widgets/email_verification_banner.dart';
 import '../widgets/discovery_widgets.dart';
 
 class HomeScreen extends ConsumerWidget {
@@ -63,6 +64,9 @@ class HomeScreen extends ConsumerWidget {
                   ),
                 ),
               ),
+
+              // ── Email verification reminder ──────────────────────────────
+              const SliverToBoxAdapter(child: EmailVerificationBanner()),
 
               // ── Categories ────────────────────────────────────────────
               SliverToBoxAdapter(

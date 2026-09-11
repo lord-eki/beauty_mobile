@@ -32,11 +32,11 @@ class AppException implements Exception {
     }
 
     return switch (code) {
-      401 => UnauthorizedFailure(),
+      401 => msg != null ? UnauthorizedFailure(msg) : UnauthorizedFailure(),
       402 => SubscriptionRequiredFailure(
         msg ?? 'An active subscription is required.',
       ),
-      403 => ForbiddenFailure(),
+      403 => msg != null ? ForbiddenFailure(msg) : ForbiddenFailure(),
       404 => NotFoundFailure(
         msg ?? 'The requested resource was not found.',
       ),

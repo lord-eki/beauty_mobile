@@ -15,7 +15,7 @@ class AppColors {
   static const Color primaryLight = Color(0xFFFFB088);
   static const Color primaryDark  = Color(0xFFC1531F);
 
-  // Secondary — deep teal 
+  // Secondary — deep teal used for accent CTAs
   static const Color secondary    = Color(0xFF2F6D5E);
 
   // Neutrals
@@ -76,7 +76,7 @@ class AppTheme {
         elevation: 0,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(20),
-          // No hard border — use shadow 
+       
         ),
         shadowColor: AppColors.primary.withValues(alpha: 0.12),
         margin:    EdgeInsets.zero,
@@ -118,15 +118,15 @@ class AppTheme {
       // Input fields — frosted look
       inputDecorationTheme: InputDecorationTheme(
         filled:    true,
-        fillColor: AppColors.glassWhite,
+        fillColor: AppColors.lavender.withValues(alpha: 0.45),
         border: OutlineInputBorder(
           borderRadius: BorderRadius.circular(14),
           borderSide:   BorderSide.none,
         ),
         enabledBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(14),
-          borderSide: const BorderSide(
-              color: AppColors.glassBorder, width: 1),
+          borderSide: BorderSide(
+              color: AppColors.primary.withValues(alpha: 0.08), width: 1),
         ),
         focusedBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(14),

@@ -157,6 +157,18 @@ Future<({bool success , Failure? failure})>logout() async {
     }
   }
 
+  // POST /api/auth/email/verification-notification
+  Future<({bool success, Failure? failure})> resendEmailVerification() async {
+    try {
+      await _dio.post('/auth/email/verification-notification');
+      return (success: true, failure: null);
+    } on DioException catch (e) {
+      return (success: false, failure: AppException.fromDioError(e).failure);
+    } catch (e) {
+      return (success: false, failure: UnknownFailure(e.toString()));
+    }
+  }
+
 
 
 

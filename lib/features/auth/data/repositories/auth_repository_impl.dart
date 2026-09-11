@@ -138,6 +138,12 @@ class AuthRepositoryImpl implements IAuthRepository {
     return (success: result.success, failure: result.failure);
   }
 
+  @override
+  Future<({Failure? failure, bool? success})> resendEmailVerification() async{
+    final result = await _remote.resendEmailVerification();
+    return (success:result.success , failure: result.failure);
+  }
+
 
   Future<void> _saveSession({
     required UserModel user,
@@ -189,5 +195,7 @@ class AuthRepositoryImpl implements IAuthRepository {
       return null;
     }
   }
+
+  
 
 }
