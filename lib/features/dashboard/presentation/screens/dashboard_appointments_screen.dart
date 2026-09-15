@@ -6,6 +6,8 @@ import '../widgets/dashboard_error_widget.dart';
 import '../../../appointments/presentation/providers/appointment_providers.dart';
 import '../../../appointments/presentation/widgets/appointment_widgets.dart';
 import '../../../appointments/domain/entities/appointment.dart';
+import '../../../../shared/widgets/empty_state_card.dart';
+import '../../../../shared/widgets/shimmer_box.dart';
 
 class DashboardAppointmentsScreen extends ConsumerWidget {
   const DashboardAppointmentsScreen({super.key});
@@ -13,12 +15,18 @@ class DashboardAppointmentsScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final appointments = ref.watch(businessAppointmentsProvider);
-    final theme        = Theme.of(context);
 
     return Scaffold(
       appBar: AppBar(title: const Text('Appointments')),
       body: appointments.when(
-        loading: () => const Center(child: CircularProgressIndicator()),
+        loading: () => ListView(
+          padding: const EdgeInsets.symmetric(vertical: 5),
+          children: const [
+            _AppointmentCardSkeleton(),
+            _AppointmentCardSkeleton(),
+            _AppointmentCardSkeleton(),
+          ],
+        ),
         error: (err, _) => DashboardErrorWidget(
           error:   err,
           onRetry: () => ref
@@ -29,23 +37,14 @@ class DashboardAppointmentsScreen extends ConsumerWidget {
         data: (list) {
           if (list.isEmpty) {
             return Center(
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Icon(Icons.calendar_month_outlined,
-                      size: 64,
-                      color: theme.colorScheme.onSurfaceVariant),
-                  const SizedBox(height: 16),
-                  Text('No appointments yet',
-                      style: theme.textTheme.titleMedium),
-                  const SizedBox(height: 8),
-                  Text(
-                    'When customers book your services\nthey will appear here.',
-                    textAlign: TextAlign.center,
-                    style: theme.textTheme.bodyMedium?.copyWith(
-                        color: theme.colorScheme.onSurfaceVariant),
-                  ),
-                ],
+              child: Padding(
+                padding: const EdgeInsets.all(24),
+                child: EmptyStateCard(
+                  icon: Icons.calendar_month_rounded,
+                  title: 'No appointments yet',
+                  message:
+                      'When customers book your services they will appear here.',
+                ),
               ),
             );
           }
@@ -193,6 +192,33 @@ class _BusinessAppointmentCard extends StatelessWidget {
                 ),
               ),
             ],
+          ],
+        ),
+      ),
+    );
+  }
+}
+class _AppointmentCardSkeleton extends StatelessWidget {
+  const _AppointmentCardSkeleton();
+
+  @override
+  Widget build(BuildContext context) {
+    return Card(
+      margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 5),
+      child: const Padding(
+        padding: EdgeInsets.all(14),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                Expanded(child: ShimmerBox(height: 15)),
+                SizedBox(width: 12),
+                ShimmerBox(width: 64, height: 20, borderRadius: 10),
+              ],
+            ),
+            SizedBox(height: 10),
+            ShimmerBox(width: 140, height: 11),
           ],
         ),
       ),

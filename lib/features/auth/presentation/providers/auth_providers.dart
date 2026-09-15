@@ -6,6 +6,7 @@ import 'package:flutter/cupertino.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/legacy.dart';
 import '../../../../../core/errors/failures.dart';
+import '../../../../../core/network/dio_client.dart';
 import '../../../../../shared/providers/core_providers.dart';
 import '../../domain/entities/user.dart';
 
@@ -13,80 +14,86 @@ final authRemoteDsProvider = Provider<AuthRemoteDatasource>((ref) {
   return AuthRemoteDatasource(ref.watch(dioProvider));
 });
 
-
 final authRepositoryProvider = Provider<IAuthRepository>((ref) {
   return AuthRepositoryImpl(
     remoteDataSource: ref.watch(authRemoteDsProvider),
-    secureStorage:    ref.watch(secureStorageProvider),
-    userBox:          ref.watch(userBoxProvider),
+    secureStorage: ref.watch(secureStorageProvider),
+    userBox: ref.watch(userBoxProvider),
   );
 });
 
-
-
 final loginUseCaseProvider = Provider<LoginUseCase>(
-      (ref) => LoginUseCase(ref.watch(authRepositoryProvider)),
+  (ref) => LoginUseCase(ref.watch(authRepositoryProvider)),
 );
 
 final registerUseCaseProvider = Provider<RegisterUseCase>(
-      (ref) => RegisterUseCase(ref.watch(authRepositoryProvider)),
+  (ref) => RegisterUseCase(ref.watch(authRepositoryProvider)),
 );
 
 final logoutUseCaseProvider = Provider<LogoutUseCase>(
-      (ref) => LogoutUseCase(ref.watch(authRepositoryProvider)),
+  (ref) => LogoutUseCase(ref.watch(authRepositoryProvider)),
 );
 
 final restoreSessionUseCaseProvider = Provider<RestoreSessionUseCase>(
-      (ref) => RestoreSessionUseCase(ref.watch(authRepositoryProvider)),
+  (ref) => RestoreSessionUseCase(ref.watch(authRepositoryProvider)),
 );
 
 final forgotPasswordUseCaseProvider = Provider<ForgotPasswordUseCase>(
-      (ref) => ForgotPasswordUseCase(ref.watch(authRepositoryProvider)),
+  (ref) => ForgotPasswordUseCase(ref.watch(authRepositoryProvider)),
+);
+
+final resetPasswordUseCaseProvider = Provider<ResetPasswordUseCase>(
+  (ref) => ResetPasswordUseCase(ref.watch(authRepositoryProvider)),
 );
 
 final verifyPhoneUseCaseProvider = Provider<VerifyPhoneUseCase>(
-      (ref) => VerifyPhoneUseCase(ref.watch(authRepositoryProvider)),
+  (ref) => VerifyPhoneUseCase(ref.watch(authRepositoryProvider)),
 );
 
 final resendOtpUseCaseProvider = Provider<ResendOtpUseCase>(
-      (ref) => ResendOtpUseCase(ref.watch(authRepositoryProvider)),
+  (ref) => ResendOtpUseCase(ref.watch(authRepositoryProvider)),
 );
 
 final resendEmailVerificationUseCaseProvider =
     Provider<ResendEmailVerificationUsecase>(
-      (ref) => ResendEmailVerificationUsecase(ref.watch(authRepositoryProvider)),
-);
-
+      (ref) =>
+          ResendEmailVerificationUsecase(ref.watch(authRepositoryProvider)),
+    );
 
 /// The three possible states of auth.
 sealed class AuthState {}
 
-class AuthInitial   extends AuthState {}
-class AuthLoading   extends AuthState {}
+class AuthInitial extends AuthState {}
+
+class AuthLoading extends AuthState {}
+
 class AuthAuthenticated extends AuthState {
   final User user;
   AuthAuthenticated(this.user);
 }
+
 class AuthUnauthenticated extends AuthState {}
+
 class AuthError extends AuthState {
   final Failure failure;
   AuthError(this.failure);
 }
 
-
-
-final authNotifierProvider =
-StateNotifierProvider<AuthNotifier, AuthState>((ref) {
+final authNotifierProvider = StateNotifierProvider<AuthNotifier, AuthState>((
+  ref,
+) {
   return AuthNotifier(
-    loginUseCase:          ref.watch(loginUseCaseProvider),
-    registerUseCase:       ref.watch(registerUseCaseProvider),
-    logoutUseCase:         ref.watch(logoutUseCaseProvider),
+    loginUseCase: ref.watch(loginUseCaseProvider),
+    registerUseCase: ref.watch(registerUseCaseProvider),
+    logoutUseCase: ref.watch(logoutUseCaseProvider),
     restoreSessionUseCase: ref.watch(restoreSessionUseCaseProvider),
     forgotPasswordUseCase: ref.watch(forgotPasswordUseCaseProvider),
-    verifyPhoneUseCase:    ref.watch(verifyPhoneUseCaseProvider),
-    resendOtpUseCase:      ref.watch(resendOtpUseCaseProvider),
-    resendEmailVerificationUseCase:
-        ref.watch(resendEmailVerificationUseCaseProvider),
+    resetPasswordUseCase: ref.watch(resetPasswordUseCaseProvider),
+    verifyPhoneUseCase: ref.watch(verifyPhoneUseCaseProvider),
+    resendOtpUseCase: ref.watch(resendOtpUseCaseProvider),
+    resendEmailVerificationUseCase: ref.watch(
+      resendEmailVerificationUseCaseProvider,
+    ),
   );
 });
 
@@ -97,33 +104,36 @@ class AuthNotifier extends StateNotifier<AuthState> {
     required LogoutUseCase logoutUseCase,
     required RestoreSessionUseCase restoreSessionUseCase,
     required ForgotPasswordUseCase forgotPasswordUseCase,
+    required ResetPasswordUseCase resetPasswordUseCase,
     required VerifyPhoneUseCase verifyPhoneUseCase,
     required ResendOtpUseCase resendOtpUseCase,
     required ResendEmailVerificationUsecase resendEmailVerificationUseCase,
-  })  : _login          = loginUseCase,
-        _register       = registerUseCase,
-        _logout         = logoutUseCase,
-        _restoreSession = restoreSessionUseCase,
-        _forgotPassword = forgotPasswordUseCase,
-        _verifyPhone    = verifyPhoneUseCase,
-        _resendOtp      = resendOtpUseCase,
-        _resendEmailVerification = resendEmailVerificationUseCase,
-        super(AuthInitial()) {
+  }) : _login = loginUseCase,
+       _register = registerUseCase,
+       _logout = logoutUseCase,
+       _restoreSession = restoreSessionUseCase,
+       _forgotPassword = forgotPasswordUseCase,
+       _resetPassword = resetPasswordUseCase,
+       _verifyPhone = verifyPhoneUseCase,
+       _resendOtp = resendOtpUseCase,
+       _resendEmailVerification = resendEmailVerificationUseCase,
+       super(AuthInitial()) {
+    SessionController.onSessionExpired = _handleSessionExpired;
     restoreSession();
   }
 
-  final LoginUseCase          _login;
-  final RegisterUseCase       _register;
-  final LogoutUseCase         _logout;
+  final LoginUseCase _login;
+  final RegisterUseCase _register;
+  final LogoutUseCase _logout;
   final RestoreSessionUseCase _restoreSession;
   final ForgotPasswordUseCase _forgotPassword;
-  final VerifyPhoneUseCase    _verifyPhone;
-  final ResendOtpUseCase      _resendOtp;
+  final ResetPasswordUseCase _resetPassword;
+  final VerifyPhoneUseCase _verifyPhone;
+  final ResendOtpUseCase _resendOtp;
   final ResendEmailVerificationUsecase _resendEmailVerification;
 
   User? get currentUser =>
       state is AuthAuthenticated ? (state as AuthAuthenticated).user : null;
-
 
   Future<void> restoreSession() async {
     state = AuthLoading();
@@ -133,11 +143,10 @@ class AuthNotifier extends StateNotifier<AuthState> {
           ? AuthAuthenticated(result.user!)
           : AuthUnauthenticated();
     } catch (e) {
-      debugPrint('❌ restoreSession failed: $e');
+      debugPrint(' restoreSession failed: $e');
       state = AuthUnauthenticated();
     }
   }
-
 
   Future<void> login({required String email, required String password}) async {
     state = AuthLoading();
@@ -155,7 +164,6 @@ class AuthNotifier extends StateNotifier<AuthState> {
     state = AuthAuthenticated(result.user!);
   }
 
-
   Future<void> register({
     required String firstName,
     required String lastName,
@@ -167,11 +175,11 @@ class AuthNotifier extends StateNotifier<AuthState> {
     state = AuthLoading();
     final result = await _register(
       firstName: firstName,
-      lastName:  lastName,
-      email:     email,
-      phone:     phone,
-      password:  password,
-      userType:  userType,
+      lastName: lastName,
+      email: email,
+      phone: phone,
+      password: password,
+      userType: userType,
     );
     if (result.failure != null) {
       state = AuthError(result.failure!);
@@ -180,12 +188,16 @@ class AuthNotifier extends StateNotifier<AuthState> {
     state = AuthAuthenticated(result.user!);
   }
 
-
   Future<void> logout() async {
-    await _logout();
     state = AuthUnauthenticated();
+    await _logout();
   }
 
+
+  void _handleSessionExpired() {
+    if (state is AuthUnauthenticated) return;
+    logout();
+  }
 
   /// Returns the failure if any, null on success.
   Future<Failure?> forgotPassword({required String email}) async {
@@ -193,6 +205,18 @@ class AuthNotifier extends StateNotifier<AuthState> {
     return result.failure;
   }
 
+  Future<Failure?> resetPassword({
+    required String token,
+    required String email,
+    required String newPassword,
+  }) async {
+    final result = await _resetPassword(
+      token: token,
+      email: email,
+      newPassword: newPassword,
+    );
+    return result.failure;
+  }
 
   Future<Failure?> verifyPhone({
     required String phone,
@@ -210,24 +234,20 @@ class AuthNotifier extends StateNotifier<AuthState> {
     return null;
   }
 
-
   Future<Failure?> resendOtp({required String phone}) async {
     final result = await _resendOtp(phone: phone);
     return result.failure;
   }
-
 
   Future<Failure?> resendEmailVerification() async {
     final result = await _resendEmailVerification();
     return result.failure;
   }
 
-
   void clearError() {
     if (state is AuthError) state = AuthUnauthenticated();
   }
 }
-
 
 final isAuthenticatedProvider = Provider<bool>((ref) {
   return ref.watch(authNotifierProvider) is AuthAuthenticated;

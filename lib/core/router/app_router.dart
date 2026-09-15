@@ -7,6 +7,7 @@ import '../../features/appointments/presentation/screens/appointment_detail_scre
 import '../../features/appointments/presentation/screens/availability_screen.dart';
 import '../../features/appointments/presentation/screens/confirm_booking_screen.dart';
 import '../../features/appointments/presentation/screens/my_appointment_screen.dart';
+import '../../features/auth/presentation/screens/reset_password_screen.dart';
 import '../../features/auth/presentation/screens/login_screen.dart';
 import '../../features/auth/presentation/screens/onboarding_screen.dart';
 import '../../features/auth/presentation/screens/register_screen.dart';
@@ -51,6 +52,7 @@ class AppRoutes {
   static const String register = '/auth/register';
   static const String verifyOtp = '/auth/verify-otp';
   static const String resetPwd = '/auth/reset-password';
+  static const String forgotPassword = '/auth/forgot-password';
 
   // Customer shell
   static const String home = '/home';
@@ -91,16 +93,15 @@ class AppRoutes {
   static const String dashboardAnalytics = '/dashboard/analytics';
   static const dashboardProfile = '/dashboard/profile';
 
-
   static void goToAvailability(
-      BuildContext context, {
-        required String serviceId,
-        required String businessId,
-        required String serviceName,
-        required String businessName,
-        double? servicePrice,
-        int? durationMinutes,
-      }) {
+    BuildContext context, {
+    required String serviceId,
+    required String businessId,
+    required String serviceName,
+    required String businessName,
+    double? servicePrice,
+    int? durationMinutes,
+  }) {
     context.push(
       '/book/$serviceId/availability',
       extra: ServiceBookingArgs(
@@ -114,10 +115,10 @@ class AppRoutes {
   }
 
   static void goToConversation(
-      BuildContext context, {
-        required String conversationId,
-        required String businessName,
-      }) {
+    BuildContext context, {
+    required String conversationId,
+    required String businessName,
+  }) {
     context.push(
       '/inbox/$conversationId',
       extra: ConversationRouteArgs(businessName: businessName),
@@ -140,16 +141,18 @@ final appRouterProvider = Provider<GoRouter>((ref) {
     debugLogDiagnostics: false,
     refreshListenable: _AuthNotifierListenable(ref),
     redirect: (context, state) {
-      final authState  = ref.read(authNotifierProvider);
-      final isAuth     = authState is AuthAuthenticated;
-      final isProvider = authState is AuthAuthenticated ? authState.user.isProvider : false;
-      final isLoading  = authState is AuthLoading || authState is AuthInitial;
+      final authState = ref.read(authNotifierProvider);
+      final isAuth = authState is AuthAuthenticated;
+      final isProvider = authState is AuthAuthenticated
+          ? authState.user.isProvider
+          : false;
+      final isLoading = authState is AuthLoading || authState is AuthInitial;
 
-      final onAuth       = state.matchedLocation.startsWith('/auth');
-      final onSplash     = state.matchedLocation == AppRoutes.splash;
+      final onAuth = state.matchedLocation.startsWith('/auth');
+      final onSplash = state.matchedLocation == AppRoutes.splash;
       final onOnboarding = state.matchedLocation == AppRoutes.onboarding;
 
-      if(kDebugMode){
+      if (kDebugMode) {
         print("AUTH STATE : $authState");
         print("IS AUTH : $isAuth");
         print("IS PROVIDER : $isProvider");
@@ -167,7 +170,6 @@ final appRouterProvider = Provider<GoRouter>((ref) {
         return null;
       }
 
-
       if (isAuth) {
         if (onAuth || onSplash || onOnboarding) {
           return isProvider ? AppRoutes.dashboard : AppRoutes.home;
@@ -177,7 +179,7 @@ final appRouterProvider = Provider<GoRouter>((ref) {
       return null;
     },
     routes: [
-            GoRoute(
+      GoRoute(
         path: AppRoutes.splash,
         pageBuilder: (_, state) => CustomTransitionPage(
           key: state.pageKey,
@@ -196,36 +198,78 @@ final appRouterProvider = Provider<GoRouter>((ref) {
         ),
       ),
       GoRoute(path: AppRoutes.login, builder: (_, _) => const LoginScreen()),
-      GoRoute(path: AppRoutes.register, builder: (_, _) => const RegisterScreen()),
-      GoRoute(path: AppRoutes.verifyOtp, builder: (_, state) {
+      GoRoute(
+        path: AppRoutes.register,
+        builder: (_, _) => const RegisterScreen(),
+      ),
+      GoRoute(
+        path: AppRoutes.verifyOtp,
+        builder: (_, state) {
           final phone = state.uri.queryParameters['phone'] ?? '';
           return VerifyOtpScreen(phone: phone);
         },
       ),
-      GoRoute(path: AppRoutes.resetPwd, builder: (_, _) => const ResetPasswordScreen()),
-
+      GoRoute(
+        path: AppRoutes.forgotPassword,
+        builder: (_, _) => const ResetPasswordScreen(),
+      ),
+      GoRoute(
+        path: AppRoutes.resetPwd,
+        builder: (_, state) => ResetPasswordScreen(
+          token: state.uri.queryParameters['token'],
+          email: state.uri.queryParameters['email'],
+        ),
+      ),
 
       ShellRoute(
         builder: (context, state, child) => _CustomerShell(child: child),
         routes: [
           GoRoute(path: AppRoutes.home, builder: (_, _) => const HomeScreen()),
-          GoRoute(path: AppRoutes.search, builder: (_, _) => const SearchScreen()),
-          GoRoute(path: AppRoutes.myAppointments, builder: (_, _) => const MyAppointmentsScreen()),
-          GoRoute(path: AppRoutes.inbox, builder: (_, _) => const InboxScreen()),
-          GoRoute(path: AppRoutes.profile, builder: (_, _) => const ProfileScreen()),
+          GoRoute(
+            path: AppRoutes.search,
+            builder: (_, _) => const SearchScreen(),
+          ),
+          GoRoute(
+            path: AppRoutes.myAppointments,
+            builder: (_, _) => const MyAppointmentsScreen(),
+          ),
+          GoRoute(
+            path: AppRoutes.inbox,
+            builder: (_, _) => const InboxScreen(),
+          ),
+          GoRoute(
+            path: AppRoutes.profile,
+            builder: (_, _) => const ProfileScreen(),
+          ),
         ],
       ),
 
-      GoRoute(path: AppRoutes.businessDetail, builder: (_, state) => BusinessDetailScreen(businessId: state.pathParameters['businessId']!)),
-      GoRoute(path: AppRoutes.serviceDetail, builder: (_, state) {
+      GoRoute(
+        path: AppRoutes.businessDetail,
+        builder: (_, state) => BusinessDetailScreen(
+          businessId: state.pathParameters['businessId']!,
+        ),
+      ),
+      GoRoute(
+        path: AppRoutes.serviceDetail,
+        builder: (_, state) {
           return ServiceDetailScreen(
             serviceId: state.pathParameters['serviceId']!,
           );
         },
       ),
-      GoRoute(path: AppRoutes.productDetail, builder: (_, state) => ProductDetailScreen(productId: state.pathParameters['productId']!)),
-      GoRoute(path: AppRoutes.categories, builder: (_, _) => const CategoryScreen()),
-      GoRoute(path: AppRoutes.availability, builder: (_, state) {
+      GoRoute(
+        path: AppRoutes.productDetail,
+        builder: (_, state) =>
+            ProductDetailScreen(productId: state.pathParameters['productId']!),
+      ),
+      GoRoute(
+        path: AppRoutes.categories,
+        builder: (_, _) => const CategoryScreen(),
+      ),
+      GoRoute(
+        path: AppRoutes.availability,
+        builder: (_, state) {
           final args = state.extra as ServiceBookingArgs?;
           return AvailabilityScreen(
             serviceId: state.pathParameters['serviceId']!,
@@ -237,15 +281,32 @@ final appRouterProvider = Provider<GoRouter>((ref) {
           );
         },
       ),
-      GoRoute(path: AppRoutes.confirmBooking, builder: (_, state) => ConfirmBookingScreen()),
-      GoRoute(path: AppRoutes.appointmentDetail, builder: (_, state) => AppointmentDetailScreen(appointmentId: state.pathParameters['appointmentId']!)),
+      GoRoute(
+        path: AppRoutes.confirmBooking,
+        builder: (_, state) => ConfirmBookingScreen(),
+      ),
+      GoRoute(
+        path: AppRoutes.appointmentDetail,
+        builder: (_, state) => AppointmentDetailScreen(
+          appointmentId: state.pathParameters['appointmentId']!,
+        ),
+      ),
 
       GoRoute(path: AppRoutes.cart, builder: (_, _) => const CartScreen()),
-      GoRoute(path: AppRoutes.checkout, builder: (_, _) => const CheckoutScreen()),
+      GoRoute(
+        path: AppRoutes.checkout,
+        builder: (_, _) => const CheckoutScreen(),
+      ),
       GoRoute(path: AppRoutes.orders, builder: (_, _) => const OrdersScreen()),
-      GoRoute(path: AppRoutes.orderDetail, builder: (_, state) => OrderDetailScreen(orderId: state.pathParameters['orderId']!)),
+      GoRoute(
+        path: AppRoutes.orderDetail,
+        builder: (_, state) =>
+            OrderDetailScreen(orderId: state.pathParameters['orderId']!),
+      ),
 
-      GoRoute(path: AppRoutes.conversation, builder: (_, state) {
+      GoRoute(
+        path: AppRoutes.conversation,
+        builder: (_, state) {
           final args = state.extra as ConversationRouteArgs?;
           return ConversationScreen(
             conversationId: state.pathParameters['conversationId']!,
@@ -254,21 +315,50 @@ final appRouterProvider = Provider<GoRouter>((ref) {
         },
       ),
 
-      GoRoute(path: AppRoutes.editProfile, builder: (_, _) => const EditProfileScreen()),
-      GoRoute(path: AppRoutes.subscription, builder: (_, _) => const SubscriptionScreen()),
+      GoRoute(
+        path: AppRoutes.editProfile,
+        builder: (_, _) => const EditProfileScreen(),
+      ),
+      GoRoute(
+        path: AppRoutes.subscription,
+        builder: (_, _) => const SubscriptionScreen(),
+      ),
 
       ShellRoute(
         builder: (context, state, child) => _DashboardShell(child: child),
         routes: [
-          GoRoute(path: AppRoutes.dashboard, builder: (_, _) => const DashboardHomeScreen()),
-          GoRoute(path: AppRoutes.dashboardServices, builder: (_, _) => const DashboardServicesScreen()),
-          GoRoute(path: AppRoutes.dashboardProducts, builder: (_, _) => const DashboardProductsScreen()),
-          GoRoute(path: AppRoutes.dashboardSchedule, builder: (_, _) => const DashboardScheduleScreen()),
-          GoRoute(path: AppRoutes.dashboardOrders, builder: (_, _) => const DashboardOrdersScreen()),
-          GoRoute(path: AppRoutes.dashboardInventory, builder: (_, _) => const DashboardInventoryScreen()),
-          GoRoute(path: AppRoutes.dashboardProfile , builder: (_, _) => const BusinessProfileScreen()),
-          GoRoute(path: AppRoutes.dashboardAnalytics, builder: (_, _) => const DashboardAnalyticsScreen()),
-
+          GoRoute(
+            path: AppRoutes.dashboard,
+            builder: (_, _) => const DashboardHomeScreen(),
+          ),
+          GoRoute(
+            path: AppRoutes.dashboardServices,
+            builder: (_, _) => const DashboardServicesScreen(),
+          ),
+          GoRoute(
+            path: AppRoutes.dashboardProducts,
+            builder: (_, _) => const DashboardProductsScreen(),
+          ),
+          GoRoute(
+            path: AppRoutes.dashboardSchedule,
+            builder: (_, _) => const DashboardScheduleScreen(),
+          ),
+          GoRoute(
+            path: AppRoutes.dashboardOrders,
+            builder: (_, _) => const DashboardOrdersScreen(),
+          ),
+          GoRoute(
+            path: AppRoutes.dashboardInventory,
+            builder: (_, _) => const DashboardInventoryScreen(),
+          ),
+          GoRoute(
+            path: AppRoutes.dashboardProfile,
+            builder: (_, _) => const BusinessProfileScreen(),
+          ),
+          GoRoute(
+            path: AppRoutes.dashboardAnalytics,
+            builder: (_, _) => const DashboardAnalyticsScreen(),
+          ),
         ],
       ),
     ],
@@ -276,7 +366,6 @@ final appRouterProvider = Provider<GoRouter>((ref) {
 
   ref.onDispose(router.dispose);
   return router;
-
 });
 
 class _CustomerShell extends StatelessWidget {
@@ -290,25 +379,30 @@ class _CustomerShell extends StatelessWidget {
       bottomNavigationBar: NavigationBar(
         destinations: const [
           NavigationDestination(
-              icon: Icon(Icons.home_outlined),
-              selectedIcon: Icon(Icons.home),
-              label: 'Home'),
+            icon: Icon(Icons.home_outlined),
+            selectedIcon: Icon(Icons.home),
+            label: 'Home',
+          ),
           NavigationDestination(
-              icon: Icon(Icons.search_outlined),
-              selectedIcon: Icon(Icons.search),
-              label: 'Discover'),
+            icon: Icon(Icons.search_outlined),
+            selectedIcon: Icon(Icons.search),
+            label: 'Discover',
+          ),
           NavigationDestination(
-              icon: Icon(Icons.calendar_month_outlined),
-              selectedIcon: Icon(Icons.calendar_month),
-              label: 'Bookings'),
+            icon: Icon(Icons.calendar_month_outlined),
+            selectedIcon: Icon(Icons.calendar_month),
+            label: 'Bookings',
+          ),
           NavigationDestination(
-              icon: Icon(Icons.chat_bubble_outline),
-              selectedIcon: Icon(Icons.chat_bubble),
-              label: 'Chat'),
+            icon: Icon(Icons.chat_bubble_outline),
+            selectedIcon: Icon(Icons.chat_bubble),
+            label: 'Chat',
+          ),
           NavigationDestination(
-              icon: Icon(Icons.person_outline),
-              selectedIcon: Icon(Icons.person),
-              label: 'Profile'),
+            icon: Icon(Icons.person_outline),
+            selectedIcon: Icon(Icons.person),
+            label: 'Profile',
+          ),
         ],
         onDestinationSelected: (index) {
           final routes = [
@@ -345,19 +439,41 @@ class _DashboardShell extends StatelessWidget {
       body: child,
       bottomNavigationBar: NavigationBar(
         selectedIndex: _index(context),
-        onDestinationSelected: (i) => context.go([
-          AppRoutes.dashboard,
-          AppRoutes.dashboardOrders,
-          AppRoutes.dashboardSchedule,
-          AppRoutes.dashboardAnalytics,
-          AppRoutes.dashboardProfile,
-        ][i]),
+        onDestinationSelected: (i) => context.go(
+          [
+            AppRoutes.dashboard,
+            AppRoutes.dashboardOrders,
+            AppRoutes.dashboardSchedule,
+            AppRoutes.dashboardAnalytics,
+            AppRoutes.dashboardProfile,
+          ][i],
+        ),
         destinations: const [
-          NavigationDestination(icon: Icon(Ionicons.apps_outline),      selectedIcon: Icon(Ionicons.apps_outline),      label: 'Overview'),
-          NavigationDestination(icon: Icon(Ionicons.calendar_outline), selectedIcon: Icon(Ionicons.calendar_outline), label: 'Bookings'),
-          NavigationDestination(icon: Icon(Ionicons.timer_outline),       selectedIcon: Icon(Ionicons.timer_outline),       label: 'Schedule'),
-          NavigationDestination(icon: Icon(Ionicons.bar_chart_outline),      selectedIcon: Icon(Ionicons.bar_chart_outline),      label: 'Analytics'),
-          NavigationDestination(icon: Icon(Ionicons.person_circle_outline),     selectedIcon: Icon(Ionicons.person_circle_outline),     label: 'My Business'),
+          NavigationDestination(
+            icon: Icon(Ionicons.apps_outline),
+            selectedIcon: Icon(Ionicons.apps_outline),
+            label: 'Overview',
+          ),
+          NavigationDestination(
+            icon: Icon(Ionicons.calendar_outline),
+            selectedIcon: Icon(Ionicons.calendar_outline),
+            label: 'Bookings',
+          ),
+          NavigationDestination(
+            icon: Icon(Ionicons.timer_outline),
+            selectedIcon: Icon(Ionicons.timer_outline),
+            label: 'Schedule',
+          ),
+          NavigationDestination(
+            icon: Icon(Ionicons.bar_chart_outline),
+            selectedIcon: Icon(Ionicons.bar_chart_outline),
+            label: 'Analytics',
+          ),
+          NavigationDestination(
+            icon: Icon(Ionicons.person_circle_outline),
+            selectedIcon: Icon(Ionicons.person_circle_outline),
+            label: 'My Business',
+          ),
         ],
       ),
     );
@@ -365,16 +481,16 @@ class _DashboardShell extends StatelessWidget {
 
   int _index(BuildContext context) {
     final loc = GoRouterState.of(context).matchedLocation;
-    if (loc.startsWith('/dashboard/orders'))    return 1;
-    if (loc.startsWith('/dashboard/schedule'))  return 2;
+    if (loc.startsWith('/dashboard/orders')) return 1;
+    if (loc.startsWith('/dashboard/schedule')) return 2;
     if (loc.startsWith('/dashboard/analytics')) return 3;
-    if (loc.startsWith('/dashboard/profile'))   return 4;
+    if (loc.startsWith('/dashboard/profile')) return 4;
     return 0;
   }
 }
 
 class _AuthNotifierListenable extends ChangeNotifier {
-  _AuthNotifierListenable(Ref ref){
+  _AuthNotifierListenable(Ref ref) {
     ref.listen(authNotifierProvider, (_, _) => notifyListeners());
   }
 }

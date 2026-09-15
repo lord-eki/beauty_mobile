@@ -5,6 +5,7 @@ import 'package:ionicons_plus/ionicons_plus.dart';
 import '../providers/discovery_providers.dart';
 import '../../../../core/router/app_router.dart';
 import '../../../../shared/widgets/email_verification_banner.dart';
+import '../../../../shared/widgets/phone_verification_banner.dart';
 import '../widgets/discovery_widgets.dart';
 
 class HomeScreen extends ConsumerWidget {
@@ -65,7 +66,8 @@ class HomeScreen extends ConsumerWidget {
                 ),
               ),
 
-              // ── Email verification reminder ──────────────────────────────
+              // ── Verification reminders ───────────────────────────────────
+              const SliverToBoxAdapter(child: PhoneVerificationBanner()),
               const SliverToBoxAdapter(child: EmailVerificationBanner()),
 
               // ── Categories ────────────────────────────────────────────
@@ -115,7 +117,7 @@ class HomeScreen extends ConsumerWidget {
                 ),
               ),
 
-              // ── Featured businesses ───────────────────────────────────
+              // ── Featured businesses 
               SliverToBoxAdapter(
                 child: Padding(
                   padding: const EdgeInsets.fromLTRB(20, 24, 20, 12),

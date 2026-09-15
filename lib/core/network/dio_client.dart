@@ -6,6 +6,11 @@ import '../errors/app_exception.dart';
 import '../errors/failures.dart';
 
 
+class SessionController {
+  static VoidCallback? onSessionExpired;
+}
+
+
 Dio createDio(FlutterSecureStorage secureStorage) {
   final dio = Dio(
     BaseOptions(
@@ -21,7 +26,7 @@ Dio createDio(FlutterSecureStorage secureStorage) {
   );
 
   dio.interceptors.addAll([
-    AuthInterceptor(dio, secureStorage),
+    AuthInterceptor(secureStorage),
     _LoggingInterceptor(),
   ]);
 
@@ -31,17 +36,9 @@ Dio createDio(FlutterSecureStorage secureStorage) {
 
 
 class AuthInterceptor extends QueuedInterceptor {
-  AuthInterceptor(this._dio, this._storage);
+  AuthInterceptor(this._storage);
 
-  final Dio _dio;
   final FlutterSecureStorage _storage;
-
-  late final Dio _refreshDio = Dio(
-    BaseOptions(
-      baseUrl: AppConstants.apiBaseUrl,
-      headers: {'Accept': 'application/json', 'Content-Type': 'application/json'},
-    ),
-  );
 
   @override
   Future<void> onRequest(
@@ -60,47 +57,20 @@ class AuthInterceptor extends QueuedInterceptor {
       DioException err,
       ErrorInterceptorHandler handler,
       ) async {
-    if (err.response?.statusCode != 401) {
-      return handler.next(err);
+    // A 401 here always means "the token attached to this request isn't
+    // valid" — Sanctum's auth:sanctum middleware, not our login endpoint
+    // (bad login credentials come back as 422, handled separately). There's
+    // no refresh-token mechanism on the backend to recover from this — the
+    // right move is to drop the stale token locally and let the app route
+    // back to login, rather than silently retrying forever.
+    if (err.response?.statusCode == 401) {
+      await _storage.delete(key: AppConstants.keyAccessToken);
+      await _storage.delete(key: AppConstants.keyRefreshToken);
+      SessionController.onSessionExpired?.call();
     }
 
-    try {
-      final refreshToken = await _storage.read(key: AppConstants.keyRefreshToken);
-      if (refreshToken == null) {
-        return handler.reject(_unauthorizedError(err.requestOptions));
-      }
-
-      final response = await _refreshDio.post(
-        '/auth/refresh',
-        data: {'refresh_token': refreshToken},
-      );
-
-      final newAccessToken  = response.data['data']['access_token'] as String;
-      final newRefreshToken = response.data['data']['refresh_token'] as String;
-
-      await _storage.write(key: AppConstants.keyAccessToken,  value: newAccessToken);
-      await _storage.write(key: AppConstants.keyRefreshToken, value: newRefreshToken);
-
-      final retryOptions = err.requestOptions
-        ..headers['Authorization'] = 'Bearer $newAccessToken';
-      final retryResponse = await _dio.fetch(retryOptions);
-      return handler.resolve(retryResponse);
-
-    } on DioException {
-      await _storage.deleteAll();
-      return handler.reject(_unauthorizedError(err.requestOptions));
-    }
+    return handler.next(err);
   }
-
-  DioException _unauthorizedError(RequestOptions options) => DioException(
-    requestOptions: options,
-    type: DioExceptionType.badResponse,
-    response: Response(
-      requestOptions: options,
-      statusCode: 401,
-      data: {'message': 'Session expired. Please log in again.'},
-    ),
-  );
 }
 
 
