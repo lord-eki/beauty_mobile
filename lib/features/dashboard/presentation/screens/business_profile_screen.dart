@@ -6,6 +6,7 @@ import '../widgets/dashboard_error_widget.dart';
 import '../../../../core/errors/failures.dart';
 import '../../../../core/utils/validators.dart';
 import '../../../../features/auth/presentation/providers/auth_providers.dart';
+import '../../../../shared/widgets/shimmer_box.dart';
 
 class BusinessProfileScreen extends ConsumerWidget {
   const BusinessProfileScreen({super.key});
@@ -29,7 +30,33 @@ class BusinessProfileScreen extends ConsumerWidget {
         ],
       ),
       body: profile.when(
-        loading: () => const Center(child: CircularProgressIndicator()),
+        loading: () => ListView(
+          padding: const EdgeInsets.all(20),
+          children: const [
+            Row(
+              children: [
+                ShimmerBox(width: 56, height: 56, borderRadius: 16),
+                SizedBox(width: 14),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      ShimmerBox(width: 160, height: 16),
+                      SizedBox(height: 8),
+                      ShimmerBox(width: 100, height: 12),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+            SizedBox(height: 28),
+            ShimmerBox(height: 13),
+            SizedBox(height: 10),
+            ShimmerBox(height: 13),
+            SizedBox(height: 10),
+            ShimmerBox(width: 200, height: 13),
+          ],
+        ),
         error:   (err, _) => DashboardErrorWidget(
           error:    err,
           onRetry:  () => ref.invalidate(myBusinessProfileProvider),

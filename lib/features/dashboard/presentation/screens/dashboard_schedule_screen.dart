@@ -4,6 +4,7 @@ import 'package:ionicons_plus/ionicons_plus.dart';
 import '../providers/dashboard_providers.dart';
 import '../../domain/entities/business_profile.dart';
 import '../../../../core/errors/failures.dart';
+import '../../../../shared/widgets/shimmer_box.dart';
 
 class DashboardScheduleScreen extends ConsumerStatefulWidget {
   const DashboardScheduleScreen({super.key});
@@ -53,7 +54,31 @@ class _DashboardScheduleScreenState
         ],
       ),
       body: schedule.when(
-        loading: () => const Center(child: CircularProgressIndicator()),
+        loading: () => ListView.separated(
+          padding: const EdgeInsets.all(16),
+          itemCount: 7,
+          separatorBuilder: (_, _) => const SizedBox(height: 4),
+          itemBuilder: (_, _) => const Card(
+            child: Padding(
+              padding: EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+              child: Row(
+                children: [
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        ShimmerBox(width: 70, height: 13),
+                        SizedBox(height: 6),
+                        ShimmerBox(width: 100, height: 11),
+                      ],
+                    ),
+                  ),
+                  ShimmerBox(width: 40, height: 22, borderRadius: 11),
+                ],
+              ),
+            ),
+          ),
+        ),
         error: (err, _) => Center(
           child: Column(
             mainAxisSize: MainAxisSize.min,

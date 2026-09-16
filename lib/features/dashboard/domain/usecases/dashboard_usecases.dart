@@ -1,4 +1,5 @@
 import '../entities/business_profile.dart';
+import '../entities/product.dart';
 import '../repositories/i_business_management_repository.dart';
 import '../../../../core/errors/failures.dart';
 import '../../../discoveries/domain/entities/service.dart';
@@ -109,17 +110,26 @@ class AddServiceUseCase {
       );
 }
 
+class GetProductsUseCase {
+  const GetProductsUseCase(this._repo);
+  final IBusinessManagementRepository _repo;
+  Future<({List<Product>? products, Failure? failure})> call() =>
+      _repo.getProducts();
+}
+
 class AddProductUseCase {
   const AddProductUseCase(this._repo);
   final IBusinessManagementRepository _repo;
-  Future<({dynamic product, Failure? failure})> call({
+  Future<({Product? product, Failure? failure})> call({
     required String name,
+    required String categoryId,
     required double price,
     required int stock,
     String? description,
   }) =>
       _repo.addProduct(
         name: name,
+        categoryId: categoryId,
         price: price,
         stock: stock,
         description: description,

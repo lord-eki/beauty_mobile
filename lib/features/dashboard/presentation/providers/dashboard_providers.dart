@@ -3,6 +3,7 @@ import '../../../orders/domain/entities/order.dart';
 import '../../data/datasources/business_management_datasource.dart';
 import '../../data/repositories/business_management_repository_impl.dart';
 import '../../domain/entities/business_profile.dart';
+import '../../domain/entities/product.dart';
 import '../../domain/repositories/i_business_management_repository.dart';
 import '../../domain/usecases/dashboard_usecases.dart';
 import '../../../../core/errors/failures.dart';
@@ -57,6 +58,9 @@ final addServiceUseCaseProvider = Provider<AddServiceUseCase>(
 );
 final addProductUseCaseProvider = Provider<AddProductUseCase>(
       (ref) => AddProductUseCase(ref.watch(businessMgmtRepoProvider)),
+);
+final getProductsUseCaseProvider = Provider<GetProductsUseCase>(
+      (ref) => GetProductsUseCase(ref.watch(businessMgmtRepoProvider)),
 );
 
 // ── Business profile ──────────────────────────────────────────────────────────
@@ -119,6 +123,31 @@ class ScheduleNotifier extends AsyncNotifier<List<ServiceAvailability>> {
     if (result.failure != null) return result.failure;
     state = AsyncData(result.schedule!);
     return null;
+  }
+}
+
+// ── Products ──────────────────────────────────────────────────────────────────
+
+final businessProductsProvider =
+AsyncNotifierProvider<BusinessProductsNotifier, List<Product>>(
+  BusinessProductsNotifier.new,
+);
+
+class BusinessProductsNotifier extends AsyncNotifier<List<Product>> {
+  @override
+  Future<List<Product>> build() async {
+    final result = await ref.read(getProductsUseCaseProvider).call();
+    if (result.failure != null) throw result.failure!;
+    return result.products!;
+  }
+
+  Future<void> refresh() async {
+    state = const AsyncLoading();
+    state = await AsyncValue.guard(() async {
+      final result = await ref.read(getProductsUseCaseProvider).call();
+      if (result.failure != null) throw result.failure!;
+      return result.products!;
+    });
   }
 }
 
@@ -208,19 +237,21 @@ class DashboardManagementNotifier extends Notifier<void> {
 
   Future<Failure?> addProduct({
     required String name,
+    required String categoryId,
     required double price,
     required int stock,
     String? description,
   }) async {
     final result = await ref.read(addProductUseCaseProvider).call(
       name: name,
+      categoryId: categoryId,
       price: price,
       stock: stock,
       description: description,
     );
     if (result.failure != null) return result.failure;
-    
-    // TODO: Invalidate products provider when implemented
+
+    ref.invalidate(businessProductsProvider);
     return null;
   }
 }

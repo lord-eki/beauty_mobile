@@ -160,6 +160,19 @@ class BusinessManagementDataSource {
     }
   }
 
+  Future<({List<Map<String, dynamic>>? products, Failure? failure})>
+      getProducts() async {
+    try {
+      final res = await _dio.get('/business/products');
+      final list = (res.data['data'] as List).cast<Map<String, dynamic>>();
+      return (products: list, failure: null);
+    } on DioException catch (e) {
+      return (products: null, failure: AppException.fromDioError(e).failure);
+    } catch (e) {
+      return (products: null, failure: UnknownFailure(e.toString()));
+    }
+  }
+
   Future<({Map<String, dynamic>? product, Failure? failure})> addProduct(
       Map<String, dynamic> data) async {
     try {

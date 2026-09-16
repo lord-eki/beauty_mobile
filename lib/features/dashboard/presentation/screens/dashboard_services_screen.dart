@@ -6,6 +6,8 @@ import '../../../discoveries/presentation/providers/discovery_providers.dart';
 import '../../../discoveries/presentation/widgets/discovery_widgets.dart';
 import '../../../../core/errors/failures.dart';
 import '../../../../core/utils/validators.dart';
+import '../../../../shared/widgets/empty_state_card.dart';
+import '../../../../shared/widgets/shimmer_box.dart';
 
 class DashboardServicesScreen extends ConsumerWidget {
   const DashboardServicesScreen({super.key});
@@ -13,8 +15,6 @@ class DashboardServicesScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final myProfile = ref.watch(myBusinessProfileProvider);
-    final theme = Theme.of(context);
-    final scheme = theme.colorScheme;
 
     return Scaffold(
       appBar: AppBar(
@@ -27,14 +27,14 @@ class DashboardServicesScreen extends ConsumerWidget {
         ],
       ),
       body: myProfile.when(
-        loading: () => const Center(child: CircularProgressIndicator()),
+        loading: () => const _ServiceListSkeleton(),
         error: (err, _) => Center(
           child: Text(err is Failure ? err.message : err.toString()),
         ),
         data: (profile) {
           final businessDetail = ref.watch(businessDetailProvider(profile.id));
           return businessDetail.when(
-            loading: () => const Center(child: CircularProgressIndicator()),
+            loading: () => const _ServiceListSkeleton(),
             error: (err, _) => ErrorRetryWidget(
               message: err is Failure ? err.message : err.toString(),
               onRetry: () => ref.invalidate(businessDetailProvider(profile.id)),
@@ -42,20 +42,17 @@ class DashboardServicesScreen extends ConsumerWidget {
             data: (business) {
               if (business.services.isEmpty) {
                 return Center(
-                  child: Column(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      Icon(Ionicons.speedometer_outline, size: 64, color: scheme.outline),
-                      const SizedBox(height: 16),
-                      Text('No services yet',
-                          style: theme.textTheme.titleMedium
-                              ?.copyWith(color: scheme.onSurfaceVariant)),
-                      const SizedBox(height: 8),
-                      TextButton(
+                  child: Padding(
+                    padding: const EdgeInsets.all(24),
+                    child: EmptyStateCard(
+                      icon: Icons.design_services_rounded,
+                      title: 'No services yet',
+                      message: 'Services you offer will appear here for customers to book.',
+                      action: TextButton(
                         onPressed: () => _showAddServiceSheet(context, ref),
                         child: const Text('Add your first service'),
                       ),
-                    ],
+                    ),
                   ),
                 );
               }
@@ -87,6 +84,40 @@ class DashboardServicesScreen extends ConsumerWidget {
         borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
       ),
       builder: (_) => const _AddServiceSheet(),
+    );
+  }
+}
+
+class _ServiceListSkeleton extends StatelessWidget {
+  const _ServiceListSkeleton();
+
+  @override
+  Widget build(BuildContext context) {
+    return ListView.separated(
+      padding: const EdgeInsets.all(16),
+      itemCount: 5,
+      separatorBuilder: (_, _) => const SizedBox(height: 12),
+      itemBuilder: (_, _) => Card(
+        child: Padding(
+          padding: const EdgeInsets.all(14),
+          child: Row(
+            children: const [
+              ShimmerBox(width: 44, height: 44, borderRadius: 10),
+              SizedBox(width: 14),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    ShimmerBox(width: 130, height: 13),
+                    SizedBox(height: 6),
+                    ShimmerBox(width: 60, height: 11),
+                  ],
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
     );
   }
 }

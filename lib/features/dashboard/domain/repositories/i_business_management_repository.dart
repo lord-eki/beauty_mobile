@@ -1,4 +1,5 @@
 import '../entities/business_profile.dart';
+import '../entities/product.dart';
 import '../../../../core/errors/failures.dart';
 import '../../../discoveries/domain/entities/service.dart';
 
@@ -54,9 +55,13 @@ abstract class IBusinessManagementRepository {
     String? description,
   });
 
+  /// GET /api/business/products
+  Future<({List<Product>? products, Failure? failure})> getProducts();
+
   /// POST /api/business/products
-  Future<({dynamic product, Failure? failure})> addProduct({
+  Future<({Product? product, Failure? failure})> addProduct({
     required String name,
+    required String categoryId,
     required double price,
     required int stock,
     String? description,

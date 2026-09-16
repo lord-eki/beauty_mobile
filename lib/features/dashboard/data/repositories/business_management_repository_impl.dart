@@ -1,5 +1,6 @@
 import '../datasources/business_management_datasource.dart';
 import '../../domain/entities/business_profile.dart';
+import '../../domain/entities/product.dart';
 import '../../domain/repositories/i_business_management_repository.dart';
 import '../../../../core/errors/failures.dart';
 import '../../../discoveries/domain/entities/service.dart';
@@ -163,19 +164,31 @@ class BusinessManagementRepositoryImpl
   }
 
   @override
-  Future<({dynamic product, Failure? failure})> addProduct({
+  Future<({List<Product>? products, Failure? failure})> getProducts() async {
+    final r = await _ds.getProducts();
+    if (r.failure != null) return (products: null, failure: r.failure);
+    return (
+      products: r.products!.map(Product.fromJson).toList(),
+      failure: null,
+    );
+  }
+
+  @override
+  Future<({Product? product, Failure? failure})> addProduct({
     required String name,
+    required String categoryId,
     required double price,
     required int stock,
     String? description,
   }) async {
     final r = await _ds.addProduct({
       'name': name,
+      'category_id': categoryId,
       'price': price,
-      'stock': stock,
+      'stock_quantity': stock,
       'description': description,
     });
     if (r.failure != null) return (product: null, failure: r.failure);
-    return (product: r.product, failure: null);
+    return (product: Product.fromJson(r.product!), failure: null);
   }
 }

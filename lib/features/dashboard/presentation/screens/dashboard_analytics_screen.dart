@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:ionicons_plus/ionicons_plus.dart';
 import '../providers/dashboard_providers.dart';
 import '../../../../core/errors/failures.dart';
+import '../../../../shared/widgets/shimmer_box.dart';
 
 class DashboardAnalyticsScreen extends ConsumerWidget {
   const DashboardAnalyticsScreen({super.key});
@@ -16,7 +17,20 @@ class DashboardAnalyticsScreen extends ConsumerWidget {
     return Scaffold(
       appBar: AppBar(title: const Text('Analytics')),
       body: analytics.when(
-        loading: () => const Center(child: CircularProgressIndicator()),
+        loading: () => GridView.count(
+          padding: const EdgeInsets.all(16),
+          shrinkWrap: true,
+          crossAxisCount: 2,
+          crossAxisSpacing: 12,
+          mainAxisSpacing: 12,
+          childAspectRatio: 1.4,
+          children: const [
+            _StatCardSkeleton(),
+            _StatCardSkeleton(),
+            _StatCardSkeleton(),
+            _StatCardSkeleton(),
+          ],
+        ),
         error: (err, _) => Center(
           child: Column(
             mainAxisSize: MainAxisSize.min,
@@ -80,6 +94,28 @@ class DashboardAnalyticsScreen extends ConsumerWidget {
               ],
             ],
           ),
+        ),
+      ),
+    );
+  }
+}
+
+class _StatCardSkeleton extends StatelessWidget {
+  const _StatCardSkeleton();
+
+  @override
+  Widget build(BuildContext context) {
+    return Card(
+      child: Padding(
+        padding: const EdgeInsets.all(16),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: const [
+            ShimmerBox(width: 64, height: 18),
+            SizedBox(height: 8),
+            ShimmerBox(width: 90, height: 12),
+          ],
         ),
       ),
     );
