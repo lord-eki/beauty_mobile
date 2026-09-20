@@ -23,6 +23,29 @@ class BusinessManagementRepositoryImpl
   }
 
   @override
+  Future<({BusinessProfile? profile, Failure? failure})> createProfile({
+    required String businessName,
+    required String businessType,
+    String? description,
+    String? website,
+    String? instagram,
+    String? facebook,
+    String? whatsapp,
+  }) async {
+    final r = await _ds.createProfile({
+      'business_name': businessName,
+      'business_type': businessType,
+      'description': description,
+      'website': website,
+      'instagram': instagram,
+      'facebook': facebook,
+      'whatsapp': whatsapp,
+    });
+    if (r.failure != null) return (profile: null, failure: r.failure);
+    return (profile: r.profile!.toEntity(), failure: null);
+  }
+
+  @override
   Future<({BusinessProfile? profile, Failure? failure})> updateProfile({
     required String businessName,
     String? description,

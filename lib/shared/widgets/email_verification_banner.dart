@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-
+import 'package:ionicons_plus/ionicons_plus.dart';
 import '../../core/theme/app_theme.dart';
 import '../../features/auth/presentation/providers/auth_providers.dart';
 
@@ -19,15 +19,17 @@ class _EmailVerificationBannerState
 
   Future<void> _resend() async {
     setState(() => _sending = true);
-    final failure =
-        await ref.read(authNotifierProvider.notifier).resendEmailVerification();
+    final failure = await ref
+        .read(authNotifierProvider.notifier)
+        .resendEmailVerification();
     if (!mounted) return;
     setState(() => _sending = false);
 
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
         content: Text(
-          failure?.message ?? 'Verification email sent. Please check your inbox.',
+          failure?.message ??
+              'Verification email sent. Please check your inbox.',
         ),
         backgroundColor: failure != null
             ? Theme.of(context).colorScheme.error
@@ -65,8 +67,11 @@ class _EmailVerificationBannerState
               color: AppColors.primary,
               borderRadius: BorderRadius.circular(11),
             ),
-            child: const Icon(Icons.mark_email_unread_rounded,
-                color: Colors.white, size: 18),
+            child: const Icon(
+              Icons.mark_email_unread_rounded,
+              color: Colors.white,
+              size: 18,
+            ),
           ),
           const SizedBox(width: 12),
           Expanded(
@@ -75,14 +80,16 @@ class _EmailVerificationBannerState
               children: [
                 Text(
                   'Verify your email',
-                  style: theme.textTheme.titleSmall
-                      ?.copyWith(fontWeight: FontWeight.w700),
+                  style: theme.textTheme.titleSmall?.copyWith(
+                    fontWeight: FontWeight.w700,
+                  ),
                 ),
                 const SizedBox(height: 2),
                 Text(
                   'Check your inbox for a verification link, or resend it below.',
-                  style: theme.textTheme.bodySmall
-                      ?.copyWith(color: AppColors.textMid),
+                  style: theme.textTheme.bodySmall?.copyWith(
+                    color: AppColors.textMid,
+                  ),
                 ),
                 const SizedBox(height: 8),
                 GestureDetector(
@@ -92,7 +99,9 @@ class _EmailVerificationBannerState
                           height: 16,
                           width: 16,
                           child: CircularProgressIndicator(
-                              strokeWidth: 2, color: AppColors.primary),
+                            strokeWidth: 2,
+                            color: AppColors.primary,
+                          ),
                         )
                       : Text(
                           'Resend email',
@@ -109,8 +118,11 @@ class _EmailVerificationBannerState
             onTap: () => setState(() => _dismissed = true),
             child: const Padding(
               padding: EdgeInsets.only(left: 8),
-              child: Icon(Icons.close_rounded,
-                  size: 18, color: AppColors.textMid),
+              child: Icon(
+                Ionicons.close_circle_outline,
+                size: 18,
+                color: AppColors.textMid,
+              ),
             ),
           ),
         ],

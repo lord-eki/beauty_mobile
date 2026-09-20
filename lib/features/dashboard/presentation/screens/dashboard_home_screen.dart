@@ -11,7 +11,6 @@ import '../../../../core/theme/app_theme.dart';
 import '../../../../features/auth/presentation/providers/auth_providers.dart';
 import '../../../../shared/widgets/email_verification_banner.dart';
 import '../../../../shared/widgets/empty_state_card.dart';
-import '../../../../shared/widgets/phone_verification_banner.dart';
 import '../../../../shared/widgets/shimmer_box.dart';
 
 class DashboardHomeScreen extends ConsumerWidget {
@@ -91,7 +90,6 @@ class DashboardHomeScreen extends ConsumerWidget {
               ),
 
               // ── Verification reminders ───────────────────────────────────
-              const SliverToBoxAdapter(child: PhoneVerificationBanner()),
               const SliverToBoxAdapter(child: EmailVerificationBanner()),
 
               // ── Stat cards ────────────────────────────────────────────

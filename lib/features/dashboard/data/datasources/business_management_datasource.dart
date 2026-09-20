@@ -11,13 +11,30 @@ class BusinessManagementDataSource {
   Future<({BusinessProfileModel? profile, Failure? failure})>
   getMyProfile() async {
     try {
-      final res  = await _dio.get('/business/profile');
+      final res = await _dio.get('/business/profile');
       if (kDebugMode) {
         print('BUSINESS PROFILE RESPONSE: ${res.data}');
       }
       final raw = res.data['data'];
-      final data = raw is List ? Map<String, dynamic>.from(raw.first as Map) : Map<String, dynamic>.from(raw as Map);
+      final data = raw is List
+          ? Map<String, dynamic>.from(raw.first as Map)
+          : Map<String, dynamic>.from(raw as Map);
       return (profile: BusinessProfileModel.fromJson(data), failure: null);
+    } on DioException catch (e) {
+      return (profile: null, failure: AppException.fromDioError(e).failure);
+    } catch (e) {
+   
+      return (profile: null, failure: UnknownFailure(e.toString()));
+    }
+  }
+
+  Future<({BusinessProfileModel? profile, Failure? failure})> createProfile(
+    Map<String, dynamic> data,
+  ) async {
+    try {
+      final res = await _dio.post('/business/profile', data: data);
+      final result = res.data['data'] as Map<String, dynamic>;
+      return (profile: BusinessProfileModel.fromJson(result), failure: null);
     } on DioException catch (e) {
       return (profile: null, failure: AppException.fromDioError(e).failure);
     } catch (e) {
@@ -25,10 +42,11 @@ class BusinessManagementDataSource {
     }
   }
 
-  Future<({BusinessProfileModel? profile, Failure? failure})>
-  updateProfile(Map<String, dynamic> data) async {
+  Future<({BusinessProfileModel? profile, Failure? failure})> updateProfile(
+    Map<String, dynamic> data,
+  ) async {
     try {
-      final res    = await _dio.put('/business/profile', data: data);
+      final res = await _dio.put('/business/profile', data: data);
       final result = res.data['data'] as Map<String, dynamic>;
       return (profile: BusinessProfileModel.fromJson(result), failure: null);
     } on DioException catch (e) {
@@ -41,15 +59,17 @@ class BusinessManagementDataSource {
   Future<({List<AvailabilityModel>? schedule, Failure? failure})>
   getSchedule() async {
     try {
-      final res  = await _dio.get('/business/schedule');
+      final res = await _dio.get('/business/schedule');
       final list = res.data['data'] as List;
       return (
-      schedule: list
-          .map((e) => AvailabilityModel.fromJson(
-        Map<String, dynamic>.from(e as Map),
-      ))
-          .toList(),
-      failure: null,
+        schedule: list
+            .map(
+              (e) => AvailabilityModel.fromJson(
+                Map<String, dynamic>.from(e as Map),
+              ),
+            )
+            .toList(),
+        failure: null,
       );
     } on DioException catch (e) {
       return (schedule: null, failure: AppException.fromDioError(e).failure);
@@ -61,16 +81,20 @@ class BusinessManagementDataSource {
   Future<({List<AvailabilityModel>? schedule, Failure? failure})>
   updateSchedule(List<Map<String, dynamic>> scheduleData) async {
     try {
-      final res  = await _dio.post('/business/schedule',
-          data: {'schedule': scheduleData});
+      final res = await _dio.post(
+        '/business/schedule',
+        data: {'schedule': scheduleData},
+      );
       final list = res.data['data'] as List;
       return (
-      schedule: list
-          .map((e) => AvailabilityModel.fromJson(
-        Map<String, dynamic>.from(e as Map),
-      ))
-          .toList(),
-      failure: null,
+        schedule: list
+            .map(
+              (e) => AvailabilityModel.fromJson(
+                Map<String, dynamic>.from(e as Map),
+              ),
+            )
+            .toList(),
+        failure: null,
       );
     } on DioException catch (e) {
       return (schedule: null, failure: AppException.fromDioError(e).failure);
@@ -81,15 +105,15 @@ class BusinessManagementDataSource {
 
   Future<({List<StaffModel>? staff, Failure? failure})> getStaff() async {
     try {
-      final res  = await _dio.get('/business/staff');
+      final res = await _dio.get('/business/staff');
       final list = res.data['data'] as List;
       return (
-      staff: list
-          .map((e) => StaffModel.fromJson(
-        Map<String, dynamic>.from(e as Map),
-      ))
-          .toList(),
-      failure: null,
+        staff: list
+            .map(
+              (e) => StaffModel.fromJson(Map<String, dynamic>.from(e as Map)),
+            )
+            .toList(),
+        failure: null,
       );
     } on DioException catch (e) {
       return (staff: null, failure: AppException.fromDioError(e).failure);
@@ -99,9 +123,10 @@ class BusinessManagementDataSource {
   }
 
   Future<({StaffModel? member, Failure? failure})> addStaff(
-      Map<String, dynamic> data) async {
+    Map<String, dynamic> data,
+  ) async {
     try {
-      final res    = await _dio.post('/business/staff', data: data);
+      final res = await _dio.post('/business/staff', data: data);
       final result = res.data['data'] as Map<String, dynamic>;
       return (member: StaffModel.fromJson(result), failure: null);
     } on DioException catch (e) {
@@ -111,8 +136,7 @@ class BusinessManagementDataSource {
     }
   }
 
-  Future<({bool success, Failure? failure})> removeStaff(
-      String staffId) async {
+  Future<({bool success, Failure? failure})> removeStaff(String staffId) async {
     try {
       await _dio.delete('/business/staff/$staffId');
       return (success: true, failure: null);
@@ -123,10 +147,9 @@ class BusinessManagementDataSource {
     }
   }
 
-  Future<({AnalyticsModel? analytics, Failure? failure})>
-  getAnalytics() async {
+  Future<({AnalyticsModel? analytics, Failure? failure})> getAnalytics() async {
     try {
-      final res  = await _dio.get('/business/analytics');
+      final res = await _dio.get('/business/analytics');
       final data = res.data['data'] as Map<String, dynamic>;
       return (analytics: AnalyticsModel.fromJson(data), failure: null);
     } on DioException catch (e) {
@@ -137,7 +160,8 @@ class BusinessManagementDataSource {
   }
 
   Future<({bool success, Failure? failure})> paySubscription(
-      String phone) async {
+    String phone,
+  ) async {
     try {
       await _dio.post('/subscription/pay', data: {'phone': phone});
       return (success: true, failure: null);
@@ -149,7 +173,8 @@ class BusinessManagementDataSource {
   }
 
   Future<({Map<String, dynamic>? service, Failure? failure})> addService(
-      Map<String, dynamic> data) async {
+    Map<String, dynamic> data,
+  ) async {
     try {
       final res = await _dio.post('/business/services', data: data);
       return (service: res.data['data'] as Map<String, dynamic>, failure: null);
@@ -161,7 +186,7 @@ class BusinessManagementDataSource {
   }
 
   Future<({List<Map<String, dynamic>>? products, Failure? failure})>
-      getProducts() async {
+  getProducts() async {
     try {
       final res = await _dio.get('/business/products');
       final list = (res.data['data'] as List).cast<Map<String, dynamic>>();
@@ -174,7 +199,8 @@ class BusinessManagementDataSource {
   }
 
   Future<({Map<String, dynamic>? product, Failure? failure})> addProduct(
-      Map<String, dynamic> data) async {
+    Map<String, dynamic> data,
+  ) async {
     try {
       final res = await _dio.post('/business/products', data: data);
       return (product: res.data['data'] as Map<String, dynamic>, failure: null);

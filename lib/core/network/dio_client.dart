@@ -57,12 +57,6 @@ class AuthInterceptor extends QueuedInterceptor {
       DioException err,
       ErrorInterceptorHandler handler,
       ) async {
-    // A 401 here always means "the token attached to this request isn't
-    // valid" — Sanctum's auth:sanctum middleware, not our login endpoint
-    // (bad login credentials come back as 422, handled separately). There's
-    // no refresh-token mechanism on the backend to recover from this — the
-    // right move is to drop the stale token locally and let the app route
-    // back to login, rather than silently retrying forever.
     if (err.response?.statusCode == 401) {
       await _storage.delete(key: AppConstants.keyAccessToken);
       await _storage.delete(key: AppConstants.keyRefreshToken);

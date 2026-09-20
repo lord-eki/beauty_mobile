@@ -7,6 +7,18 @@ abstract class IBusinessManagementRepository {
   /// GET /api/business/profile
   Future<({BusinessProfile? profile, Failure? failure})> getMyProfile();
 
+  /// POST /api/business/profile — first-time setup, only succeeds once
+  /// per account (backend rejects a second call with 422).
+  Future<({BusinessProfile? profile, Failure? failure})> createProfile({
+    required String businessName,
+    required String businessType,
+    String? description,
+    String? website,
+    String? instagram,
+    String? facebook,
+    String? whatsapp,
+  });
+
   /// PUT /api/business/profile
   Future<({BusinessProfile? profile, Failure? failure})> updateProfile({
     required String businessName,

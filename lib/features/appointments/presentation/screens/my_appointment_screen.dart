@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 import '../providers/appointment_providers.dart';
 import '../widgets/appointment_widgets.dart';
 import '../../domain/entities/appointment.dart';
+import 'package:ionicons_plus/ionicons_plus.dart';
 
 class MyAppointmentsScreen extends ConsumerWidget {
   const MyAppointmentsScreen({super.key});
@@ -11,8 +12,8 @@ class MyAppointmentsScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final appointments = ref.watch(myAppointmentsProvider);
-    final theme        = Theme.of(context);
-    final scheme       = theme.colorScheme;
+    final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
 
     return Scaffold(
       appBar: AppBar(title: const Text('My Appointments')),
@@ -22,11 +23,17 @@ class MyAppointmentsScreen extends ConsumerWidget {
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              Icon(Icons.error_outline, size: 48, color: scheme.onSurfaceVariant),
+              Icon(
+                Icons.error_outline,
+                size: 48,
+                color: scheme.onSurfaceVariant,
+              ),
               const SizedBox(height: 12),
-              Text(err.toString(),
-                  textAlign: TextAlign.center,
-                  style: TextStyle(color: scheme.onSurfaceVariant)),
+              Text(
+                err.toString(),
+                textAlign: TextAlign.center,
+                style: TextStyle(color: scheme.onSurfaceVariant),
+              ),
               const SizedBox(height: 16),
               OutlinedButton(
                 onPressed: () =>
@@ -38,32 +45,43 @@ class MyAppointmentsScreen extends ConsumerWidget {
         ),
         data: (list) {
           if (list.isEmpty) {
-            return Center(
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Icon(Icons.calendar_month_outlined,
-                      size: 64, color: scheme.onSurfaceVariant),
-                  const SizedBox(height: 16),
-                  Text('No appointments yet',
-                      style: theme.textTheme.titleMedium),
-                  const SizedBox(height: 8),
-                  Text('Book a service to get started',
+            return Padding(
+              padding: const EdgeInsets.all(16.0),
+              child: Center(
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Icon(
+                      Ionicons.calendar_outline,
+                      size: 64,
+                      color: scheme.onSurfaceVariant,
+                    ),
+                    const SizedBox(height: 16),
+                    Text(
+                      'No appointments yet',
+                      style: theme.textTheme.titleMedium,
+                    ),
+                    const SizedBox(height: 8),
+                    Text(
+                      'Book a service to get started',
                       style: theme.textTheme.bodyMedium?.copyWith(
-                          color: scheme.onSurfaceVariant)),
-                  const SizedBox(height: 24),
-                  ElevatedButton(
-                    onPressed: () => context.go('/home'),
-                    child: const Text('Explore services'),
-                  ),
-                ],
+                        color: scheme.onSurfaceVariant,
+                      ),
+                    ),
+                    const SizedBox(height: 24),
+                    ElevatedButton(
+                      onPressed: () => context.go('/home'),
+                      child: const Text('Explore services'),
+                    ),
+                  ],
+                ),
               ),
             );
           }
 
           // Split into upcoming and past
           final upcoming = list.where((a) => a.isUpcoming).toList();
-          final past     = list.where((a) => !a.isUpcoming).toList();
+          final past = list.where((a) => !a.isUpcoming).toList();
 
           return RefreshIndicator(
             onRefresh: () =>
@@ -72,20 +90,22 @@ class MyAppointmentsScreen extends ConsumerWidget {
               children: [
                 if (upcoming.isNotEmpty) ...[
                   _SectionHeader(title: 'Upcoming (${upcoming.length})'),
-                  ...upcoming.map((a) => AppointmentCard(
-                    appointment: a,
-                    onTap: () =>
-                        context.push('/appointments/${a.id}'),
-                    onCancel: () => _showCancelDialog(context, ref, a),
-                  )),
+                  ...upcoming.map(
+                    (a) => AppointmentCard(
+                      appointment: a,
+                      onTap: () => context.push('/appointments/${a.id}'),
+                      onCancel: () => _showCancelDialog(context, ref, a),
+                    ),
+                  ),
                 ],
                 if (past.isNotEmpty) ...[
                   _SectionHeader(title: 'Past'),
-                  ...past.map((a) => AppointmentCard(
-                    appointment: a,
-                    onTap: () =>
-                        context.push('/appointments/${a.id}'),
-                  )),
+                  ...past.map(
+                    (a) => AppointmentCard(
+                      appointment: a,
+                      onTap: () => context.push('/appointments/${a.id}'),
+                    ),
+                  ),
                 ],
                 const SizedBox(height: 24),
               ],
@@ -97,10 +117,10 @@ class MyAppointmentsScreen extends ConsumerWidget {
   }
 
   void _showCancelDialog(
-      BuildContext context,
-      WidgetRef ref,
-      Appointment appointment,
-      ) {
+    BuildContext context,
+    WidgetRef ref,
+    Appointment appointment,
+  ) {
     showDialog<void>(
       context: context,
       builder: (ctx) => _CancelDialog(
@@ -135,20 +155,16 @@ class _SectionHeader extends StatelessWidget {
       padding: const EdgeInsets.fromLTRB(16, 20, 16, 8),
       child: Text(
         title,
-        style: Theme.of(context)
-            .textTheme
-            .titleSmall
-            ?.copyWith(fontWeight: FontWeight.w600),
+        style: Theme.of(
+          context,
+        ).textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w600),
       ),
     );
   }
 }
 
 class _CancelDialog extends StatefulWidget {
-  const _CancelDialog({
-    required this.appointment,
-    required this.onConfirm,
-  });
+  const _CancelDialog({required this.appointment, required this.onConfirm});
   final Appointment appointment;
   final void Function(String? reason) onConfirm;
 
@@ -173,15 +189,17 @@ class _CancelDialogState extends State<_CancelDialog> {
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text('Are you sure you want to cancel your appointment for '
-              '${widget.appointment.serviceName}?'),
+          Text(
+            'Are you sure you want to cancel your appointment for '
+            '${widget.appointment.serviceName}?',
+          ),
           const SizedBox(height: 16),
           TextField(
             controller: _reasonCtrl,
-            maxLines:   2,
+            maxLines: 2,
             decoration: const InputDecoration(
               labelText: 'Reason (optional)',
-              hintText:  'Let the business know why...',
+              hintText: 'Let the business know why...',
             ),
           ),
         ],

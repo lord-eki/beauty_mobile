@@ -41,7 +41,6 @@ class HomeScreen extends ConsumerWidget {
                           style: theme.textTheme.bodyMedium?.copyWith(
                               color: theme.colorScheme.onSurfaceVariant)),
                       const SizedBox(height: 16),
-                      // Search bar (tappable — navigates to search screen)
                       GestureDetector(
                         onTap: () => context.go(AppRoutes.search),
                         child: Container(

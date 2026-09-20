@@ -1,5 +1,7 @@
 import 'package:beauty_app/features/dashboard/presentation/screens/business_profile_screen.dart';
-import 'package:flutter/foundation.dart';
+import 'package:beauty_app/features/dashboard/presentation/screens/business_profile_screen_setup.dart';
+import 'package:beauty_app/features/dashboard/presentation/providers/dashboard_providers.dart';
+import 'package:beauty_app/core/errors/failures.dart';
 import 'package:ionicons_plus/ionicons_plus.dart';
 
 import '../../features/appointments/domain/entities/service_booking_args.dart';
@@ -150,16 +152,6 @@ final appRouterProvider = Provider<GoRouter>((ref) {
       final onAuth = state.matchedLocation.startsWith('/auth');
       final onSplash = state.matchedLocation == AppRoutes.splash;
       final onOnboarding = state.matchedLocation == AppRoutes.onboarding;
-
-      if (kDebugMode) {
-        print("AUTH STATE : $authState");
-        print("IS AUTH : $isAuth");
-        print("IS PROVIDER : $isProvider");
-        print("IS LOADING : $isLoading");
-        print("ON AUTH : $onAuth");
-        print("ON SPLASH : $onSplash");
-        print("ON ONBOARDING : $onOnboarding");
-      }
 
       if (isLoading) return onSplash ? null : AppRoutes.splash;
 
@@ -378,28 +370,28 @@ class _CustomerShell extends StatelessWidget {
       bottomNavigationBar: NavigationBar(
         destinations: const [
           NavigationDestination(
-            icon: Icon(Icons.home_outlined),
-            selectedIcon: Icon(Icons.home),
+            icon: Icon(Ionicons.home_outline),
+            selectedIcon: Icon(Ionicons.home_outline),
             label: 'Home',
           ),
           NavigationDestination(
-            icon: Icon(Icons.search_outlined),
-            selectedIcon: Icon(Icons.search),
+            icon: Icon(Ionicons.search_outline),
+            selectedIcon: Icon(Ionicons.search_outline),
             label: 'Discover',
           ),
           NavigationDestination(
-            icon: Icon(Icons.calendar_month_outlined),
-            selectedIcon: Icon(Icons.calendar_month),
+            icon: Icon(Ionicons.calendar_outline),
+            selectedIcon: Icon(Ionicons.calendar_outline),
             label: 'Bookings',
           ),
           NavigationDestination(
-            icon: Icon(Icons.chat_bubble_outline),
-            selectedIcon: Icon(Icons.chat_bubble),
+            icon: Icon(Ionicons.chatbox_ellipses_outline),
+            selectedIcon: Icon(Ionicons.chatbox_ellipses_outline),
             label: 'Chat',
           ),
           NavigationDestination(
-            icon: Icon(Icons.person_outline),
-            selectedIcon: Icon(Icons.person),
+            icon: Icon(Ionicons.person_circle_outline),
+            selectedIcon: Icon(Ionicons.person_circle),
             label: 'Profile',
           ),
         ],
@@ -428,12 +420,18 @@ class _CustomerShell extends StatelessWidget {
   }
 }
 
-class _DashboardShell extends StatelessWidget {
+class _DashboardShell extends ConsumerWidget {
   const _DashboardShell({required this.child});
   final Widget child;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    final profile = ref.watch(myBusinessProfileProvider);
+    final needsSetup = profile.hasError && profile.error is NotFoundFailure;
+    if (needsSetup) {
+      return const BusinessProfileSetupScreen();
+    }
+
     return Scaffold(
       body: child,
       bottomNavigationBar: NavigationBar(

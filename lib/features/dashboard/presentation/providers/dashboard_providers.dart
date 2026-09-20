@@ -28,6 +28,9 @@ final businessMgmtRepoProvider = Provider<IBusinessManagementRepository>(
 final getMyProfileUseCaseProvider = Provider<GetMyProfileUseCase>(
       (ref) => GetMyProfileUseCase(ref.watch(businessMgmtRepoProvider)),
 );
+final createProfileUseCaseProvider = Provider<CreateProfileUseCase>(
+      (ref) => CreateProfileUseCase(ref.watch(businessMgmtRepoProvider)),
+);
 final updateProfileUseCaseProvider = Provider<UpdateProfileUseCase>(
       (ref) => UpdateProfileUseCase(ref.watch(businessMgmtRepoProvider)),
 );
@@ -76,6 +79,32 @@ class MyBusinessProfileNotifier extends AsyncNotifier<BusinessProfile> {
     final result = await ref.read(getMyProfileUseCaseProvider).call();
     if (result.failure != null) throw result.failure!;
     return result.profile!;
+  }
+
+  /// First-time setup. Only call this when the current state is an
+  /// AsyncError carrying a NotFoundFailure (see _DashboardShell) — the
+  /// backend rejects a second call for an account that already has one.
+  Future<Failure?> createBusinessProfile({
+    required String businessName,
+    required String businessType,
+    String? description,
+    String? website,
+    String? instagram,
+    String? facebook,
+    String? whatsapp,
+  }) async {
+    final result = await ref.read(createProfileUseCaseProvider).call(
+      businessName: businessName,
+      businessType: businessType,
+      description:  description,
+      website:      website,
+      instagram:    instagram,
+      facebook:     facebook,
+      whatsapp:     whatsapp,
+    );
+    if (result.failure != null) return result.failure;
+    state = AsyncData(result.profile!);
+    return null;
   }
 
   Future<Failure?> updateBusinessProfile({

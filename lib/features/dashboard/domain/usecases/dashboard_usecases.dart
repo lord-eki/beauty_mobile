@@ -11,6 +11,30 @@ class GetMyProfileUseCase {
       _repo.getMyProfile();
 }
 
+class CreateProfileUseCase {
+  const CreateProfileUseCase(this._repo);
+  final IBusinessManagementRepository _repo;
+  Future<({BusinessProfile? profile, Failure? failure})> call({
+    required String businessName,
+    required String businessType,
+    String? description,
+    String? website,
+    String? instagram,
+    String? facebook,
+    String? whatsapp,
+  }) =>
+      _repo.createProfile(
+        businessName: businessName,
+        businessType: businessType,
+        description: description,
+        website: website,
+        instagram: instagram,
+        facebook: facebook,
+        whatsapp: whatsapp,
+      );
+}
+
+
 class UpdateProfileUseCase {
   const UpdateProfileUseCase(this._repo);
   final IBusinessManagementRepository _repo;
