@@ -72,7 +72,7 @@ class _LoggingInterceptor extends Interceptor {
   @override
   void onRequest(RequestOptions options, RequestInterceptorHandler handler) {
     assert(() {
-      // ignore: avoid_print
+      
       print('→ ${options.method} ${options.path}');
       return true;
     }());

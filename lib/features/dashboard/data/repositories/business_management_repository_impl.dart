@@ -164,27 +164,45 @@ class BusinessManagementRepositoryImpl
     });
     if (r.failure != null) return (service: null, failure: r.failure);
     
-    // Convert Map to Service entity. Assuming a specific structure or using a factory.
-    // Since I don't have a ServiceModel for dashboard yet, I'll try to map it manually or find a way.
-    // For now, returning a basic entity if possible.
-    
-    return (
-      service: Service(
-        id: r.service!['id'].toString(),
-        businessProfileId: r.service!['business_profile_id'].toString(),
-        name: r.service!['name'],
-        description: r.service!['description'],
-        priceMin: (r.service!['price'] as num?)?.toDouble(),
-        priceMax: (r.service!['price'] as num?)?.toDouble(),
-        durationMinutes: r.service!['duration_minutes'],
-        category: CategoryModel.fromJson(r.service!['category']).toEntity(),
-        images: [],
-        isActive: true,
-        isHomeService: false,
-      ),
-      failure: null
-    );
+        if (r.failure != null) return (service: null, failure: r.failure);
+
+    return (service: _serviceFromMap(r.service!), failure: null);
   }
+
+  @override
+  Future<({Service? service, Failure? failure})> uploadServiceImages({
+    required String serviceId,
+    required List<String> imagePaths,
+  }) async {
+    final r = await _ds.uploadServiceImages(serviceId, imagePaths);
+    if (r.failure != null) return (service: null, failure: r.failure);
+    return (service: _serviceFromMap(r.service!), failure: null);
+  }
+
+  @override
+  Future<({Product? product, Failure? failure})> uploadProductImages({
+    required String productId,
+    required List<String> imagePaths,
+  }) async {
+    final r = await _ds.uploadProductImages(productId, imagePaths);
+    if (r.failure != null) return (product: null, failure: r.failure);
+    return (product: Product.fromJson(r.product!), failure: null);
+  }
+
+  Service _serviceFromMap(Map<String, dynamic> m) => Service(
+        id: m['id'].toString(),
+        businessProfileId: m['business_profile_id'].toString(),
+        name: m['name'] as String,
+        description: m['description'] as String?,
+        priceMin: ((m['price_min'] ?? m['price']) as num?)?.toDouble(),
+        priceMax: ((m['price_max'] ?? m['price']) as num?)?.toDouble(),
+        durationMinutes: m['duration_minutes'] as int?,
+        category: CategoryModel.fromJson(m['category']).toEntity(),
+        images: (m['images'] as List?)?.map((e) => e.toString()).toList() ?? [],
+        isActive: m['is_active'] as bool? ?? true,
+        isHomeService: m['is_home_service'] as bool? ?? false,
+      );
+  
 
   @override
   Future<({List<Product>? products, Failure? failure})> getProducts() async {

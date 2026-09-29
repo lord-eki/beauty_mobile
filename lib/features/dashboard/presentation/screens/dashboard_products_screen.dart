@@ -1,3 +1,4 @@
+import 'package:beauty_app/shared/widgets/image_picker_field.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:ionicons_plus/ionicons_plus.dart';
@@ -29,9 +30,8 @@ class DashboardProductsScreen extends ConsumerWidget {
       ),
       body: products.when(
         loading: () => const _ProductGridSkeleton(),
-        error: (err, _) => Center(
-          child: Text(err is Failure ? err.message : err.toString()),
-        ),
+        error: (err, _) =>
+            Center(child: Text(err is Failure ? err.message : err.toString())),
         data: (list) {
           if (list.isEmpty) {
             return Center(
@@ -40,7 +40,8 @@ class DashboardProductsScreen extends ConsumerWidget {
                 child: EmptyStateCard(
                   icon: Icons.storefront_rounded,
                   title: 'No products yet',
-                  message: 'Products you list will appear here for customers to shop.',
+                  message:
+                      'Products you list will appear here for customers to shop.',
                   action: TextButton(
                     onPressed: () => _showAddProductSheet(context, ref),
                     child: const Text('Add your first product'),
@@ -51,12 +52,14 @@ class DashboardProductsScreen extends ConsumerWidget {
           }
 
           return RefreshIndicator(
-            onRefresh: () => ref.read(businessProductsProvider.notifier).refresh(),
+            onRefresh: () =>
+                ref.read(businessProductsProvider.notifier).refresh(),
             child: ListView.separated(
               padding: const EdgeInsets.all(16),
               itemCount: list.length,
               separatorBuilder: (_, _) => const SizedBox(height: 12),
-              itemBuilder: (context, index) => _ProductTile(product: list[index]),
+              itemBuilder: (context, index) =>
+                  _ProductTile(product: list[index]),
             ),
           );
         },
@@ -92,7 +95,10 @@ class _ProductTile extends StatelessWidget {
               ? NetworkImage(product.images.first)
               : null,
           child: product.images.isEmpty
-              ? const Icon(Ionicons.file_tray_full_outline, color: AppColors.primaryDark)
+              ? const Icon(
+                  Ionicons.file_tray_full_outline,
+                  color: AppColors.primaryDark,
+                )
               : null,
         ),
         title: Text(product.name, maxLines: 1, overflow: TextOverflow.ellipsis),
@@ -116,16 +122,23 @@ class _ProductTile extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.end,
           children: [
             Text(
-              product.inStock ? '${product.stockQuantity} in stock' : 'Out of stock',
+              product.inStock
+                  ? '${product.stockQuantity} in stock'
+                  : 'Out of stock',
               style: theme.textTheme.bodySmall?.copyWith(
-                color: product.inStock ? AppColors.secondary : theme.colorScheme.error,
+                color: product.inStock
+                    ? AppColors.secondary
+                    : theme.colorScheme.error,
                 fontWeight: FontWeight.w600,
               ),
             ),
             if (!product.isActive)
-              Text('Inactive',
-                  style: theme.textTheme.labelSmall
-                      ?.copyWith(color: AppColors.textLight)),
+              Text(
+                'Inactive',
+                style: theme.textTheme.labelSmall?.copyWith(
+                  color: AppColors.textLight,
+                ),
+              ),
           ],
         ),
       ),
@@ -179,6 +192,7 @@ class _AddProductSheetState extends ConsumerState<_AddProductSheet> {
   String? _selectedCategoryId;
   bool _loading = false;
   bool _categoryError = false;
+  List<String> _imagePaths = [];
 
   @override
   void dispose() {
@@ -196,26 +210,48 @@ class _AddProductSheetState extends ConsumerState<_AddProductSheet> {
 
     setState(() => _loading = true);
 
-    final failure = await ref.read(dashboardManagementNotifierProvider.notifier).addProduct(
-      name: _nameCtrl.text.trim(),
-      categoryId: _selectedCategoryId!,
-      price: double.parse(_priceCtrl.text.trim()),
-      stock: int.parse(_stockCtrl.text.trim()),
-      description: _descCtrl.text.trim().isEmpty ? null : _descCtrl.text.trim(),
-    );
+    final result = await ref
+        .read(dashboardManagementNotifierProvider.notifier)
+        .addProduct(
+          name: _nameCtrl.text.trim(),
+          categoryId: _selectedCategoryId!,
+          price: double.parse(_priceCtrl.text.trim()),
+          stock: int.parse(_stockCtrl.text.trim()),
+          description: _descCtrl.text.trim().isEmpty
+              ? null
+              : _descCtrl.text.trim(),
+          imagePaths: _imagePaths,
+        );
 
-    if (mounted) {
-      setState(() => _loading = false);
-      if (failure != null) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(failure.message), backgroundColor: Theme.of(context).colorScheme.error),
-        );
-      } else {
-        Navigator.pop(context);
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Product added successfully')),
-        );
-      }
+    if (!mounted) return;
+    setState(() => _loading = false);
+    final messenger = ScaffoldMessenger.of(context);
+    final errorColor = Theme.of(context).colorScheme.error;
+
+    if (!result.created) {
+      messenger.showSnackBar(
+        SnackBar(
+          content: Text(result.failure!.message),
+          backgroundColor: errorColor,
+        ),
+      );
+      return;
+    }
+
+    Navigator.pop(context);
+    if (result.failure != null) {
+      messenger.showSnackBar(
+        SnackBar(
+          content: Text(
+            'Product added, but photos failed to upload: ${result.failure!.message}',
+          ),
+          backgroundColor: errorColor,
+        ),
+      );
+    } else {
+      messenger.showSnackBar(
+        const SnackBar(content: Text('Product added successfully')),
+      );
     }
   }
 
@@ -238,12 +274,21 @@ class _AddProductSheetState extends ConsumerState<_AddProductSheet> {
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text('Add New Product', style: theme.textTheme.titleLarge?.copyWith(fontWeight: FontWeight.bold)),
+              Text(
+                'Add New Product',
+                style: theme.textTheme.titleLarge?.copyWith(
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
               const SizedBox(height: 20),
               TextFormField(
                 controller: _nameCtrl,
-                decoration: const InputDecoration(labelText: 'Product Name', hintText: 'e.g. Organic Hair Oil'),
-                validator: (v) => Validators.required(v, fieldName: 'Product name'),
+                decoration: const InputDecoration(
+                  labelText: 'Product Name',
+                  hintText: 'e.g. Organic Hair Oil',
+                ),
+                validator: (v) =>
+                    Validators.required(v, fieldName: 'Product name'),
               ),
               const SizedBox(height: 16),
               categories.when(
@@ -251,9 +296,16 @@ class _AddProductSheetState extends ConsumerState<_AddProductSheet> {
                   initialValue: _selectedCategoryId,
                   decoration: InputDecoration(
                     labelText: 'Category',
-                    errorText: _categoryError ? 'Please select a category' : null,
+                    errorText: _categoryError
+                        ? 'Please select a category'
+                        : null,
                   ),
-                  items: list.map((c) => DropdownMenuItem(value: c.id, child: Text(c.name))).toList(),
+                  items: list
+                      .map(
+                        (c) =>
+                            DropdownMenuItem(value: c.id, child: Text(c.name)),
+                      )
+                      .toList(),
                   onChanged: (v) => setState(() {
                     _selectedCategoryId = v;
                     _categoryError = false;
@@ -269,7 +321,10 @@ class _AddProductSheetState extends ConsumerState<_AddProductSheet> {
                     child: TextFormField(
                       controller: _priceCtrl,
                       keyboardType: TextInputType.number,
-                      decoration: const InputDecoration(labelText: 'Price (KSh)', prefixText: 'KES '),
+                      decoration: const InputDecoration(
+                        labelText: 'Price (KSh)',
+                        prefixText: 'KES ',
+                      ),
                       validator: Validators.price,
                     ),
                   ),
@@ -278,8 +333,12 @@ class _AddProductSheetState extends ConsumerState<_AddProductSheet> {
                     child: TextFormField(
                       controller: _stockCtrl,
                       keyboardType: TextInputType.number,
-                      decoration: const InputDecoration(labelText: 'Initial Stock', hintText: 'e.g. 10'),
-                      validator: (v) => Validators.required(v, fieldName: 'Stock'),
+                      decoration: const InputDecoration(
+                        labelText: 'Initial Stock',
+                        hintText: 'e.g. 10',
+                      ),
+                      validator: (v) =>
+                          Validators.required(v, fieldName: 'Stock'),
                     ),
                   ),
                 ],
@@ -288,14 +347,32 @@ class _AddProductSheetState extends ConsumerState<_AddProductSheet> {
               TextFormField(
                 controller: _descCtrl,
                 maxLines: 3,
-                decoration: const InputDecoration(labelText: 'Description (Optional)', alignLabelWithHint: true),
+                decoration: const InputDecoration(
+                  labelText: 'Description (Optional)',
+                  alignLabelWithHint: true,
+                ),
+              ),
+              const SizedBox(height: 20),
+              ImagePickerField(
+                paths: _imagePaths,
+                enabled: !_loading,
+                onChanged: (v) => setState(() => _imagePaths = v),
               ),
               const SizedBox(height: 24),
               SizedBox(
                 width: double.infinity,
                 child: FilledButton(
                   onPressed: _loading ? null : _submit,
-                  child: _loading ? const SizedBox(height: 20, width: 20, child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white)) : const Text('Add Product'),
+                  child: _loading
+                      ? const SizedBox(
+                          height: 20,
+                          width: 20,
+                          child: CircularProgressIndicator(
+                            strokeWidth: 2,
+                            color: Colors.white,
+                          ),
+                        )
+                      : const Text('Add Product'),
                 ),
               ),
               const SizedBox(height: 32),

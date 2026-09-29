@@ -1,3 +1,4 @@
+import 'package:beauty_app/shared/widgets/image_picker_field.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:ionicons_plus/ionicons_plus.dart';
@@ -28,9 +29,8 @@ class DashboardServicesScreen extends ConsumerWidget {
       ),
       body: myProfile.when(
         loading: () => const _ServiceListSkeleton(),
-        error: (err, _) => Center(
-          child: Text(err is Failure ? err.message : err.toString()),
-        ),
+        error: (err, _) =>
+            Center(child: Text(err is Failure ? err.message : err.toString())),
         data: (profile) {
           final businessDetail = ref.watch(businessDetailProvider(profile.id));
           return businessDetail.when(
@@ -47,7 +47,8 @@ class DashboardServicesScreen extends ConsumerWidget {
                     child: EmptyStateCard(
                       icon: Icons.design_services_rounded,
                       title: 'No services yet',
-                      message: 'Services you offer will appear here for customers to book.',
+                      message:
+                          'Services you offer will appear here for customers to book.',
                       action: TextButton(
                         onPressed: () => _showAddServiceSheet(context, ref),
                         child: const Text('Add your first service'),
@@ -137,6 +138,7 @@ class _AddServiceSheetState extends ConsumerState<_AddServiceSheet> {
   final _descCtrl = TextEditingController();
   String? _selectedCategoryId;
   bool _loading = false;
+  List<String> _imagePaths = [];
 
   @override
   void dispose() {
@@ -150,34 +152,56 @@ class _AddServiceSheetState extends ConsumerState<_AddServiceSheet> {
   Future<void> _submit() async {
     if (!(_formKey.currentState?.validate() ?? false)) return;
     if (_selectedCategoryId == null) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Please select a category')),
-      );
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(const SnackBar(content: Text('Please select a category')));
       return;
     }
 
     setState(() => _loading = true);
 
-    final failure = await ref.read(dashboardManagementNotifierProvider.notifier).addService(
-      name: _nameCtrl.text.trim(),
-      categoryId: _selectedCategoryId!,
-      price: double.parse(_priceCtrl.text.trim()),
-      durationMinutes: int.tryParse(_durationCtrl.text.trim()),
-      description: _descCtrl.text.trim().isEmpty ? null : _descCtrl.text.trim(),
-    );
+    final result = await ref
+        .read(dashboardManagementNotifierProvider.notifier)
+        .addService(
+          name: _nameCtrl.text.trim(),
+          categoryId: _selectedCategoryId!,
+          price: double.parse(_priceCtrl.text.trim()),
+          durationMinutes: int.tryParse(_durationCtrl.text.trim()),
+          description: _descCtrl.text.trim().isEmpty
+              ? null
+              : _descCtrl.text.trim(),
+          imagePaths: _imagePaths,
+        );
 
-    if (mounted) {
-      setState(() => _loading = false);
-      if (failure != null) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(failure.message), backgroundColor: Theme.of(context).colorScheme.error),
-        );
-      } else {
-        Navigator.pop(context);
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Service added successfully')),
-        );
-      }
+    if (!mounted) return;
+    setState(() => _loading = false);
+    final messenger = ScaffoldMessenger.of(context);
+    final errorColor = Theme.of(context).colorScheme.error;
+
+    if (!result.created) {
+      messenger.showSnackBar(
+        SnackBar(
+          content: Text(result.failure!.message),
+          backgroundColor: errorColor,
+        ),
+      );
+      return;
+    }
+
+    Navigator.pop(context);
+    if (result.failure != null) {
+      messenger.showSnackBar(
+        SnackBar(
+          content: Text(
+            'Service added, but photos failed to upload: ${result.failure!.message}',
+          ),
+          backgroundColor: errorColor,
+        ),
+      );
+    } else {
+      messenger.showSnackBar(
+        const SnackBar(content: Text('Service added successfully')),
+      );
     }
   }
 
@@ -200,19 +224,33 @@ class _AddServiceSheetState extends ConsumerState<_AddServiceSheet> {
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text('Add New Service', style: theme.textTheme.titleLarge?.copyWith(fontWeight: FontWeight.bold)),
+              Text(
+                'Add New Service',
+                style: theme.textTheme.titleLarge?.copyWith(
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
               const SizedBox(height: 20),
               TextFormField(
                 controller: _nameCtrl,
-                decoration: const InputDecoration(labelText: 'Service Name', hintText: 'e.g. Classic Manicure'),
-                validator: (v) => Validators.required(v, fieldName: 'Service name'),
+                decoration: const InputDecoration(
+                  labelText: 'Service Name',
+                  hintText: 'e.g. Classic Manicure',
+                ),
+                validator: (v) =>
+                    Validators.required(v, fieldName: 'Service name'),
               ),
               const SizedBox(height: 16),
               categories.when(
                 data: (list) => DropdownButtonFormField<String>(
                   initialValue: _selectedCategoryId,
                   decoration: const InputDecoration(labelText: 'Category'),
-                  items: list.map((c) => DropdownMenuItem(value: c.id, child: Text(c.name))).toList(),
+                  items: list
+                      .map(
+                        (c) =>
+                            DropdownMenuItem(value: c.id, child: Text(c.name)),
+                      )
+                      .toList(),
                   onChanged: (v) => setState(() => _selectedCategoryId = v),
                 ),
                 loading: () => const LinearProgressIndicator(),
@@ -225,7 +263,10 @@ class _AddServiceSheetState extends ConsumerState<_AddServiceSheet> {
                     child: TextFormField(
                       controller: _priceCtrl,
                       keyboardType: TextInputType.number,
-                      decoration: const InputDecoration(labelText: 'Price (KSh)', prefixText: 'KES '),
+                      decoration: const InputDecoration(
+                        labelText: 'Price (KSh)',
+                        prefixText: 'KES ',
+                      ),
                       validator: Validators.price,
                     ),
                   ),
@@ -234,8 +275,12 @@ class _AddServiceSheetState extends ConsumerState<_AddServiceSheet> {
                     child: TextFormField(
                       controller: _durationCtrl,
                       keyboardType: TextInputType.number,
-                      decoration: const InputDecoration(labelText: 'Duration (min)', suffixText: 'min'),
-                      validator: (v) => Validators.required(v, fieldName: 'Duration'),
+                      decoration: const InputDecoration(
+                        labelText: 'Duration (min)',
+                        suffixText: 'min',
+                      ),
+                      validator: (v) =>
+                          Validators.required(v, fieldName: 'Duration'),
                     ),
                   ),
                 ],
@@ -244,14 +289,32 @@ class _AddServiceSheetState extends ConsumerState<_AddServiceSheet> {
               TextFormField(
                 controller: _descCtrl,
                 maxLines: 3,
-                decoration: const InputDecoration(labelText: 'Description (Optional)', alignLabelWithHint: true),
+                decoration: const InputDecoration(
+                  labelText: 'Description (Optional)',
+                  alignLabelWithHint: true,
+                ),
+              ),
+              const SizedBox(height: 20),
+              ImagePickerField(
+                paths: _imagePaths,
+                enabled: !_loading,
+                onChanged: (v) => setState(() => _imagePaths = v),
               ),
               const SizedBox(height: 24),
               SizedBox(
                 width: double.infinity,
                 child: FilledButton(
                   onPressed: _loading ? null : _submit,
-                  child: _loading ? const SizedBox(height: 20, width: 20, child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white)) : const Text('Add Service'),
+                  child: _loading
+                      ? const SizedBox(
+                          height: 20,
+                          width: 20,
+                          child: CircularProgressIndicator(
+                            strokeWidth: 2,
+                            color: Colors.white,
+                          ),
+                        )
+                      : const Text('Add Service'),
                 ),
               ),
               const SizedBox(height: 32),

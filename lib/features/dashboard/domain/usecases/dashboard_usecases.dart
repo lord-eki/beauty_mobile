@@ -159,3 +159,23 @@ class AddProductUseCase {
         description: description,
       );
 }
+
+class UploadProductImagesUseCase {
+  const UploadProductImagesUseCase(this._repo);
+  final IBusinessManagementRepository _repo;
+  Future<({Product? product, Failure? failure})> call({
+    required String productId,
+    required List<String> imagePaths,
+  }) =>
+      _repo.uploadProductImages(productId: productId, imagePaths: imagePaths);
+}
+
+class UploadServiceImagesUseCase {
+  const UploadServiceImagesUseCase(this._repo);
+  final IBusinessManagementRepository _repo;
+  Future<({Service? service, Failure? failure})> call({
+    required String serviceId,
+    required List<String> imagePaths,
+  }) =>
+      _repo.uploadServiceImages(serviceId: serviceId, imagePaths: imagePaths);
+}

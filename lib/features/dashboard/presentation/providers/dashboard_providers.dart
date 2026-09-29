@@ -65,6 +65,13 @@ final addProductUseCaseProvider = Provider<AddProductUseCase>(
 final getProductsUseCaseProvider = Provider<GetProductsUseCase>(
       (ref) => GetProductsUseCase(ref.watch(businessMgmtRepoProvider)),
 );
+final uploadProductImagesUseCaseProvider = Provider<UploadProductImagesUseCase>(
+      (ref) => UploadProductImagesUseCase(ref.watch(businessMgmtRepoProvider)),
+);
+final uploadServiceImagesUseCaseProvider = Provider<UploadServiceImagesUseCase>(
+      (ref) => UploadServiceImagesUseCase(ref.watch(businessMgmtRepoProvider)),
+);
+
 
 // ── Business profile ──────────────────────────────────────────────────────────
 
@@ -235,53 +242,79 @@ final dashboardServicesProvider = Provider((ref) {
   return ref.watch(businessDetailProvider(profile.id));
 });
 
+
+typedef SaveResult = ({bool created, Failure? failure});
+
 class DashboardManagementNotifier extends Notifier<void> {
   @override
   void build() {}
 
-  Future<Failure?> addService({
+  Future<SaveResult> addService({
     required String name,
     required String categoryId,
     required double price,
     int? durationMinutes,
     String? description,
+    List<String> imagePaths = const [],
   }) async {
-    final result = await ref.read(addServiceUseCaseProvider).call(
+    final created = await ref.read(addServiceUseCaseProvider).call(
       name: name,
       categoryId: categoryId,
       price: price,
       durationMinutes: durationMinutes,
       description: description,
     );
-    
-    if (result.failure != null) return result.failure;
-    
-    // Invalidate the business detail to refresh services
+    if (created.failure != null) {
+      return (created: false, failure: created.failure);
+    }
+
+    Failure? uploadFailure;
+    if (imagePaths.isNotEmpty) {
+      final uploaded = await ref.read(uploadServiceImagesUseCaseProvider).call(
+        serviceId: created.service!.id,
+        imagePaths: imagePaths,
+      );
+      uploadFailure = uploaded.failure;
+    }
+
+    // Refresh even if the upload failed — the service exists now.
     final profile = ref.read(myBusinessProfileProvider).value;
     if (profile != null) {
       ref.invalidate(businessDetailProvider(profile.id));
     }
-    return null;
+    return (created: true, failure: uploadFailure);
   }
 
-  Future<Failure?> addProduct({
+  Future<SaveResult> addProduct({
     required String name,
     required String categoryId,
     required double price,
     required int stock,
     String? description,
+    List<String> imagePaths = const [],
   }) async {
-    final result = await ref.read(addProductUseCaseProvider).call(
+    final created = await ref.read(addProductUseCaseProvider).call(
       name: name,
       categoryId: categoryId,
       price: price,
       stock: stock,
       description: description,
     );
-    if (result.failure != null) return result.failure;
+    if (created.failure != null) {
+      return (created: false, failure: created.failure);
+    }
+
+    Failure? uploadFailure;
+    if (imagePaths.isNotEmpty) {
+      final uploaded = await ref.read(uploadProductImagesUseCaseProvider).call(
+        productId: created.product!.id,
+        imagePaths: imagePaths,
+      );
+      uploadFailure = uploaded.failure;
+    }
 
     ref.invalidate(businessProductsProvider);
-    return null;
+    return (created: true, failure: uploadFailure);
   }
 }
 

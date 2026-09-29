@@ -11,6 +11,7 @@ class BusinessManagementDataSource {
   Future<({BusinessProfileModel? profile, Failure? failure})>
   getMyProfile() async {
     try {
+
       final res = await _dio.get('/business/profile');
       if (kDebugMode) {
         print('BUSINESS PROFILE RESPONSE: ${res.data}');
@@ -21,9 +22,11 @@ class BusinessManagementDataSource {
           : Map<String, dynamic>.from(raw as Map);
       return (profile: BusinessProfileModel.fromJson(data), failure: null);
     } on DioException catch (e) {
+      if (kDebugMode) {
+        print('Business profile error 1: ${e.toString()}');
+      }
       return (profile: null, failure: AppException.fromDioError(e).failure);
     } catch (e) {
-   
       return (profile: null, failure: UnknownFailure(e.toString()));
     }
   }
@@ -210,4 +213,48 @@ class BusinessManagementDataSource {
       return (product: null, failure: UnknownFailure(e.toString()));
     }
   }
+
+
+    Future<({Map<String, dynamic>? product, Failure? failure})>
+      uploadProductImages(String productId, List<String> imagePaths) async {
+    try {
+      final formData = FormData.fromMap({
+        'images': [
+          for (final path in imagePaths) await MultipartFile.fromFile(path),
+        ],
+      });
+      final res = await _dio.post(
+        '/business/products/$productId/images',
+        data: formData,
+      );
+      return (product: res.data['data'] as Map<String, dynamic>, failure: null);
+    } on DioException catch (e) {
+      return (product: null, failure: AppException.fromDioError(e).failure);
+    } catch (e) {
+      return (product: null, failure: UnknownFailure(e.toString()));
+    }
+  }
+
+  Future<({Map<String, dynamic>? service, Failure? failure})>
+      uploadServiceImages(String serviceId, List<String> imagePaths) async {
+    try {
+      final formData = FormData.fromMap({
+        'images': [
+          for (final path in imagePaths) await MultipartFile.fromFile(path),
+        ],
+      });
+      final res = await _dio.post(
+        '/business/services/$serviceId/images',
+        data: formData,
+      );
+      final serviceMap = res.data['data']['service'] as Map<String, dynamic>;
+      return (service: serviceMap, failure: null);
+    } on DioException catch (e) {
+      return (service: null, failure: AppException.fromDioError(e).failure);
+    } catch (e) {
+      return (service: null, failure: UnknownFailure(e.toString()));
+    }
+  }
+
+  
 }
