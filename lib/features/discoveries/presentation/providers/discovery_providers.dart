@@ -1,4 +1,5 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import '../../../dashboard/domain/entities/product.dart';
 import '../../data/datasources/discovery_remote_datasource.dart';
 import '../../data/repositories/discovery_repository_impl.dart';
 import '../../domain/entities/business.dart';
@@ -50,6 +51,21 @@ class CategoriesNotifier extends AsyncNotifier<List<Category>> {
     return result.categories!;
   }
 }
+
+// ── Latest products (home) ────────────────────────────────────────────────────
+
+final latestProductsProvider = FutureProvider<List<Product>>((ref) async {
+  final result = await ref.watch(discoveryRemoteDsProvider).getLatestProducts();
+  if (result.failure != null) throw result.failure!;
+  return result.products!;
+});
+
+final productDetailProvider =
+    FutureProvider.autoDispose.family<Product, String>((ref, id) async {
+  final result = await ref.watch(discoveryRemoteDsProvider).getProduct(id);
+  if (result.failure != null) throw result.failure!;
+  return result.product!;
+});
 
 // ── Featured businesses ───────────────────────────────────────────────────────
 

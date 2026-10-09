@@ -7,6 +7,8 @@ abstract class IBusinessManagementRepository {
   /// GET /api/business/profile
   Future<({BusinessProfile? profile, Failure? failure})> getMyProfile();
 
+  BusinessProfile? getCachedProfile();
+
   /// POST /api/business/profile
   Future<({BusinessProfile? profile, Failure? failure})> createProfile({
     required String businessName,

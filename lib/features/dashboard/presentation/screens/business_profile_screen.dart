@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:ionicons_plus/ionicons_plus.dart';
 import '../providers/dashboard_providers.dart';
 import '../widgets/dashboard_error_widget.dart';
+import '../../../../core/constants/app_constants.dart';
 import '../../../../core/errors/failures.dart';
 import '../../../../core/utils/validators.dart';
 import '../../../../features/auth/presentation/providers/auth_providers.dart';
@@ -469,6 +470,9 @@ class _SubscriptionSheetState extends State<_SubscriptionSheet> {
   final _formKey   = GlobalKey<FormState>();
   bool _paying = false;
 
+  /// Single source of truth: AppConstants.monthlyPlanAmountKes
+  String get _price => AppConstants.monthlyPlanAmountKes.toStringAsFixed(0);
+
   @override
   void dispose() {
     _phoneCtrl.dispose();
@@ -512,7 +516,7 @@ class _SubscriptionSheetState extends State<_SubscriptionSheet> {
                   style: Theme.of(context).textTheme.titleLarge?.copyWith(
                       fontWeight: FontWeight.w700)),
               const SizedBox(height: 8),
-              Text('KSh 479 / month — billed via M-Pesa',
+              Text('KSh $_price / month — billed via M-Pesa',
                   style: Theme.of(context).textTheme.bodyMedium?.copyWith(
                       color: Theme.of(context).colorScheme.onSurfaceVariant)),
               const SizedBox(height: 20),
@@ -536,7 +540,7 @@ class _SubscriptionSheetState extends State<_SubscriptionSheet> {
                       height: 22, width: 22,
                       child: CircularProgressIndicator(
                           strokeWidth: 2.5, color: Colors.white))
-                      : const Text('Pay KSh 479 via M-Pesa'),
+                      : Text('Pay KSh $_price via M-Pesa'),
                 ),
               ),
             ],

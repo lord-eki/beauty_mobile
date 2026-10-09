@@ -233,6 +233,7 @@ class _AddProductSheetState extends ConsumerState<_AddProductSheet> {
         SnackBar(
           content: Text(result.failure!.message),
           backgroundColor: errorColor,
+          duration: const Duration(seconds: 8),
         ),
       );
       return;
@@ -246,6 +247,7 @@ class _AddProductSheetState extends ConsumerState<_AddProductSheet> {
             'Product added, but photos failed to upload: ${result.failure!.message}',
           ),
           backgroundColor: errorColor,
+          duration: const Duration(seconds: 8),
         ),
       );
     } else {

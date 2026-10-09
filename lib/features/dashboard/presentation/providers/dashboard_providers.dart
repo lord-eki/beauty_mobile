@@ -12,6 +12,7 @@ import '../../../appointments/presentation/providers/appointment_providers.dart'
 import '../../../orders/presentation/providers/order_providers.dart';
 import '../../../chat/presentation/providers/chat_providers.dart';
 import '../../../discoveries/presentation/providers/discovery_providers.dart';
+import '../../../auth/presentation/providers/auth_providers.dart';
 
 // ── Dependency wiring ─────────────────────────────────────────────────────────
 
@@ -22,6 +23,8 @@ final businessMgmtDsProvider = Provider<BusinessManagementDataSource>(
 final businessMgmtRepoProvider = Provider<IBusinessManagementRepository>(
       (ref) => BusinessManagementRepositoryImpl(
     dataSource: ref.watch(businessMgmtDsProvider),
+    box: ref.watch(businessesBoxProvider),
+    currentUserId: () => ref.read(currentUserProvider)?.id,
   ),
 );
 
@@ -83,9 +86,24 @@ AsyncNotifierProvider<MyBusinessProfileNotifier, BusinessProfile>(
 class MyBusinessProfileNotifier extends AsyncNotifier<BusinessProfile> {
   @override
   Future<BusinessProfile> build() async {
+    // Stale-while-revalidate: show the cached profile instantly (works
+    // offline), then refresh quietly in the background.
+    final cached = ref.read(businessMgmtRepoProvider).getCachedProfile();
+    if (cached != null) {
+      Future.microtask(_refreshQuietly);
+      return cached;
+    }
+
     final result = await ref.read(getMyProfileUseCaseProvider).call();
     if (result.failure != null) throw result.failure!;
     return result.profile!;
+  }
+
+  Future<void> _refreshQuietly() async {
+    final result = await ref.read(getMyProfileUseCaseProvider).call();
+    if (!ref.mounted) return;
+    // On failure keep showing the cached copy and stay silent.
+    if (result.profile != null) state = AsyncData(result.profile!);
   }
 
   /// First-time setup. Only call this when the current state is an

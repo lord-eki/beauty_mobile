@@ -136,7 +136,7 @@ class AuthNotifier extends StateNotifier<AuthState> {
       state is AuthAuthenticated ? (state as AuthAuthenticated).user : null;
 
   Future<void> restoreSession() async {
-    state = AuthLoading();
+
     try {
       final result = await _restoreSession();
       state = result.user != null

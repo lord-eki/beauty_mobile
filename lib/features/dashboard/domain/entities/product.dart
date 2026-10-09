@@ -15,6 +15,9 @@ class Product {
     required this.isActive,
     this.categoryId,
     this.categoryName,
+    this.businessProfileId,
+    this.businessName,
+    this.specifications = const {},
     this.createdAt,
   });
 
@@ -33,12 +36,16 @@ class Product {
   final bool isActive;
   final String? categoryId;
   final String? categoryName;
+  final String? businessProfileId;
+  final String? businessName;
+  final Map<String, String> specifications;
   final DateTime? createdAt;
 
   bool get inStock => stockQuantity > 0;
 
   factory Product.fromJson(Map<String, dynamic> json) {
     final category = json['category'];
+    final business = json['business_profile'];
     return Product(
       id: json['id'].toString(),
       name: json['name'] as String,
@@ -59,9 +66,32 @@ class Product {
       isActive: json['is_active'] as bool? ?? true,
       categoryId: category is Map ? category['id']?.toString() : null,
       categoryName: category is Map ? category['name'] as String? : null,
+      businessProfileId: business is Map ? business['id']?.toString() : null,
+      businessName: business is Map ? business['business_name'] as String? : null,
+      specifications: _parseSpecs(json['specifications']),
       createdAt: json['created_at'] != null
           ? DateTime.tryParse(json['created_at'] as String)
           : null,
     );
+  }
+
+  /// `specifications` may arrive as {"Size": "50ml"} or as a list of
+  /// {key/name, value} objects — normalise both to a simple map.
+  static Map<String, String> _parseSpecs(dynamic raw) {
+    if (raw is Map) {
+      return raw.map((k, v) => MapEntry(k.toString(), v.toString()));
+    }
+    if (raw is List) {
+      final out = <String, String>{};
+      for (final e in raw) {
+        if (e is Map) {
+          final k = e['key'] ?? e['name'] ?? e['label'];
+          final v = e['value'];
+          if (k != null && v != null) out[k.toString()] = v.toString();
+        }
+      }
+      return out;
+    }
+    return const {};
   }
 }

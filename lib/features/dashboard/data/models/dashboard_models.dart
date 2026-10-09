@@ -36,8 +36,7 @@ class BusinessProfileModel {
   });
 
   factory BusinessProfileModel.fromJson(Map<String, dynamic> j) {
-    // API currently returns business_hours: []
-    // We only accept a Map for this model.
+ 
     Map<String, dynamic>? parsedBusinessHours;
 
     final hours = j['business_hours'];
@@ -64,6 +63,25 @@ class BusinessProfileModel {
       subscriptionEndDate: j['subscription_end_date'] as String?,
     );
   }
+
+  /// Used for the local Hive cache. Keys mirror [fromJson].
+  Map<String, dynamic> toJson() => {
+    'id': id,
+    'user_id': userId,
+    'business_name': businessName,
+    'business_type': businessType,
+    'description': description,
+    'website': website,
+    'instagram': instagram,
+    'facebook': facebook,
+    'whatsapp': whatsapp,
+    'average_rating': averageRating,
+    'total_reviews': totalReviews,
+    'is_verified': isVerified,
+    'business_hours': businessHours,
+    'subscription_status': subscriptionStatus,
+    'subscription_end_date': subscriptionEndDate,
+  };
 
   BusinessProfile toEntity() => BusinessProfile(
     id: id,

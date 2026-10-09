@@ -37,13 +37,26 @@ dependencies:
   flutter_riverpod: ^3.3.1
   ionicons_plus: ^0.2.5
   sentry_flutter: ^9.29.0
+  flutter_native_splash: ^2.4.8
 
 dev_dependencies:
   flutter_test:
     sdk: flutter
   flutter_lints: ^6.0.0
   build_runner: ^2.15.0
+  flutter_launcher_icons: 
 
+flutter_native_splash:
+  color: "#F3703F"
+  image: assets/branding/splash_logo.png
+  android_12:
+    color: "#F3703F"
+    image: assets/branding/splash_logo.png
+
+flutter_launcher_icons:
+  android: true
+  ios: true
+  image_path: assets/branding/app_icon.png
 
 flutter:
   uses-material-design: true
@@ -56,3 +69,5 @@ flutter:
           weight: 600
         - asset: assets/fonts/Nunito-Bold.ttf
           weight: 700
+  assets:
+    - assets/branding/

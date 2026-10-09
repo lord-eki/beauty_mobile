@@ -2,7 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../../core/constants/app_constants.dart';
 import '../../../../core/router/app_router.dart';
+import '../../../../shared/providers/core_providers.dart';
 import '../../../../core/theme/app_theme.dart';
 
 class _OnboardSlide {
@@ -71,8 +73,16 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
         curve: Curves.easeOutCubic,
       );
     } else {
-      context.go(AppRoutes.login);
+      _finish();
     }
+  }
+
+
+  Future<void> _finish() async {
+    await ref
+        .read(sharedPrefsProvider)
+        .setBool(AppConstants.prefIsOnboarded, true);
+    if (mounted) context.go(AppRoutes.home);
   }
 
   @override
@@ -93,9 +103,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
                     duration: const Duration(milliseconds: 200),
                     opacity: isLast ? 0 : 1,
                     child: TextButton(
-                      onPressed: isLast
-                          ? null
-                          : () => context.go(AppRoutes.login),
+                      onPressed: isLast ? null : _finish,
                       child: Text(
                         'Skip',
                         style: Theme.of(context).textTheme.titleSmall?.copyWith(

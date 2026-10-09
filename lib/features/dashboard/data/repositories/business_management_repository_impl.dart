@@ -1,4 +1,6 @@
+import 'package:hive_flutter/hive_flutter.dart';
 import '../datasources/business_management_datasource.dart';
+import '../models/dashboard_models.dart';
 import '../../domain/entities/business_profile.dart';
 import '../../domain/entities/product.dart';
 import '../../domain/repositories/i_business_management_repository.dart';
@@ -8,17 +10,49 @@ import '../../../discoveries/data/models/category_model.dart';
 
 class BusinessManagementRepositoryImpl
     implements IBusinessManagementRepository {
-  const BusinessManagementRepositoryImpl(
-      {required BusinessManagementDataSource dataSource})
-      : _ds = dataSource;
+  BusinessManagementRepositoryImpl({
+    required BusinessManagementDataSource dataSource,
+    required Box<dynamic> box,
+    required String? Function() currentUserId,
+  })  : _ds = dataSource,
+        _box = box,
+        _userId = currentUserId;
 
   final BusinessManagementDataSource _ds;
+  final Box<dynamic> _box;
+  final String? Function() _userId;
+
+
+  String? get _cacheKey {
+    final id = _userId();
+    return id == null ? null : 'my_profile_$id';
+  }
+
+  void _saveProfile(BusinessProfileModel m) {
+    final k = _cacheKey;
+    if (k != null) _box.put(k, m.toJson());
+  }
+
+  @override
+  BusinessProfile? getCachedProfile() {
+    final k = _cacheKey;
+    final raw = k == null ? null : _box.get(k);
+    if (raw == null) return null;
+    try {
+      return BusinessProfileModel.fromJson(
+        Map<String, dynamic>.from(raw as Map),
+      ).toEntity();
+    } catch (_) {
+      return null;
+    }
+  }
 
   @override
   Future<({BusinessProfile? profile, Failure? failure})>
   getMyProfile() async {
     final r = await _ds.getMyProfile();
     if (r.failure != null) return (profile: null, failure: r.failure);
+    _saveProfile(r.profile!);
     return (profile: r.profile!.toEntity(), failure: null);
   }
 
@@ -42,6 +76,7 @@ class BusinessManagementRepositoryImpl
       'whatsapp': whatsapp,
     });
     if (r.failure != null) return (profile: null, failure: r.failure);
+    _saveProfile(r.profile!);
     return (profile: r.profile!.toEntity(), failure: null);
   }
 
@@ -65,6 +100,7 @@ class BusinessManagementRepositoryImpl
       'business_hours': businessHours,
     });
     if (r.failure != null) return (profile: null, failure: r.failure);
+    _saveProfile(r.profile!);
     return (profile: r.profile!.toEntity(), failure: null);
   }
 

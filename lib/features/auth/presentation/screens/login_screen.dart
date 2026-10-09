@@ -183,10 +183,25 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                               TextButton(
                                 onPressed: isLoading
                                     ? null
-                                    : () => context.push(AppRoutes.register),
+                                    : () {
+                                        // Keep the "where to return" hint alive
+                                        final from = GoRouterState.of(context)
+                                            .uri
+                                            .queryParameters['from'];
+                                        context.push(
+                                          from == null
+                                              ? AppRoutes.register
+                                              : '${AppRoutes.register}?from=${Uri.encodeComponent(from)}',
+                                        );
+                                      },
                                 child: const Text('Sign up'),
                               ),
                             ],
+                          ),
+                          TextButton(
+                            onPressed:
+                                isLoading ? null : () => context.go(AppRoutes.home),
+                            child: const Text('Continue browsing'),
                           ),
                         ],
                       ),

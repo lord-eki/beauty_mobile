@@ -2,6 +2,8 @@ import 'package:beauty_app/features/dashboard/presentation/screens/business_prof
 import 'package:beauty_app/features/dashboard/presentation/screens/business_profile_screen_setup.dart';
 import 'package:beauty_app/features/dashboard/presentation/providers/dashboard_providers.dart';
 import 'package:beauty_app/core/errors/failures.dart';
+import '../constants/app_constants.dart';
+import '../../shared/providers/core_providers.dart';
 import 'package:ionicons_plus/ionicons_plus.dart';
 
 import '../../features/appointments/domain/entities/service_booking_args.dart';
@@ -13,7 +15,6 @@ import '../../features/auth/presentation/screens/reset_password_screen.dart';
 import '../../features/auth/presentation/screens/login_screen.dart';
 import '../../features/auth/presentation/screens/onboarding_screen.dart';
 import '../../features/auth/presentation/screens/register_screen.dart';
-import '../../features/auth/presentation/screens/splash_screen.dart';
 import '../../features/auth/presentation/screens/verify_otp_screen.dart';
 import '../../features/chat/presentation/screens/conversation_screen.dart';
 import '../../features/chat/presentation/screens/inbox_screen.dart';
@@ -47,7 +48,6 @@ class AppRoutes {
   AppRoutes._();
 
   // Auth
-  static const String splash = '/';
   static const String onboarding = '/onboarding';
   static const String login = '/auth/login';
   static const String register = '/auth/register';
@@ -136,49 +136,65 @@ class ConversationRouteArgs {
   final String businessName;
 }
 
+/// Screens a guest may NOT open. Everything else (home, search, business /
+/// service / product detail, categories) is public.
+bool _requiresAuth(String loc) =>
+    loc.startsWith('/appointments') ||
+    loc.startsWith('/book') ||
+    loc.startsWith('/inbox') ||
+    loc.startsWith('/profile') ||
+    loc.startsWith('/cart') ||
+    loc.startsWith('/checkout') ||
+    loc.startsWith('/orders') ||
+    loc.startsWith('/subscription') ||
+    loc.startsWith('/dashboard');
+
 final appRouterProvider = Provider<GoRouter>((ref) {
+  final prefs = ref.read(sharedPrefsProvider);
+  final seenOnboarding = prefs.getBool(AppConstants.prefIsOnboarded) ?? false;
+
   final router = GoRouter(
-    initialLocation: AppRoutes.splash,
+    // First launch: onboarding once. After that: straight to the listings.
+    initialLocation: seenOnboarding ? AppRoutes.home : AppRoutes.onboarding,
     debugLogDiagnostics: false,
     refreshListenable: _AuthNotifierListenable(ref),
     redirect: (context, state) {
-      final authState = ref.read(authNotifierProvider);
-      final isAuth = authState is AuthAuthenticated;
-      final isProvider = authState is AuthAuthenticated
-          ? authState.user.isProvider
-          : false;
-      final isLoading = authState is AuthLoading || authState is AuthInitial;
+      final auth = ref.read(authNotifierProvider);
+      final loc = state.matchedLocation;
 
-      final onAuth = state.matchedLocation.startsWith('/auth');
-      final onSplash = state.matchedLocation == AppRoutes.splash;
-      final onOnboarding = state.matchedLocation == AppRoutes.onboarding;
+      // Session still being restored (native splash is still showing).
+      if (auth is AuthInitial) return null;
 
-      if (isLoading) return onSplash ? null : AppRoutes.splash;
+      final onAuthOrOnboarding =
+          loc.startsWith('/auth') || loc == AppRoutes.onboarding;
 
-      if (!isAuth) {
-        if (onSplash) return AppRoutes.onboarding;
-        if (!onAuth && !onOnboarding) return AppRoutes.login;
+      //  Signed in 
+      if (auth is AuthAuthenticated) {
+        final isProvider = auth.user.isProvider;
+
+        if (onAuthOrOnboarding) {
+	//If business then go to their dashboards
+	if(isProvider) return AppRoutes.dashboard;
+          // Send them back to where they were before being asked to sign in.
+          final from = state.uri.queryParameters['from'];
+          final safe =
+              from != null && from.startsWith('/') && !from.startsWith('//');
+          if (safe) return from;
+          return isProvider ? AppRoutes.dashboard : AppRoutes.home;
+        }
+        // Providers live in the dashboard.
+        if (isProvider && loc == AppRoutes.home) return AppRoutes.dashboard;
         return null;
       }
 
-      if (isAuth) {
-        if (onAuth || onSplash || onOnboarding) {
-          return isProvider ? AppRoutes.dashboard : AppRoutes.home;
-        }
+      //  Guest (AuthUnauthenticated / AuthError / AuthLoading) 
+      if (_requiresAuth(loc)) {
+        final from = Uri.encodeComponent(state.uri.toString());
+        return '${AppRoutes.login}?from=$from';
       }
-
       return null;
     },
     routes: [
-      GoRoute(
-        path: AppRoutes.splash,
-        pageBuilder: (_, state) => CustomTransitionPage(
-          key: state.pageKey,
-          child: const SplashScreen(),
-          transitionsBuilder: (_, animation, _, child) =>
-              FadeTransition(opacity: animation, child: child),
-        ),
-      ),
       GoRoute(
         path: AppRoutes.onboarding,
         pageBuilder: (_, state) => CustomTransitionPage(

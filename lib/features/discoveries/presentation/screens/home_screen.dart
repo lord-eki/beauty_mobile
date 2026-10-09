@@ -7,6 +7,7 @@ import '../../../../core/router/app_router.dart';
 import '../../../../shared/widgets/email_verification_banner.dart';
 import '../../../../shared/widgets/phone_verification_banner.dart';
 import '../widgets/discovery_widgets.dart';
+import '../widgets/product_card.dart';
 
 class HomeScreen extends ConsumerWidget {
   const HomeScreen({super.key});
@@ -16,12 +17,14 @@ class HomeScreen extends ConsumerWidget {
     final theme      = Theme.of(context);
     final categories = ref.watch(categoriesProvider);
     final featured   = ref.watch(featuredBusinessesProvider);
+    final products   = ref.watch(latestProductsProvider);
 
     return Scaffold(
       body: SafeArea(
         child: RefreshIndicator(
           onRefresh: () async {
             ref.invalidate(categoriesProvider);
+            ref.invalidate(latestProductsProvider);
             await ref.read(featuredBusinessesProvider.notifier).refresh();
           },
           child: CustomScrollView(
@@ -162,6 +165,60 @@ class HomeScreen extends ConsumerWidget {
                   ),
                 ),
               ),
+
+              // ── New products ───────────────────────────────────────────
+              SliverToBoxAdapter(
+                child: Padding(
+                  padding: const EdgeInsets.fromLTRB(20, 8, 20, 12),
+                  child: Text('New products',
+                      style: theme.textTheme.titleMedium?.copyWith(
+                          fontWeight: FontWeight.w600)),
+                ),
+              ),
+              SliverToBoxAdapter(
+                child: SizedBox(
+                  height: 214,
+                  child: products.when(
+                    loading: () => ListView.separated(
+                      scrollDirection: Axis.horizontal,
+                      padding: const EdgeInsets.symmetric(horizontal: 20),
+                      itemCount: 3,
+                      separatorBuilder: (_, _) => const SizedBox(width: 12),
+                      itemBuilder: (_, _) => const SizedBox(
+                          width: 150, child: ShimmerCard(height: 214)),
+                    ),
+                    error: (err, _) => Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 20),
+                      child: Text('Could not load products',
+                          style: TextStyle(
+                              color: theme.colorScheme.onSurfaceVariant)),
+                    ),
+                    data: (items) => items.isEmpty
+                        ? Padding(
+                            padding:
+                                const EdgeInsets.symmetric(horizontal: 20),
+                            child: Text('No products listed yet',
+                                style: TextStyle(
+                                    color:
+                                        theme.colorScheme.onSurfaceVariant)),
+                          )
+                        : ListView.separated(
+                            scrollDirection: Axis.horizontal,
+                            padding:
+                                const EdgeInsets.symmetric(horizontal: 20),
+                            itemCount: items.length,
+                            separatorBuilder: (_, _) =>
+                                const SizedBox(width: 12),
+                            itemBuilder: (ctx, i) => ProductCard(
+                              product: items[i],
+                              onTap: () =>
+                                  context.push('/product/${items[i].id}'),
+                            ),
+                          ),
+                  ),
+                ),
+              ),
+              const SliverToBoxAdapter(child: SizedBox(height: 32)),
             ],
           ),
         ),

@@ -53,7 +53,7 @@ class AuthRepositoryImpl implements IAuthRepository {
     await _saveSession(
       user:         result.user!,
       accessToken:  result.accessToken!,
-      refreshToken: result.refreshToken!,
+      refreshToken: result.refreshToken,
     );
 
     return (user: result.user!.toEntity(), failure: null);
@@ -62,7 +62,13 @@ class AuthRepositoryImpl implements IAuthRepository {
 
   @override
   Future<({bool? success, Failure? failure})> logout() async {
-    _remote.logout();
+    // Revoke the token on the server first. If we wipe local storage first
+    // the request goes out without a token (401) and the token stays valid.
+    try {
+      await _remote.logout().timeout(const Duration(seconds: 5));
+    } catch (_) {
+      // Offline / slow server: still log the user out locally.
+    }
     await _clearSession();
     return (success: true, failure: null);
   }

@@ -38,7 +38,6 @@ class AppConstants {
   static const int noShowStrikesBeforeBan     = 3;
   static const int appointmentBufferMinutes   = 15;
 
-  static const double monthlyPlanAmountKes = 779.00;
+  static const double monthlyPlanAmountKes = 1.00;
 }
-
 

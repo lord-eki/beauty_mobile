@@ -86,7 +86,7 @@ class BusinessManagementDataSource {
     try {
       final res = await _dio.post(
         '/business/schedule',
-        data: {'schedule': scheduleData},
+        data: {'slots': scheduleData},
       );
       final list = res.data['data'] as List;
       return (
@@ -219,7 +219,7 @@ class BusinessManagementDataSource {
       uploadProductImages(String productId, List<String> imagePaths) async {
     try {
       final formData = FormData.fromMap({
-        'images': [
+        'images[]': [
           for (final path in imagePaths) await MultipartFile.fromFile(path),
         ],
       });
@@ -239,7 +239,7 @@ class BusinessManagementDataSource {
       uploadServiceImages(String serviceId, List<String> imagePaths) async {
     try {
       final formData = FormData.fromMap({
-        'images': [
+        'images[]': [
           for (final path in imagePaths) await MultipartFile.fromFile(path),
         ],
       });
