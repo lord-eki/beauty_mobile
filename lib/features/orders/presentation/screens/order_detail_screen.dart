@@ -85,6 +85,25 @@ class OrderDetailScreen extends ConsumerWidget {
                           ?.copyWith(color: scheme.onSurfaceVariant)),
                 ],
               ]),
+              const SizedBox(height: 8),
+              Row(children: [
+                Icon(Ionicons.cash_outline,
+                    size: 16, color: scheme.onSurfaceVariant),
+                const SizedBox(width: 6),
+                Expanded(
+                  child: Text(
+                    o.isPaid
+                        ? 'Paid · ${paymentMethodLabel(o.paymentMethod)}'
+                        : 'Pay the seller when you receive your order',
+                    style: theme.textTheme.bodySmall?.copyWith(
+                      color: o.isPaid
+                          ? Colors.green.shade700
+                          : scheme.onSurfaceVariant,
+                      fontWeight: o.isPaid ? FontWeight.w600 : null,
+                    ),
+                  ),
+                ),
+              ]),
               const Divider(height: 32),
 
               Text('Items',

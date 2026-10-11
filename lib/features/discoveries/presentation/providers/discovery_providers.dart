@@ -13,7 +13,10 @@ import '../../../../shared/providers/core_providers.dart';
 // ── Dependency wiring ─────────────────────────────────────────────────────────
 
 final discoveryRemoteDsProvider = Provider<DiscoveryRemoteDataSource>((ref) {
-  return DiscoveryRemoteDataSource(ref.watch(dioProvider));
+  return DiscoveryRemoteDataSource(
+    ref.watch(dioProvider),
+    cacheBox: ref.watch(businessesBoxProvider),
+  );
 });
 
 final discoveryRepositoryProvider = Provider<IDiscoveryRepository>((ref) {
@@ -77,6 +80,11 @@ class HomeFeedNotifier extends AsyncNotifier<List<Listing>> {
   ListingType? _type; // null = everything
   ListingType? get type => _type;
 
+  bool _offline = false;
+
+  /// True when the list on screen is the saved copy (no connection).
+  bool get isOffline => _offline;
+
   @override
   Future<List<Listing>> build() => _load();
 
@@ -85,6 +93,7 @@ class HomeFeedNotifier extends AsyncNotifier<List<Listing>> {
         .read(discoveryRemoteDsProvider)
         .getListings(type: _type, perPage: 10);
     if (r.failure != null) throw r.failure!;
+    _offline = r.fromCache;
     return r.items!;
   }
 
@@ -295,5 +304,32 @@ class BusinessDetailNotifier extends AsyncNotifier<Business> {
   Future<void> retry() async {
     state = const AsyncLoading();
     state = await AsyncValue.guard(build);
+  }
+}
+
+// ── Listing layout (cards / 2-per-row grid / compact tiles) ──────────────────
+
+enum ListingViewMode { cards, grid, tiles }
+
+final listingViewModeProvider =
+    NotifierProvider<ListingViewModeNotifier, ListingViewMode>(
+  ListingViewModeNotifier.new,
+);
+
+class ListingViewModeNotifier extends Notifier<ListingViewMode> {
+  static const _key = 'listing_view_mode';
+
+  @override
+  ListingViewMode build() {
+    final saved = ref.read(sharedPrefsProvider).getString(_key);
+    return ListingViewMode.values.firstWhere(
+      (m) => m.name == saved,
+      orElse: () => ListingViewMode.cards,
+    );
+  }
+
+  void set(ListingViewMode mode) {
+    state = mode;
+    ref.read(sharedPrefsProvider).setString(_key, mode.name);
   }
 }

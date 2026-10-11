@@ -59,6 +59,8 @@ class OrderModel {
   final String paymentStatus;
   final String? paymentMethod;
   final String? paymentReference;
+  final String? customerName;
+  final String? customerPhone;
   final String deliveryType;
   final Map<String, dynamic>? deliveryAddress;
   final String? notes;
@@ -82,6 +84,8 @@ class OrderModel {
     required this.paymentStatus,
     this.paymentMethod,
     this.paymentReference,
+    this.customerName,
+    this.customerPhone,
     required this.deliveryType,
     this.deliveryAddress,
     this.notes,
@@ -106,6 +110,8 @@ class OrderModel {
     paymentStatus:     j['payment_status'] as String? ?? 'pending',
     paymentMethod:     j['payment_method'] as String?,
     paymentReference:  j['payment_reference'] as String?,
+    customerName:      j['customer'] is Map ? (j['customer']['name'] as String?) : null,
+    customerPhone:     j['customer'] is Map ? (j['customer']['phone'] as String?) : null,
     deliveryType:      j['delivery_type'] as String? ?? 'pickup',
     deliveryAddress:   j['delivery_address'] != null
         ? Map<String, dynamic>.from(j['delivery_address'] as Map)
@@ -136,6 +142,8 @@ class OrderModel {
     paymentStatus:     _parsePayment(paymentStatus),
     paymentMethod:     paymentMethod,
     paymentReference:  paymentReference,
+    customerName:      customerName,
+    customerPhone:     customerPhone,
     deliveryType:      deliveryType == 'delivery'
         ? DeliveryType.delivery
         : DeliveryType.pickup,

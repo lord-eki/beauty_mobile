@@ -1,17 +1,24 @@
+import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 
-
+/// Swipeable photo gallery with a "1/4" counter and page dots.
+/// Tap opens a full-screen zoomable viewer (set [zoomable] false for cards,
+/// where a tap should open the listing instead).
 class ImageGallery extends StatefulWidget {
   const ImageGallery({
     super.key,
     required this.images,
     this.zoomable = true,
     this.placeholderIcon = Icons.image_outlined,
+    this.compact = false,
   });
 
   final List<String> images;
   final bool zoomable;
   final IconData placeholderIcon;
+
+  /// Smaller counter and no page dots (for grid cards).
+  final bool compact;
 
   @override
   State<ImageGallery> createState() => _ImageGalleryState();
@@ -49,21 +56,21 @@ class _ImageGalleryState extends State<ImageGallery> {
           onPageChanged: (i) => setState(() => _index = i),
           itemBuilder: (_, i) => GestureDetector(
             onTap: widget.zoomable ? () => _zoom(context, images[i]) : null,
-            child: Image.network(
-              images[i],
+            child: CachedNetworkImage(
+              imageUrl: images[i],
               fit: BoxFit.cover,
-              errorBuilder: (_, _, _) => _placeholder(scheme),
-              loadingBuilder: (_, child, progress) =>
-                  progress == null ? child : _placeholder(scheme),
+              placeholder: (_, _) => _placeholder(scheme),
+              errorWidget: (_, _, _) => _placeholder(scheme),
             ),
           ),
         ),
         // Photo count, e.g. "2/5"
         Positioned(
-          top: 10,
-          right: 10,
+          top: widget.compact ? 6 : 10,
+          right: widget.compact ? 6 : 10,
           child: Container(
-            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+            padding: EdgeInsets.symmetric(
+                horizontal: widget.compact ? 6 : 8, vertical: widget.compact ? 2 : 4),
             decoration: BoxDecoration(
               color: Colors.black54,
               borderRadius: BorderRadius.circular(12),
@@ -83,7 +90,7 @@ class _ImageGalleryState extends State<ImageGallery> {
             ),
           ),
         ),
-        if (images.length > 1)
+        if (images.length > 1 && !widget.compact)
           Positioned(
             bottom: 10,
             left: 0,
@@ -118,7 +125,7 @@ class _ImageGalleryState extends State<ImageGallery> {
           children: [
             Positioned.fill(
               child: InteractiveViewer(
-                child: Center(child: Image.network(url, fit: BoxFit.contain)),
+                child: Center(child: CachedNetworkImage(imageUrl: url, fit: BoxFit.contain)),
               ),
             ),
             SafeArea(

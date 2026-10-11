@@ -21,6 +21,7 @@ class OrderRemoteDataSource {
     try {
       final res = await _dio.post('/orders', data: {
         'business_profile_id': businessProfileId,
+        'payment_method': 'pay_on_delivery',
         'delivery_type': deliveryType == DeliveryType.delivery
             ? 'delivery'
             : 'pickup',
@@ -31,7 +32,6 @@ class OrderRemoteDataSource {
             .map((i) => {
           'product_id': i.productId,
           'quantity':   i.quantity,
-          'unit_price': i.effectivePrice,
         })
             .toList(),
       });
@@ -52,7 +52,6 @@ class OrderRemoteDataSource {
     required String phone,
   }) async {
     try {
-      // Normalise Kenyan phone: 07XX → 2547XX
       final normalised = _normalisePhone(phone);
       final res = await _dio.post('/mpesa/stk-push', data: {
         'order_id': orderId,
@@ -136,7 +135,50 @@ class OrderRemoteDataSource {
     }
   }
 
-  // PUT /api/business/orders/{id}/fulfill
+  // PUT /api/business/orders/{id}/status
+  Future<({OrderModel? order, Failure? failure})> updateOrderStatus(
+      String orderId, String status) async {
+    try {
+      final res = await _dio
+          .put('/business/orders/$orderId/status', data: {'status': status});
+      return (
+        order: OrderModel.fromJson(
+            Map<String, dynamic>.from(res.data['data'] as Map)),
+        failure: null,
+      );
+    } on DioException catch (e) {
+      return (order: null, failure: AppException.fromDioError(e).failure);
+    } catch (e) {
+      return (order: null, failure: UnknownFailure(e.toString()));
+    }
+  }
+
+  // POST /api/business/orders/{id}/payment  — business records the payment
+  Future<({OrderModel? order, Failure? failure})> recordOrderPayment({
+    required String orderId,
+    required String method,
+    double? amount,
+    String? reference,
+  }) async {
+    try {
+      final res = await _dio.post('/business/orders/$orderId/payment', data: {
+        'method': method,
+        'amount': ?amount,
+        'reference': ?reference,
+      });
+      return (
+        order: OrderModel.fromJson(
+            Map<String, dynamic>.from(res.data['data'] as Map)),
+        failure: null,
+      );
+    } on DioException catch (e) {
+      return (order: null, failure: AppException.fromDioError(e).failure);
+    } catch (e) {
+      return (order: null, failure: UnknownFailure(e.toString()));
+    }
+  }
+
+  // PUT /api/business/orders/{id}/fulfill  (legacy — not used any more)
   Future<({OrderModel? order, Failure? failure})> fulfillOrder(
       String orderId) async {
     try {
@@ -150,7 +192,6 @@ class OrderRemoteDataSource {
     }
   }
 
-  /// Normalises Kenyan phone numbers to 2547XXXXXXXX format for M-Pesa
   static String _normalisePhone(String phone) {
     final cleaned = phone.replaceAll(RegExp(r'[\s\-()]'), '');
     if (cleaned.startsWith('+254')) return cleaned.substring(1);

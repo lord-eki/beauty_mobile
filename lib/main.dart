@@ -14,10 +14,8 @@ import 'package:shared_preferences/shared_preferences.dart';
 Future<void> main() async {
   final binding = WidgetsFlutterBinding.ensureInitialized();
 
-  // Keep the native splash (your logo) on screen until the session is
-  // restored, so the user never sees the default Flutter screen.
+  
   FlutterNativeSplash.preserve(widgetsBinding: binding);
-  // Safety net: never trap the user on the splash if the network is slow.
   Future.delayed(const Duration(seconds: 3), FlutterNativeSplash.remove);
 
   await Hive.initFlutter();
@@ -61,6 +59,10 @@ class BeautyMarketplaceApp extends ConsumerWidget {
     ref.listen<AuthState>(authNotifierProvider, (_, next) {
       if (next is! AuthInitial) FlutterNativeSplash.remove();
     });
+
+    if (ref.read(authNotifierProvider) is! AuthInitial) {
+      FlutterNativeSplash.remove();
+    }
 
     final themeMode = ref.watch(_themeModeProvider);
 

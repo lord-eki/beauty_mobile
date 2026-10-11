@@ -112,26 +112,15 @@ class CartNotifier extends Notifier<List<CartItem>> {
       state.any((i) => i.productId == productId);
 }
 
-// CHECKOUT STATE — drives the multi-step checkout + M-Pesa flow
+// CHECKOUT STATE
 //
-// CHECKOUT STEPS:
-// 1. User reviews cart → taps "Checkout"
-// 2. CheckoutNotifier.placeOrder() → POST /api/orders → order created
-// 3. CheckoutNotifier.initiatePayment() → POST /api/mpesa/stk-push
-//    → STK push appears on user's phone
-// 4. Polling starts: every 3 seconds, GET /api/orders/{id}
-//    until payment_status == 'paid' (max 2 minutes = 40 polls)
-// 5. On success → clear cart, emit CheckoutSuccess
-// 6. On timeout → emit CheckoutFailed with timeout message
+// The app does NOT handle payment. The customer places the order, the seller
+// delivers (or hands it over), the customer pays the seller directly (cash,
+// M-Pesa, ...) and the SELLER then records the payment in the app.
 
 sealed class CheckoutState {}
-class CheckoutIdle           extends CheckoutState {}
-class CheckoutPlacingOrder   extends CheckoutState {}
-class CheckoutAwaitingMpesa  extends CheckoutState {
-  final String orderId;
-  final int pollCount;
-  CheckoutAwaitingMpesa(this.orderId, {this.pollCount = 0});
-}
+class CheckoutIdle         extends CheckoutState {}
+class CheckoutPlacingOrder extends CheckoutState {}
 class CheckoutSuccess extends CheckoutState {
   final Order order;
   CheckoutSuccess(this.order);
@@ -148,15 +137,6 @@ class CheckoutNotifier extends Notifier<CheckoutState> {
   @override
   CheckoutState build() => CheckoutIdle();
 
-  Timer? _pollTimer;
-  static const _maxPolls = 40;
-  static const _pollInterval = Duration(seconds: 3);
-
-  void dispose() {
-    _pollTimer?.cancel();
-  }
-
-  // Step 1: Place the order (creates it in the DB with status=pending)
   Future<void> placeOrder({
     required DeliveryType deliveryType,
     Map<String, dynamic>? deliveryAddress,
@@ -185,76 +165,12 @@ class CheckoutNotifier extends Notifier<CheckoutState> {
       return;
     }
 
-    // Order placed — now trigger M-Pesa payment
-    state = CheckoutAwaitingMpesa(result.order!.id);
+    ref.read(cartProvider.notifier).clear();
+    ref.invalidate(myOrdersProvider);
+    state = CheckoutSuccess(result.order!);
   }
 
-  // Step 2: Trigger STK push then start polling
-  Future<void> initiatePayment({
-    required String phone,
-    required double amount,
-  }) async {
-    final current = state;
-    if (current is! CheckoutAwaitingMpesa) return;
-
-    final result = await ref.read(initiateMpesaUseCaseProvider).call(
-      orderId: current.orderId,
-      amount:  amount,
-      phone:   phone,
-    );
-
-    if (result.failure != null) {
-      state = CheckoutFailed(result.failure!);
-      return;
-    }
-
-    // STK push sent — start polling for payment confirmation
-    _startPolling(current.orderId);
-  }
-
-  void _startPolling(String orderId) {
-    int polls = 0;
-    _pollTimer?.cancel();
-    _pollTimer = Timer.periodic(_pollInterval, (_) async {
-      polls++;
-
-      // Timeout after maxPolls
-      if (polls > _maxPolls) {
-        _pollTimer?.cancel();
-        state = CheckoutFailed(
-          UnknownFailure(
-            'Payment confirmation timed out. '
-                'If your money was deducted, contact support.',
-          ),
-        );
-        return;
-      }
-
-      // Update poll count so UI can show progress
-      state = CheckoutAwaitingMpesa(orderId, pollCount: polls);
-
-      // Check order status
-      final result =
-      await ref.read(getOrderDetailUseCaseProvider).call(orderId);
-      if (result.failure != null) return; // network blip — keep polling
-
-      final order = result.order!;
-      if (order.isPaid) {
-        _pollTimer?.cancel();
-        // Clear cart on successful payment
-        ref.read(cartProvider.notifier).clear();
-        // Invalidate orders list so it refreshes
-        ref.invalidate(myOrdersProvider);
-        state = CheckoutSuccess(order);
-      }
-      // Otherwise keep polling
-    });
-  }
-
-  void reset() {
-    _pollTimer?.cancel();
-    state = CheckoutIdle();
-  }
+  void reset() => state = CheckoutIdle();
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -336,6 +252,41 @@ class BusinessOrdersNotifier extends AsyncNotifier<List<Order>> {
           .map((o) => o.id == orderId ? result.order! : o)
           .toList(),
     );
+    return null;
+  }
+
+  void _replace(Order updated) {
+    final current = state.value ?? [];
+    state = AsyncData(
+        current.map((o) => o.id == updated.id ? updated : o).toList());
+  }
+
+  /// Moves an order along: confirmed → shipped → delivered (or cancelled).
+  Future<Failure?> updateStatus(String orderId, String status) async {
+    final r = await ref
+        .read(orderRemoteDsProvider)
+        .updateOrderStatus(orderId, status);
+    if (r.failure != null) return r.failure;
+    _replace(r.order!.toEntity());
+    return null;
+  }
+
+  /// The business records that the customer has paid (after delivery).
+  Future<Failure?> recordPayment(
+    String orderId, {
+    required String method,
+    double? amount,
+    String? reference,
+  }) async {
+    final r = await ref.read(orderRemoteDsProvider).recordOrderPayment(
+          orderId: orderId,
+          method: method,
+          amount: amount,
+          reference: reference,
+        );
+    if (r.failure != null) return r.failure;
+    _replace(r.order!.toEntity());
+    ref.invalidate(myOrdersProvider);
     return null;
   }
 

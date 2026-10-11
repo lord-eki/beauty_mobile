@@ -6,6 +6,7 @@ import '../providers/auth_providers.dart';
 import '../widgets/auth_widgets.dart';
 import '../../../../core/errors/failures.dart';
 import '../../../../core/router/app_router.dart';
+import '../../../../core/router/auth_navigation.dart';
 import '../../../../core/theme/app_theme.dart';
 import '../../../../core/utils/validators.dart';
 
@@ -65,6 +66,13 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
 
   @override
   Widget build(BuildContext context) {
+  
+    ref.listen<AuthState>(authNotifierProvider, (prev, next) {
+      if (next is AuthAuthenticated && prev is! AuthAuthenticated) {
+        handleAuthSuccess(context, next.user);
+      }
+    });
+
     final authState  = ref.watch(authNotifierProvider);
     final isLoading  = authState is AuthLoading;
     final theme      = Theme.of(context);

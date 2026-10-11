@@ -1,17 +1,17 @@
+import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../../shared/widgets/bullet_description.dart';
 import '../../../../shared/widgets/image_gallery.dart';
 import '../../domain/entities/listing.dart';
+import '../providers/discovery_providers.dart';
 
 /// Opens the right detail screen for a listing.
 void openListing(BuildContext context, Listing l) =>
     context.push(l.isService ? '/service/${l.id}' : '/product/${l.id}');
 
-/// A feed card that gives the customer almost everything at first glance:
-/// swipeable photos with a count, price, business, location, timings and the
-/// first few description points.
 class ListingCard extends StatelessWidget {
   const ListingCard({super.key, required this.listing, required this.onTap});
 
@@ -260,6 +260,331 @@ class _Fact extends StatelessWidget {
               style: theme.textTheme.bodySmall?.copyWith(color: c)),
         ),
       ],
+    );
+  }
+}
+
+
+
+
+class ListingGridCard extends StatelessWidget {
+  const ListingGridCard({super.key, required this.listing, required this.onTap});
+
+  final Listing listing;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
+    final l = listing;
+
+    return Card(
+      margin: EdgeInsets.zero,
+      clipBehavior: Clip.antiAlias,
+      child: InkWell(
+        onTap: onTap,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            AspectRatio(
+              aspectRatio: 1.15,
+              child: Stack(
+                fit: StackFit.expand,
+                children: [
+                  ImageGallery(
+                    images: l.images,
+                    zoomable: false,
+                    compact: true,
+                    placeholderIcon: l.isService
+                        ? Icons.spa_outlined
+                        : Icons.shopping_bag_outlined,
+                  ),
+                  Positioned(
+                    top: 6,
+                    left: 6,
+                    child: _Badge(
+                      label: l.isService ? 'Service' : 'Product',
+                      color: l.isService ? scheme.primary : scheme.secondary,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            Expanded(
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(10, 8, 10, 8),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(l.title,
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                        style: theme.textTheme.bodyMedium
+                            ?.copyWith(fontWeight: FontWeight.w700, height: 1.2)),
+                    const SizedBox(height: 3),
+                    Text(l.priceLabel,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: theme.textTheme.bodyMedium?.copyWith(
+                            color: scheme.primary, fontWeight: FontWeight.w800)),
+                    const Spacer(),
+                    if (l.businessName != null)
+                      Row(children: [
+                        Flexible(
+                          child: Text(l.businessName!,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: theme.textTheme.bodySmall),
+                        ),
+                        if (l.verified) ...[
+                          const SizedBox(width: 3),
+                          Icon(Icons.verified, size: 13, color: scheme.primary),
+                        ],
+                      ]),
+                    if (l.primaryLocation != null)
+                      Row(children: [
+                        Icon(Icons.location_on_outlined,
+                            size: 12, color: scheme.onSurfaceVariant),
+                        const SizedBox(width: 2),
+                        Expanded(
+                          child: Text(l.primaryLocation!,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: theme.textTheme.bodySmall?.copyWith(
+                                  color: scheme.onSurfaceVariant)),
+                        ),
+                      ]),
+                  ],
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// Compact row: small photo on the left, key facts on the right.
+class ListingTile extends StatelessWidget {
+  const ListingTile({super.key, required this.listing, required this.onTap});
+
+  final Listing listing;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
+    final l = listing;
+
+    return Card(
+      margin: EdgeInsets.zero,
+      clipBehavior: Clip.antiAlias,
+      child: InkWell(
+        onTap: onTap,
+        child: Padding(
+          padding: const EdgeInsets.all(10),
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              ClipRRect(
+                borderRadius: BorderRadius.circular(10),
+                child: SizedBox(
+                  width: 92,
+                  height: 92,
+                  child: Stack(
+                    fit: StackFit.expand,
+                    children: [
+                      l.images.isEmpty
+                          ? Container(
+                              color: scheme.surfaceContainerHighest,
+                              child: Icon(
+                                  l.isService
+                                      ? Icons.spa_outlined
+                                      : Icons.shopping_bag_outlined,
+                                  color: scheme.onSurfaceVariant),
+                            )
+                          : CachedNetworkImage(
+                              imageUrl: l.images.first,
+                              fit: BoxFit.cover,
+                              errorWidget: (_, _, _) => Container(
+                                  color: scheme.surfaceContainerHighest),
+                            ),
+                      if (l.images.length > 1)
+                        Positioned(
+                          right: 4,
+                          bottom: 4,
+                          child: Container(
+                            padding: const EdgeInsets.symmetric(
+                                horizontal: 5, vertical: 1),
+                            decoration: BoxDecoration(
+                                color: Colors.black54,
+                                borderRadius: BorderRadius.circular(8)),
+                            child: Text('+${l.images.length - 1}',
+                                style: const TextStyle(
+                                    color: Colors.white, fontSize: 10)),
+                          ),
+                        ),
+                    ],
+                  ),
+                ),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(children: [
+                      Expanded(
+                        child: Text(l.title,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: theme.textTheme.titleSmall
+                                ?.copyWith(fontWeight: FontWeight.w700)),
+                      ),
+                      const SizedBox(width: 8),
+                      Text(l.priceLabel,
+                          style: theme.textTheme.bodyMedium?.copyWith(
+                              color: scheme.primary,
+                              fontWeight: FontWeight.w800)),
+                    ]),
+                    const SizedBox(height: 2),
+                    if (l.businessName != null)
+                      Row(children: [
+                        Flexible(
+                          child: Text(l.businessName!,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: theme.textTheme.bodySmall),
+                        ),
+                        if (l.verified) ...[
+                          const SizedBox(width: 3),
+                          Icon(Icons.verified, size: 13, color: scheme.primary),
+                        ],
+                        if (l.reviewCount > 0) ...[
+                          const SizedBox(width: 8),
+                          const Icon(Icons.star_rounded,
+                              size: 14, color: Color(0xFFF5A623)),
+                          Text(l.rating.toStringAsFixed(1),
+                              style: theme.textTheme.bodySmall),
+                        ],
+                      ]),
+                    const SizedBox(height: 4),
+                    Text(
+                      [
+                        if (l.primaryLocation != null) l.primaryLocation!,
+                        if (l.isService && l.durationMinutes != null)
+                          '${l.durationMinutes} min',
+                        if (l.isProduct)
+                          (l.inStock ? 'In stock' : 'Out of stock'),
+                      ].join(' · '),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: theme.textTheme.bodySmall
+                          ?.copyWith(color: scheme.onSurfaceVariant),
+                    ),
+                    if (l.openToday != null) ...[
+                      const SizedBox(height: 2),
+                      Text(
+                        l.openToday == true
+                            ? 'Open today ${l.todayHours ?? ''}'.trim()
+                            : 'Closed today',
+                        style: theme.textTheme.bodySmall?.copyWith(
+                            color: l.openToday == true
+                                ? Colors.green.shade700
+                                : scheme.error,
+                            fontWeight: FontWeight.w600),
+                      ),
+                    ],
+                  ],
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Renders listings as cards, a 2-column grid, or compact tiles.
+class SliverListings extends StatelessWidget {
+  const SliverListings({
+    super.key,
+    required this.items,
+    required this.mode,
+    required this.onTap,
+  });
+
+  final List<Listing> items;
+  final ListingViewMode mode;
+  final void Function(Listing) onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    switch (mode) {
+      case ListingViewMode.grid:
+        return SliverGrid.builder(
+          gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+            crossAxisCount: 2,
+            mainAxisSpacing: 12,
+            crossAxisSpacing: 12,
+            mainAxisExtent: 268,
+          ),
+          itemCount: items.length,
+          itemBuilder: (_, i) =>
+              ListingGridCard(listing: items[i], onTap: () => onTap(items[i])),
+        );
+      case ListingViewMode.tiles:
+        return SliverList.separated(
+          itemCount: items.length,
+          separatorBuilder: (_, _) => const SizedBox(height: 10),
+          itemBuilder: (_, i) =>
+              ListingTile(listing: items[i], onTap: () => onTap(items[i])),
+        );
+      case ListingViewMode.cards:
+        return SliverList.separated(
+          itemCount: items.length,
+          separatorBuilder: (_, _) => const SizedBox(height: 16),
+          itemBuilder: (_, i) =>
+              ListingCard(listing: items[i], onTap: () => onTap(items[i])),
+        );
+    }
+  }
+}
+
+/// Three-way switch: big cards · two per row · compact list.
+class ViewModeToggle extends ConsumerWidget {
+  const ViewModeToggle({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final mode = ref.watch(listingViewModeProvider);
+    return SegmentedButton<ListingViewMode>(
+      showSelectedIcon: false,
+      style: const ButtonStyle(
+        visualDensity: VisualDensity(horizontal: -3, vertical: -3),
+        padding: WidgetStatePropertyAll(EdgeInsets.symmetric(horizontal: 6)),
+      ),
+      segments: const [
+        ButtonSegment(
+            value: ListingViewMode.cards,
+            icon: Icon(Icons.view_agenda_outlined, size: 18),
+            tooltip: 'Cards'),
+        ButtonSegment(
+            value: ListingViewMode.grid,
+            icon: Icon(Icons.grid_view_rounded, size: 18),
+            tooltip: 'Grid'),
+        ButtonSegment(
+            value: ListingViewMode.tiles,
+            icon: Icon(Icons.view_list_rounded, size: 18),
+            tooltip: 'List'),
+      ],
+      selected: {mode},
+      onSelectionChanged: (s) =>
+          ref.read(listingViewModeProvider.notifier).set(s.first),
     );
   }
 }

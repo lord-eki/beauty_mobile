@@ -262,6 +262,27 @@ class BusinessAppointmentsNotifier extends AsyncNotifier<List<Appointment>> {
     return result.appointments!;
   }
 
+  /// The business records that the customer paid (after the service).
+  Future<Failure?> recordPayment(
+    String appointmentId, {
+    required String method,
+    double? amount,
+    String? reference,
+  }) async {
+    final r = await ref.read(appointmentRemoteDsProvider).recordAppointmentPayment(
+          appointmentId: appointmentId,
+          method: method,
+          amount: amount,
+          reference: reference,
+        );
+    if (r.failure != null) return r.failure;
+    final updated = r.appointment!.toEntity();
+    final current = state.value ?? [];
+    state = AsyncData(
+        current.map((a) => a.id == appointmentId ? updated : a).toList());
+    return null;
+  }
+
   /// Update a single appointment's status (confirm, complete, no-show).
   Future<Failure?> updateStatus({
     required String appointmentId,

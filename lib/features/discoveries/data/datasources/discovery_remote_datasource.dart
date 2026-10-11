@@ -1,5 +1,8 @@
 import 'package:beauty_app/core/core.dart';
+import 'dart:convert';
+
 import 'package:dio/dio.dart';
+import 'package:hive_flutter/hive_flutter.dart';
 
 import '../../../dashboard/domain/entities/product.dart';
 import '../../domain/entities/listing.dart';
@@ -9,8 +12,11 @@ import '../models/category_model.dart';
 
 class DiscoveryRemoteDataSource {
 
-  const DiscoveryRemoteDataSource(this._dio);
+  DiscoveryRemoteDataSource(this._dio, {Box<dynamic>? cacheBox})
+      : _cache = cacheBox;
+
   final Dio _dio;
+  final Box<dynamic>? _cache;
 
   //GET /api/categories
 Future<({List<CategoryModel>? categories , Failure? failure})> getCategories() async {
@@ -118,7 +124,11 @@ Future<({List<BusinessModel>? businesses , bool hasNextPage , Failure? failure})
   // GET /api/search/services + /api/search/products, merged newest-first.
   // The API returns Service / Product resources (not businesses), so they are
   // parsed into [Listing] objects that carry the business details too.
-  Future<({List<Listing>? items, bool hasNextPage, Failure? failure})>
+  //
+  // The first page of the plain home feed is saved locally. If the network is
+  // down the saved copy is returned instead (fromCache == true), so the home
+  // screen is never blank.
+  Future<({List<Listing>? items, bool hasNextPage, bool fromCache, Failure? failure})>
   getListings({
     String? query,
     String? categoryId,
@@ -126,6 +136,11 @@ Future<({List<BusinessModel>? businesses , bool hasNextPage , Failure? failure})
     int page = 1,
     int perPage = 10,
   }) async {
+    final cacheable = page == 1 &&
+        (query == null || query.trim().isEmpty) &&
+        categoryId == null;
+    final cacheKey = 'home_feed_${type?.name ?? 'all'}';
+
     try {
       final params = <String, dynamic>{
         'page': page,
@@ -144,6 +159,7 @@ Future<({List<BusinessModel>? businesses , bool hasNextPage , Failure? failure})
       final responses = await Future.wait([?svc, ?prd]);
 
       final items = <Listing>[];
+      final raw = <Map<String, dynamic>>[];
       var hasNext = false;
       var i = 0;
 
@@ -151,6 +167,7 @@ Future<({List<BusinessModel>? businesses , bool hasNextPage , Failure? failure})
         final data = res.data['data'] as List? ?? const [];
         for (final e in data) {
           final m = Map<String, dynamic>.from(e as Map);
+          raw.add({'t': t.name, 'j': m});
           items.add(t == ListingType.service
               ? Listing.fromService(m)
               : Listing.fromProduct(m));
@@ -164,24 +181,59 @@ Future<({List<BusinessModel>? businesses , bool hasNextPage , Failure? failure})
       if (svc != null) collect(responses[i++], ListingType.service);
       if (prd != null) collect(responses[i++], ListingType.product);
 
-      items.sort((a, b) {
-        final x = a.createdAt, y = b.createdAt;
-        if (x == null && y == null) return 0;
-        if (x == null) return 1;
-        if (y == null) return -1;
-        return y.compareTo(x);
-      });
+      items.sort(_newestFirst);
 
-      return (items: items, hasNextPage: hasNext, failure: null);
+      if (cacheable && _cache != null) {
+        try {
+          await _cache.put(cacheKey, jsonEncode(raw));
+        } catch (_) {}
+      }
+
+      return (items: items, hasNextPage: hasNext, fromCache: false, failure: null);
     } on DioException catch (e) {
+      final failure = AppException.fromDioError(e).failure;
+      final offline = failure is NetworkFailure || failure is TimeoutFailure;
+      if (offline && cacheable) {
+        final cached = _readCache(cacheKey);
+        if (cached != null) {
+          return (items: cached, hasNextPage: false, fromCache: true, failure: null);
+        }
+      }
+      return (items: null, hasNextPage: false, fromCache: false, failure: failure);
+    } catch (e) {
       return (
         items: null,
         hasNextPage: false,
-        failure: AppException.fromDioError(e).failure,
+        fromCache: false,
+        failure: UnknownFailure(e.toString()),
       );
-    } catch (e) {
-      return (items: null, hasNextPage: false, failure: UnknownFailure(e.toString()));
     }
+  }
+
+  List<Listing>? _readCache(String key) {
+    try {
+      final stored = _cache?.get(key);
+      if (stored is! String) return null;
+      final list = (jsonDecode(stored) as List).map((e) {
+        final m = Map<String, dynamic>.from(e as Map);
+        final j = Map<String, dynamic>.from(m['j'] as Map);
+        return m['t'] == ListingType.service.name
+            ? Listing.fromService(j)
+            : Listing.fromProduct(j);
+      }).toList()
+        ..sort(_newestFirst);
+      return list.isEmpty ? null : list;
+    } catch (_) {
+      return null;
+    }
+  }
+
+  static int _newestFirst(Listing a, Listing b) {
+    final x = a.createdAt, y = b.createdAt;
+    if (x == null && y == null) return 0;
+    if (x == null) return 1;
+    if (y == null) return -1;
+    return y.compareTo(x);
   }
 
   // GET /api/services/{id}  (public service detail)

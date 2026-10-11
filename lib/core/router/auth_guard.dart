@@ -7,12 +7,17 @@ import 'app_router.dart';
 
 extension AuthGuard on WidgetRef {
 
-  void requireAuth(BuildContext context, VoidCallback action) {
+  Future<void> requireAuth(BuildContext context, VoidCallback action) async {
     if (read(isAuthenticatedProvider)) {
       action();
       return;
     }
     final from = GoRouterState.of(context).uri.toString();
-    context.push('${AppRoutes.login}?from=${Uri.encodeComponent(from)}');
+    final signedIn = await context
+        .push<bool>('${AppRoutes.login}?from=${Uri.encodeComponent(from)}');
+
+    if (signedIn == true && context.mounted && read(isAuthenticatedProvider)) {
+      action();
+    }
   }
 }

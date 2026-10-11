@@ -8,6 +8,7 @@ import '../../../appointments/presentation/widgets/appointment_widgets.dart';
 import '../../../appointments/domain/entities/appointment.dart';
 import '../../../../shared/widgets/empty_state_card.dart';
 import '../../../../shared/widgets/shimmer_box.dart';
+import '../../../../shared/widgets/record_payment_sheet.dart';
 
 class DashboardAppointmentsScreen extends ConsumerWidget {
   const DashboardAppointmentsScreen({super.key});
@@ -70,6 +71,7 @@ class DashboardAppointmentsScreen extends ConsumerWidget {
                       appointmentId: a.id,
                       status:        status,
                     ),
+                    onRecordPayment: _recordPayment(context, ref, a),
                   )),
                 ],
                 if (past.isNotEmpty) ...[
@@ -77,6 +79,7 @@ class DashboardAppointmentsScreen extends ConsumerWidget {
                   ...past.map((a) => _BusinessAppointmentCard(
                     appointment: a,
                     onStatusChanged: null,
+                    onRecordPayment: _recordPayment(context, ref, a),
                   )),
                 ],
                 const SizedBox(height: 24),
@@ -87,6 +90,34 @@ class DashboardAppointmentsScreen extends ConsumerWidget {
       ),
     );
   }
+}
+
+/// Returns a callback that asks for the payment details and records them,
+/// or null when there is nothing to record.
+VoidCallback? _recordPayment(BuildContext context, WidgetRef ref, Appointment a) {
+  if (a.status != AppointmentStatus.completed ||
+      a.paymentStatus == PaymentStatus.paid) {
+    return null;
+  }
+  return () async {
+    final input = await showRecordPaymentSheet(
+      context,
+      title: a.serviceName,
+      expectedAmount: a.totalAmount ?? 0,
+    );
+    if (input == null || !context.mounted) return;
+    final failure =
+        await ref.read(businessAppointmentsProvider.notifier).recordPayment(
+              a.id,
+              method: input.method,
+              amount: input.amount,
+              reference: input.reference,
+            );
+    if (!context.mounted) return;
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(content: Text(failure?.message ?? 'Payment recorded')),
+    );
+  };
 }
 
 class _Header extends StatelessWidget {
@@ -108,10 +139,12 @@ class _BusinessAppointmentCard extends StatelessWidget {
   const _BusinessAppointmentCard({
     required this.appointment,
     required this.onStatusChanged,
+    this.onRecordPayment,
   });
 
   final Appointment appointment;
   final Future<dynamic> Function(AppointmentStatus)? onStatusChanged;
+  final VoidCallback? onRecordPayment;
 
   @override
   Widget build(BuildContext context) {
@@ -191,6 +224,29 @@ class _BusinessAppointmentCard extends StatelessWidget {
                   child: const Text('Mark as completed'),
                 ),
               ),
+            ],
+
+            // ── Payment (after the service) ───────────────────────────
+            if (appointment.status == AppointmentStatus.completed) ...[
+              const SizedBox(height: 12),
+              if (appointment.paymentStatus == PaymentStatus.paid)
+                Row(children: [
+                  Icon(Icons.check_circle,
+                      size: 16, color: Colors.green.shade700),
+                  const SizedBox(width: 6),
+                  Text('Paid',
+                      style: theme.textTheme.bodySmall
+                          ?.copyWith(color: Colors.green.shade700)),
+                ])
+              else if (onRecordPayment != null)
+                SizedBox(
+                  width: double.infinity,
+                  child: FilledButton.icon(
+                    onPressed: onRecordPayment,
+                    icon: const Icon(Ionicons.cash_outline, size: 18),
+                    label: const Text('Record payment received'),
+                  ),
+                ),
             ],
           ],
         ),

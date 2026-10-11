@@ -89,6 +89,8 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
           style: theme.textTheme.bodyLarge,
         ),
         actions: [
+          const ViewModeToggle(),
+          const SizedBox(width: 4),
           if (_searchCtrl.text.isNotEmpty)
             IconButton(
               icon: const Icon(Ionicons.close_circle_outline),
@@ -212,23 +214,26 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
                 return RefreshIndicator(
                   onRefresh: () =>
                       ref.read(searchNotifierProvider.notifier).refresh(),
-                  child: ListView.separated(
-                    padding: const EdgeInsets.all(16),
-                    itemCount: searchState.results.length +
-                        (searchState.hasNextPage ? 1 : 0),
-                    separatorBuilder: (_, _) => const SizedBox(height: 16),
-                    itemBuilder: (ctx, i) {
-                      // Last item = load-more trigger
-                      if (i == searchState.results.length) {
-                        ref.read(searchNotifierProvider.notifier).loadMore();
-                        return const ShimmerCard(height: 120);
-                      }
-                      final item = searchState.results[i];
-                      return ListingCard(
-                        listing: item,
-                        onTap: () => openListing(ctx, item),
-                      );
-                    },
+                  child: CustomScrollView(
+                    slivers: [
+                      SliverPadding(
+                        padding: const EdgeInsets.all(16),
+                        sliver: SliverListings(
+                          items: searchState.results,
+                          mode: ref.watch(listingViewModeProvider),
+                          onTap: (l) => openListing(context, l),
+                        ),
+                      ),
+                      if (searchState.hasNextPage)
+                        SliverToBoxAdapter(
+                          child: _LoadMore(
+                            onVisible: () => ref
+                                .read(searchNotifierProvider.notifier)
+                                .loadMore(),
+                          ),
+                        ),
+                      const SliverToBoxAdapter(child: SizedBox(height: 24)),
+                    ],
                   ),
                 );
               },
@@ -238,4 +243,30 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
       ),
     );
   }
+}
+
+
+/// Sits at the end of the results; when it scrolls into view it asks for the
+/// next page.
+class _LoadMore extends StatefulWidget {
+  const _LoadMore({required this.onVisible});
+
+  final VoidCallback onVisible;
+
+  @override
+  State<_LoadMore> createState() => _LoadMoreState();
+}
+
+class _LoadMoreState extends State<_LoadMore> {
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) => widget.onVisible());
+  }
+
+  @override
+  Widget build(BuildContext context) => const Padding(
+        padding: EdgeInsets.symmetric(horizontal: 16),
+        child: ShimmerCard(height: 100),
+      );
 }

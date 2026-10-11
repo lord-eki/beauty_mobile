@@ -74,7 +74,9 @@ class Order {
   final OrderStatus status;
   final OrderPaymentStatus paymentStatus;
   final String? paymentMethod;
-  final String? paymentReference;   // M-Pesa transaction code
+  final String? paymentReference;   
+  final String? customerName;       
+  final String? customerPhone;
   final DeliveryType deliveryType;
   final Map<String, dynamic>? deliveryAddress;
   final String? notes;
@@ -98,6 +100,8 @@ class Order {
     required this.paymentStatus,
     this.paymentMethod,
     this.paymentReference,
+    this.customerName,
+    this.customerPhone,
     required this.deliveryType,
     this.deliveryAddress,
     this.notes,
@@ -116,3 +120,11 @@ class Order {
   @override
   int get hashCode => id.hashCode;
 }
+
+String paymentMethodLabel(String? m) => switch (m) {
+  'cash'          => 'Cash',
+  'mpesa'         => 'M-Pesa',
+  'bank_transfer' => 'Bank transfer',
+  'other'         => 'Other',
+  _               => 'Pay on delivery',
+};

@@ -10,6 +10,7 @@ import '../../../../shared/widgets/phone_verification_banner.dart';
 import '../widgets/discovery_widgets.dart';
 import '../../domain/entities/listing.dart';
 import '../widgets/listing_card.dart';
+import '../../../orders/presentation/providers/order_providers.dart';
 
 class HomeScreen extends ConsumerWidget {
   const HomeScreen({super.key});
@@ -20,9 +21,35 @@ class HomeScreen extends ConsumerWidget {
     final categories = ref.watch(categoriesProvider);
     final feed       = ref.watch(homeFeedProvider);
     final feedType   = ref.read(homeFeedProvider.notifier).type;
+    final isOffline  = feed.hasValue && ref.read(homeFeedProvider.notifier).isOffline;
+    final viewMode   = ref.watch(listingViewModeProvider);
+    final cartCount  = ref
+        .watch(cartProvider)
+        .fold<int>(0, (sum, i) => sum + i.quantity);
 
     return Scaffold(
+      appBar: AppBar(
+        title: const Text('Beauty Marketplace'),
+        actions: [
+          IconButton(
+            tooltip: 'Search',
+            icon: const Icon(Ionicons.search_outline),
+            onPressed: () => context.go(AppRoutes.search),
+          ),
+          IconButton(
+            tooltip: 'Cart',
+            icon: Badge(
+              isLabelVisible: cartCount > 0,
+              label: Text('$cartCount'),
+              child: const Icon(Ionicons.cart_outline),
+            ),
+            onPressed: () => context.push(AppRoutes.cart),
+          ),
+          const SizedBox(width: 4),
+        ],
+      ),
       body: SafeArea(
+        top: false,
         child: RefreshIndicator(
           onRefresh: () async {
             ref.invalidate(categoriesProvider);
@@ -33,14 +60,10 @@ class HomeScreen extends ConsumerWidget {
               // ── Header ────────────────────────────────────────────────
               SliverToBoxAdapter(
                 child: Padding(
-                  padding: const EdgeInsets.fromLTRB(20, 20, 20, 8),
+                  padding: const EdgeInsets.fromLTRB(20, 12, 20, 8),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text('Beauty Marketplace',
-                          style: theme.textTheme.headlineSmall?.copyWith(
-                              fontWeight: FontWeight.w700)),
-                      const SizedBox(height: 4),
                       Text('Discover beauty services near you',
                           style: theme.textTheme.bodyMedium?.copyWith(
                               color: theme.colorScheme.onSurfaceVariant)),
@@ -72,6 +95,15 @@ class HomeScreen extends ConsumerWidget {
               // ── Verification reminders ───────────────────────────────────
               const SliverToBoxAdapter(child: PhoneVerificationBanner()),
               const SliverToBoxAdapter(child: EmailVerificationBanner()),
+
+              // ── Offline notice (showing the saved copy) ─────────────────
+              if (isOffline)
+                SliverToBoxAdapter(
+                  child: _OfflineBanner(
+                    onRetry: () =>
+                        ref.read(homeFeedProvider.notifier).refresh(),
+                  ),
+                ),
 
               // ── Categories ────────────────────────────────────────────
               SliverToBoxAdapter(
@@ -124,9 +156,15 @@ class HomeScreen extends ConsumerWidget {
               SliverToBoxAdapter(
                 child: Padding(
                   padding: const EdgeInsets.fromLTRB(20, 24, 20, 8),
-                  child: Text('Latest listings',
-                      style: theme.textTheme.titleMedium?.copyWith(
-                          fontWeight: FontWeight.w600)),
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      Text('Latest listings',
+                          style: theme.textTheme.titleMedium?.copyWith(
+                              fontWeight: FontWeight.w600)),
+                      const ViewModeToggle(),
+                    ],
+                  ),
                 ),
               ),
               SliverToBoxAdapter(
@@ -187,14 +225,10 @@ class HomeScreen extends ConsumerWidget {
                       )
                     : SliverPadding(
                         padding: const EdgeInsets.fromLTRB(20, 8, 20, 0),
-                        sliver: SliverList.separated(
-                          itemCount: items.length,
-                          separatorBuilder: (_, _) =>
-                              const SizedBox(height: 16),
-                          itemBuilder: (ctx, i) => ListingCard(
-                            listing: items[i],
-                            onTap: () => openListing(ctx, items[i]),
-                          ),
+                        sliver: SliverListings(
+                          items: items,
+                          mode: viewMode,
+                          onTap: (l) => openListing(context, l),
                         ),
                       ),
               ),
@@ -202,6 +236,40 @@ class HomeScreen extends ConsumerWidget {
             ],
           ),
         ),
+      ),
+    );
+  }
+}
+
+class _OfflineBanner extends StatelessWidget {
+  const _OfflineBanner({required this.onRetry});
+
+  final VoidCallback onRetry;
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    return Container(
+      margin: const EdgeInsets.fromLTRB(20, 8, 20, 0),
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+      decoration: BoxDecoration(
+        color: scheme.secondaryContainer,
+        borderRadius: BorderRadius.circular(12),
+      ),
+      child: Row(
+        children: [
+          Icon(Icons.cloud_off_outlined,
+              size: 18, color: scheme.onSecondaryContainer),
+          const SizedBox(width: 8),
+          Expanded(
+            child: Text(
+              "You're offline — showing your last saved listings",
+              style: TextStyle(
+                  fontSize: 12.5, color: scheme.onSecondaryContainer),
+            ),
+          ),
+          TextButton(onPressed: onRetry, child: const Text('Retry')),
+        ],
       ),
     );
   }

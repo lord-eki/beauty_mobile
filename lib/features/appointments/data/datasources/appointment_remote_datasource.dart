@@ -109,6 +109,32 @@ class AppointmentRemoteDataSource {
     }
   }
 
+  // POST /api/business/appointments/{id}/payment — business records payment
+  Future<({AppointmentModel? appointment, Failure? failure})>
+  recordAppointmentPayment({
+    required String appointmentId,
+    required String method,
+    double? amount,
+    String? reference,
+  }) async {
+    try {
+      final res = await _dio.post(
+        '/business/appointments/$appointmentId/payment',
+        data: {
+          'method': method,
+          'amount': ?amount,
+          'reference': ?reference,
+        },
+      );
+      final data = Map<String, dynamic>.from(res.data['data'] as Map);
+      return (appointment: AppointmentModel.fromJson(data), failure: null);
+    } on DioException catch (e) {
+      return (appointment: null, failure: AppException.fromDioError(e).failure);
+    } catch (e) {
+      return (appointment: null, failure: UnknownFailure(e.toString()));
+    }
+  }
+
   // DELETE /api/appointments/{id}
   Future<({bool success, Failure? failure})> cancelAppointment({
     required String appointmentId,

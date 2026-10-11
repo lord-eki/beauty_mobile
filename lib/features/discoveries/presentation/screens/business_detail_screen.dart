@@ -5,6 +5,7 @@ import 'package:ionicons_plus/ionicons_plus.dart';
 import '../providers/discovery_providers.dart';
 import '../widgets/discovery_widgets.dart';
 import '../../../../core/router/app_router.dart';
+import '../../../../core/utils/external_links.dart';
 
 class BusinessDetailScreen extends ConsumerWidget {
   const BusinessDetailScreen({super.key, required this.businessId});
@@ -107,24 +108,31 @@ class BusinessDetailScreen extends ConsumerWidget {
                       const SizedBox(height: 20),
                     ],
 
-                    Row(children: [
-                      if (business.whatsapp != null)
-                        Expanded(
-                          child: OutlinedButton.icon(
-                            onPressed: () {},
-                            icon:  const Icon(Ionicons.logo_whatsapp, size: 18),
-                            label: const Text('WhatsApp'),
+                    Wrap(spacing: 12, runSpacing: 8, children: [
+                      if ((business.whatsapp ?? '').trim().isNotEmpty)
+                        OutlinedButton.icon(
+                          onPressed: () => ExternalLinks.whatsApp(
+                            context,
+                            business.whatsapp!,
+                            message:
+                                'Hi ${business.businessName}, I found you on Beauty Marketplace.',
                           ),
+                          icon: const Icon(Ionicons.logo_whatsapp, size: 18),
+                          label: const Text('WhatsApp'),
                         ),
-                      if (business.whatsapp != null && business.instagram != null)
-                        const SizedBox(width: 12),
-                      if (business.instagram != null)
-                        Expanded(
-                          child: OutlinedButton.icon(
-                            onPressed: () {},
-                            icon:  const Icon(Ionicons.logo_instagram, size: 18),
-                            label: const Text('Instagram'),
-                          ),
+                      if ((business.instagram ?? '').trim().isNotEmpty)
+                        OutlinedButton.icon(
+                          onPressed: () =>
+                              ExternalLinks.instagram(context, business.instagram!),
+                          icon: const Icon(Ionicons.logo_instagram, size: 18),
+                          label: const Text('Instagram'),
+                        ),
+                      if ((business.website ?? '').trim().isNotEmpty)
+                        OutlinedButton.icon(
+                          onPressed: () =>
+                              ExternalLinks.website(context, business.website!),
+                          icon: const Icon(Ionicons.globe_outline, size: 18),
+                          label: const Text('Website'),
                         ),
                     ]),
                     const SizedBox(height: 24),
