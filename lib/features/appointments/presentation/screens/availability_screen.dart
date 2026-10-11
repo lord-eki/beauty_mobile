@@ -1,3 +1,4 @@
+import '../../../../core/errors/failures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -29,7 +30,7 @@ class AvailabilityScreen extends ConsumerStatefulWidget {
 }
 
 class _AvailabilityScreenState extends ConsumerState<AvailabilityScreen> {
-  DateTime _selectedDate = DateTime.now().add(const Duration(days: 1));
+  DateTime _selectedDate = DateTime.now();
 
   @override
   void initState() {
@@ -141,7 +142,7 @@ class _AvailabilityScreenState extends ConsumerState<AvailabilityScreen> {
                     Icon(Icons.error_outline,
                         size: 48, color: scheme.onSurfaceVariant),
                     const SizedBox(height: 12),
-                    Text(err.toString(),
+                    Text(err is Failure ? err.message : 'Could not load available times',
                         textAlign: TextAlign.center,
                         style: TextStyle(color: scheme.onSurfaceVariant)),
                     const SizedBox(height: 16),
@@ -196,8 +197,8 @@ class _DateStrip extends StatelessWidget {
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
     final today  = DateTime.now();
-    // Show next 14 days
-    final dates  = List.generate(14, (i) => today.add(Duration(days: i + 1)));
+    // Today + the next 13 days (times that already passed are hidden by the server)
+    final dates  = List.generate(14, (i) => today.add(Duration(days: i)));
     final days   = ['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];
     final months = ['Jan','Feb','Mar','Apr','May','Jun',
       'Jul','Aug','Sep','Oct','Nov','Dec'];

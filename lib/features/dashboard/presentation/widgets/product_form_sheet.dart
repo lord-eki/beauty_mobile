@@ -35,7 +35,7 @@ class _ProductFormSheetState extends ConsumerState<ProductFormSheet> {
 
   late String? _categoryId = widget.existing?.categoryId;
   late bool _active = widget.existing?.isActive ?? true;
-  late List<String> _existingImages = [...?widget.existing?.images];
+  late final List<String> _existingImages = [...?widget.existing?.images];
   List<String> _newPaths = [];
   bool _loading = false;
 

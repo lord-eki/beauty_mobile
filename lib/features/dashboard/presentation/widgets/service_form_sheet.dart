@@ -46,7 +46,7 @@ class _ServiceFormSheetState extends ConsumerState<ServiceFormSheet> {
   late String? _categoryId = widget.existing?.categoryId;
   late bool _homeService = widget.existing?.isHomeService ?? false;
   late bool _active = widget.existing?.isActive ?? true;
-  late List<String> _existingImages = [...?widget.existing?.images];
+  late final List<String> _existingImages = [...?widget.existing?.images];
   List<String> _newPaths = [];
   bool _loading = false;
 

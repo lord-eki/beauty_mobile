@@ -9,7 +9,7 @@ class AppointmentRemoteDataSource {
   const AppointmentRemoteDataSource(this._dio);
   final Dio _dio;
 
-  // GET /api/business/{id}/availability?date=YYYY-MM-DD&service_id=
+  // GET /api/public/business/{id}/availability?date=YYYY-MM-DD&service_id=
   Future<({List<SlotModel>? slots, Failure? failure})> getAvailableSlots({
     required String businessId,
     required String serviceId,
@@ -19,7 +19,7 @@ class AppointmentRemoteDataSource {
       final dateStr =
           '${date.year}-${date.month.toString().padLeft(2, '0')}-${date.day.toString().padLeft(2, '0')}';
       final res = await _dio.get(
-        '/business/$businessId/availability',
+        '/public/business/$businessId/availability',
         queryParameters: {'date': dateStr, 'service_id': serviceId},
       );
       final list = res.data['data'] as List;

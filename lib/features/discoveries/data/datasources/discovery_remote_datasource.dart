@@ -168,6 +168,7 @@ Future<({List<BusinessModel>? businesses , bool hasNextPage , Failure? failure})
         for (final e in data) {
           final m = Map<String, dynamic>.from(e as Map);
           raw.add({'t': t.name, 'j': m});
+          if (cacheable) _putDetail(t.name, m['id'], m);
           items.add(t == ListingType.service
               ? Listing.fromService(m)
               : Listing.fromProduct(m));
@@ -228,6 +229,24 @@ Future<({List<BusinessModel>? businesses , bool hasNextPage , Failure? failure})
     }
   }
 
+  // ── Saved copies of individual listings (so detail pages work offline) ─────
+
+  void _putDetail(String type, dynamic id, Map<String, dynamic> json) {
+    try {
+      _cache?.put('detail_${type}_$id', jsonEncode(json));
+    } catch (_) {}
+  }
+
+  Map<String, dynamic>? _readDetail(String type, dynamic id) {
+    try {
+      final stored = _cache?.get('detail_${type}_$id');
+      if (stored is! String) return null;
+      return Map<String, dynamic>.from(jsonDecode(stored) as Map);
+    } catch (_) {
+      return null;
+    }
+  }
+
   static int _newestFirst(Listing a, Listing b) {
     final x = a.createdAt, y = b.createdAt;
     if (x == null && y == null) return 0;
@@ -241,9 +260,15 @@ Future<({List<BusinessModel>? businesses , bool hasNextPage , Failure? failure})
     try {
       final res = await _dio.get('/services/$id');
       final data = Map<String, dynamic>.from(res.data['data'] as Map);
+      _putDetail('service', id, data);
       return (service: Listing.fromService(data), failure: null);
     } on DioException catch (e) {
-      return (service: null, failure: AppException.fromDioError(e).failure);
+      final failure = AppException.fromDioError(e).failure;
+      if (failure is NetworkFailure || failure is TimeoutFailure) {
+        final saved = _readDetail('service', id);
+        if (saved != null) return (service: Listing.fromService(saved), failure: null);
+      }
+      return (service: null, failure: failure);
     } catch (e) {
       return (service: null, failure: UnknownFailure(e.toString()));
     }
@@ -254,9 +279,15 @@ Future<({List<BusinessModel>? businesses , bool hasNextPage , Failure? failure})
     try {
       final res = await _dio.get('/products/$id');
       final data = Map<String, dynamic>.from(res.data['data'] as Map);
+      _putDetail('product', id, data);
       return (product: Product.fromJson(data), failure: null);
     } on DioException catch (e) {
-      return (product: null, failure: AppException.fromDioError(e).failure);
+      final failure = AppException.fromDioError(e).failure;
+      if (failure is NetworkFailure || failure is TimeoutFailure) {
+        final saved = _readDetail('product', id);
+        if (saved != null) return (product: Product.fromJson(saved), failure: null);
+      }
+      return (product: null, failure: failure);
     } catch (e) {
       return (product: null, failure: UnknownFailure(e.toString()));
     }

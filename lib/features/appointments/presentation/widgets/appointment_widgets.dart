@@ -176,7 +176,7 @@ class SlotGrid extends StatelessWidget {
               Icon(Icons.event_busy, size: 48, color: scheme.onSurfaceVariant),
               const SizedBox(height: 12),
               Text(
-                'No slots available on this day',
+                'No times available on this day — try another date',
                 style: TextStyle(color: scheme.onSurfaceVariant),
               ),
             ],
