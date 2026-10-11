@@ -22,6 +22,7 @@ class BusinessManagementRepositoryImpl
   final Box<dynamic> _box;
   final String? Function() _userId;
 
+  // ── Profile cache (keyed per user so accounts never see each other's) ──────
 
   String? get _cacheKey {
     final id = _userId();
@@ -194,7 +195,8 @@ class BusinessManagementRepositoryImpl
     final r = await _ds.addService({
       'name': name,
       'category_id': categoryId,
-      'price': price,
+      'price_min': price,
+      'price_max': price,
       'duration_minutes': durationMinutes,
       'description': description,
     });

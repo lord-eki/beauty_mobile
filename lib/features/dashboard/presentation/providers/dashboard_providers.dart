@@ -11,6 +11,7 @@ import '../../../../shared/providers/core_providers.dart';
 import '../../../appointments/presentation/providers/appointment_providers.dart';
 import '../../../orders/presentation/providers/order_providers.dart';
 import '../../../chat/presentation/providers/chat_providers.dart';
+import '../../../discoveries/domain/entities/listing.dart';
 import '../../../discoveries/presentation/providers/discovery_providers.dart';
 import '../../../auth/presentation/providers/auth_providers.dart';
 
@@ -254,6 +255,27 @@ class StaffNotifier extends AsyncNotifier<List<StaffMember>> {
 
 // ── Services & Products ──────────────────────────────────────────────────────
 
+/// The owner's own services (all of them, including inactive ones).
+final businessServicesProvider =
+    AsyncNotifierProvider<BusinessServicesNotifier, List<Listing>>(
+  BusinessServicesNotifier.new,
+);
+
+class BusinessServicesNotifier extends AsyncNotifier<List<Listing>> {
+  @override
+  Future<List<Listing>> build() => _load();
+
+  Future<List<Listing>> _load() async {
+    final r = await ref.read(businessMgmtDsProvider).getServices();
+    if (r.failure != null) throw r.failure!;
+    return r.services!;
+  }
+
+  Future<void> refresh() async {
+    state = await AsyncValue.guard(_load);
+  }
+}
+
 final dashboardServicesProvider = Provider((ref) {
   final profile = ref.watch(myBusinessProfileProvider).value;
   if (profile == null) return const AsyncValue.loading();
@@ -332,7 +354,105 @@ class DashboardManagementNotifier extends Notifier<void> {
     }
 
     ref.invalidate(businessProductsProvider);
+    ref.invalidate(homeFeedProvider);
     return (created: true, failure: uploadFailure);
+  }
+
+  // ── Create / edit / delete (used by the dashboard form sheets) ────────────
+
+  BusinessManagementDataSource get _ds => ref.read(businessMgmtDsProvider);
+
+  void _refreshLists() {
+    ref.invalidate(businessServicesProvider);
+    ref.invalidate(businessProductsProvider);
+    ref.invalidate(homeFeedProvider);
+  }
+
+  /// Creates (id == null) or updates a service, then uploads any new photos.
+  Future<SaveResult> saveService({
+    String? id,
+    required Map<String, dynamic> data,
+    List<String> newImagePaths = const [],
+  }) async {
+    String serviceId;
+    if (id == null) {
+      final r = await _ds.addService(data);
+      if (r.failure != null) return (created: false, failure: r.failure);
+      serviceId = r.service!['id'].toString();
+    } else {
+      final r = await _ds.updateService(id, data);
+      if (r.failure != null) return (created: false, failure: r.failure);
+      serviceId = id;
+    }
+
+    Failure? uploadFailure;
+    if (newImagePaths.isNotEmpty) {
+      uploadFailure =
+          (await _ds.uploadServiceImages(serviceId, newImagePaths)).failure;
+    }
+    _refreshLists();
+    return (created: true, failure: uploadFailure);
+  }
+
+  Future<SaveResult> saveProduct({
+    String? id,
+    required Map<String, dynamic> data,
+    List<String> newImagePaths = const [],
+  }) async {
+    String productId;
+    if (id == null) {
+      final r = await _ds.addProduct(data);
+      if (r.failure != null) return (created: false, failure: r.failure);
+      productId = r.product!['id'].toString();
+    } else {
+      final r = await _ds.updateProduct(id, data);
+      if (r.failure != null) return (created: false, failure: r.failure);
+      productId = id;
+    }
+
+    Failure? uploadFailure;
+    if (newImagePaths.isNotEmpty) {
+      uploadFailure =
+          (await _ds.uploadProductImages(productId, newImagePaths)).failure;
+    }
+    _refreshLists();
+    return (created: true, failure: uploadFailure);
+  }
+
+  Future<Failure?> deleteService(String id) async {
+    final r = await _ds.deleteService(id);
+    if (r.failure == null) _refreshLists();
+    return r.failure;
+  }
+
+  Future<Failure?> deleteProduct(String id) async {
+    final r = await _ds.deleteProduct(id);
+    if (r.failure == null) _refreshLists();
+    return r.failure;
+  }
+
+  Future<Failure?> setServiceActive(String id, bool active) async {
+    final r = await _ds.updateService(id, {'is_active': active});
+    if (r.failure == null) _refreshLists();
+    return r.failure;
+  }
+
+  Future<Failure?> setProductActive(String id, bool active) async {
+    final r = await _ds.updateProduct(id, {'is_active': active});
+    if (r.failure == null) _refreshLists();
+    return r.failure;
+  }
+
+  Future<Failure?> deleteServiceImage(String id, int index) async {
+    final r = await _ds.deleteServiceImage(id, index);
+    if (r.failure == null) _refreshLists();
+    return r.failure;
+  }
+
+  Future<Failure?> deleteProductImage(String id, int index) async {
+    final r = await _ds.deleteProductImage(id, index);
+    if (r.failure == null) _refreshLists();
+    return r.failure;
   }
 }
 

@@ -7,13 +7,14 @@ import '../../domain/entities/cart_item.dart';
 import '../../domain/entities/order.dart';
 import '../../domain/repositories/i_order_repository.dart';
 import '../../domain/usecases/order_usecases.dart';
+import '../../../../core/constants/app_constants.dart';
 import '../../../../core/errors/failures.dart';
 import '../../../../shared/providers/core_providers.dart';
 
 // ── Dependency wiring ─────────────────────────────────────────────────────────
 
 final _cartBoxProvider = Provider<Box<dynamic>>(
-      (ref) => Hive.box('cart_box'),
+      (ref) => Hive.box(AppConstants.hiveBoxCart),
 );
 
 final cartRepositoryProvider = Provider<ICartRepository>(

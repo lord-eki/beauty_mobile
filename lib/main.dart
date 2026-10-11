@@ -1,6 +1,8 @@
 import 'package:beauty_app/shared/widgets/gradient_background.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_native_splash/flutter_native_splash.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'features/auth/presentation/providers/auth_providers.dart';
 import 'package:hive_flutter/hive_flutter.dart';
 import 'package:sentry_flutter/sentry_flutter.dart';
 import 'core/constants/app_constants.dart';
@@ -10,8 +12,13 @@ import 'shared/providers/core_providers.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 Future<void> main() async {
-  WidgetsFlutterBinding.ensureInitialized();
+  final binding = WidgetsFlutterBinding.ensureInitialized();
 
+  // Keep the native splash (your logo) on screen until the session is
+  // restored, so the user never sees the default Flutter screen.
+  FlutterNativeSplash.preserve(widgetsBinding: binding);
+  // Safety net: never trap the user on the splash if the network is slow.
+  Future.delayed(const Duration(seconds: 3), FlutterNativeSplash.remove);
 
   await Hive.initFlutter();
   await Future.wait([
@@ -21,6 +28,7 @@ Future<void> main() async {
     Hive.openBox<dynamic>(AppConstants.hiveBoxCategories),
     Hive.openBox<dynamic>(AppConstants.hiveBoxAppointments),
     Hive.openBox<dynamic>(AppConstants.hiveBoxChatQueue),
+    Hive.openBox<dynamic>(AppConstants.hiveBoxCart),
   ]);
 
   final prefs = await SharedPreferences.getInstance();
@@ -49,6 +57,11 @@ class BeautyMarketplaceApp extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final router = ref.watch(appRouterProvider);
 
+    // Release the native splash as soon as auth has been resolved.
+    ref.listen<AuthState>(authNotifierProvider, (_, next) {
+      if (next is! AuthInitial) FlutterNativeSplash.remove();
+    });
+
     final themeMode = ref.watch(_themeModeProvider);
 
     return MaterialApp.router(
@@ -74,4 +87,3 @@ final _themeModeProvider = Provider<ThemeMode>((ref) {
     _        => ThemeMode.system,
   };
 });
-

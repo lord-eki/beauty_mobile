@@ -3,11 +3,13 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:ionicons_plus/ionicons_plus.dart';
 import '../providers/discovery_providers.dart';
+import '../../../../core/errors/failures.dart';
 import '../../../../core/router/app_router.dart';
 import '../../../../shared/widgets/email_verification_banner.dart';
 import '../../../../shared/widgets/phone_verification_banner.dart';
 import '../widgets/discovery_widgets.dart';
-import '../widgets/product_card.dart';
+import '../../domain/entities/listing.dart';
+import '../widgets/listing_card.dart';
 
 class HomeScreen extends ConsumerWidget {
   const HomeScreen({super.key});
@@ -16,16 +18,15 @@ class HomeScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final theme      = Theme.of(context);
     final categories = ref.watch(categoriesProvider);
-    final featured   = ref.watch(featuredBusinessesProvider);
-    final products   = ref.watch(latestProductsProvider);
+    final feed       = ref.watch(homeFeedProvider);
+    final feedType   = ref.read(homeFeedProvider.notifier).type;
 
     return Scaffold(
       body: SafeArea(
         child: RefreshIndicator(
           onRefresh: () async {
             ref.invalidate(categoriesProvider);
-            ref.invalidate(latestProductsProvider);
-            await ref.read(featuredBusinessesProvider.notifier).refresh();
+            await ref.read(homeFeedProvider.notifier).refresh();
           },
           child: CustomScrollView(
             slivers: [
@@ -119,104 +120,83 @@ class HomeScreen extends ConsumerWidget {
                 ),
               ),
 
-              // ── Featured businesses 
+              // ── Latest listings (services + products) ──────────────────
               SliverToBoxAdapter(
                 child: Padding(
-                  padding: const EdgeInsets.fromLTRB(20, 24, 20, 12),
-                  child: Text('Featured near you',
-                      style: theme.textTheme.titleMedium?.copyWith(
-                          fontWeight: FontWeight.w600)),
-                ),
-              ),
-
-              featured.when(
-                loading: () => SliverPadding(
-                  padding: const EdgeInsets.symmetric(horizontal: 20),
-                  sliver: SliverGrid.count(
-                    crossAxisCount: 2,
-                    mainAxisSpacing: 12,
-                    crossAxisSpacing: 12,
-                    childAspectRatio: 0.75,
-                    children: List.generate(4, (_) => const ShimmerCard()),
-                  ),
-                ),
-                error: (err, _) => SliverToBoxAdapter(
-                  child: ErrorRetryWidget(
-                    message: err.toString(),
-                    onRetry: () =>
-                        ref.read(featuredBusinessesProvider.notifier).refresh(),
-                  ),
-                ),
-                data: (businesses) => SliverPadding(
-                  padding: const EdgeInsets.fromLTRB(20, 0, 20, 24),
-                  sliver: SliverGrid.count(
-                    crossAxisCount: 2,
-                    mainAxisSpacing: 12,
-                    crossAxisSpacing: 12,
-                    childAspectRatio: 0.75,
-                    children: businesses
-                        .map((b) => BusinessCard(
-                      business: b,
-                      onTap: () => context.push(
-                        '/business/${b.id}',
-                      ),
-                    ))
-                        .toList(),
-                  ),
-                ),
-              ),
-
-              // ── New products ───────────────────────────────────────────
-              SliverToBoxAdapter(
-                child: Padding(
-                  padding: const EdgeInsets.fromLTRB(20, 8, 20, 12),
-                  child: Text('New products',
+                  padding: const EdgeInsets.fromLTRB(20, 24, 20, 8),
+                  child: Text('Latest listings',
                       style: theme.textTheme.titleMedium?.copyWith(
                           fontWeight: FontWeight.w600)),
                 ),
               ),
               SliverToBoxAdapter(
                 child: SizedBox(
-                  height: 214,
-                  child: products.when(
-                    loading: () => ListView.separated(
-                      scrollDirection: Axis.horizontal,
-                      padding: const EdgeInsets.symmetric(horizontal: 20),
-                      itemCount: 3,
-                      separatorBuilder: (_, _) => const SizedBox(width: 12),
-                      itemBuilder: (_, _) => const SizedBox(
-                          width: 150, child: ShimmerCard(height: 214)),
-                    ),
-                    error: (err, _) => Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: 20),
-                      child: Text('Could not load products',
-                          style: TextStyle(
-                              color: theme.colorScheme.onSurfaceVariant)),
-                    ),
-                    data: (items) => items.isEmpty
-                        ? Padding(
-                            padding:
-                                const EdgeInsets.symmetric(horizontal: 20),
-                            child: Text('No products listed yet',
-                                style: TextStyle(
-                                    color:
-                                        theme.colorScheme.onSurfaceVariant)),
-                          )
-                        : ListView.separated(
-                            scrollDirection: Axis.horizontal,
-                            padding:
-                                const EdgeInsets.symmetric(horizontal: 20),
-                            itemCount: items.length,
-                            separatorBuilder: (_, _) =>
-                                const SizedBox(width: 12),
-                            itemBuilder: (ctx, i) => ProductCard(
-                              product: items[i],
-                              onTap: () =>
-                                  context.push('/product/${items[i].id}'),
-                            ),
+                  height: 48,
+                  child: ListView(
+                    scrollDirection: Axis.horizontal,
+                    padding: const EdgeInsets.symmetric(horizontal: 20),
+                    children: [
+                      for (final f in <(String, ListingType?)>[
+                        ('All', null),
+                        ('Services', ListingType.service),
+                        ('Products', ListingType.product),
+                      ])
+                        Padding(
+                          padding: const EdgeInsets.only(right: 8),
+                          child: ChoiceChip(
+                            label: Text(f.$1),
+                            selected: feedType == f.$2,
+                            onSelected: (_) => ref
+                                .read(homeFeedProvider.notifier)
+                                .setType(f.$2),
                           ),
+                        ),
+                    ],
                   ),
                 ),
+              ),
+
+              feed.when(
+                loading: () => SliverPadding(
+                  padding: const EdgeInsets.fromLTRB(20, 8, 20, 0),
+                  sliver: SliverList.separated(
+                    itemCount: 2,
+                    separatorBuilder: (_, _) => const SizedBox(height: 16),
+                    itemBuilder: (_, _) => const ShimmerCard(height: 320),
+                  ),
+                ),
+                error: (err, _) => SliverToBoxAdapter(
+                  child: ErrorRetryWidget(
+                    message: err is Failure
+                        ? err.message
+                        : 'Could not load listings',
+                    onRetry: () =>
+                        ref.read(homeFeedProvider.notifier).refresh(),
+                  ),
+                ),
+                data: (items) => items.isEmpty
+                    ? SliverToBoxAdapter(
+                        child: Padding(
+                          padding: const EdgeInsets.all(32),
+                          child: Center(
+                            child: Text('Nothing listed yet — check back soon',
+                                style: TextStyle(
+                                    color: theme.colorScheme.onSurfaceVariant)),
+                          ),
+                        ),
+                      )
+                    : SliverPadding(
+                        padding: const EdgeInsets.fromLTRB(20, 8, 20, 0),
+                        sliver: SliverList.separated(
+                          itemCount: items.length,
+                          separatorBuilder: (_, _) =>
+                              const SizedBox(height: 16),
+                          itemBuilder: (ctx, i) => ListingCard(
+                            listing: items[i],
+                            onTap: () => openListing(ctx, items[i]),
+                          ),
+                        ),
+                      ),
               ),
               const SliverToBoxAdapter(child: SizedBox(height: 32)),
             ],

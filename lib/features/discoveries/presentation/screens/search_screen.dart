@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 import 'package:ionicons_plus/ionicons_plus.dart';
 import '../providers/discovery_providers.dart';
 import '../widgets/discovery_widgets.dart';
+import '../widgets/listing_card.dart';
 
 class SearchScreen extends ConsumerStatefulWidget {
   const SearchScreen({super.key, this.initialCategoryId});
@@ -161,13 +162,11 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
               builder: (_) {
                 // Loading state — show shimmer grid
                 if (searchState.isLoading) {
-                  return GridView.count(
-                    crossAxisCount: 2,
-                    mainAxisSpacing: 12,
-                    crossAxisSpacing: 12,
-                    childAspectRatio: 0.75,
+                  return ListView.separated(
                     padding: const EdgeInsets.all(16),
-                    children: List.generate(6, (_) => const ShimmerCard()),
+                    itemCount: 3,
+                    separatorBuilder: (_, _) => const SizedBox(height: 16),
+                    itemBuilder: (_, _) => const ShimmerCard(height: 320),
                   );
                 }
 
@@ -213,29 +212,21 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
                 return RefreshIndicator(
                   onRefresh: () =>
                       ref.read(searchNotifierProvider.notifier).refresh(),
-                  child: GridView.builder(
+                  child: ListView.separated(
                     padding: const EdgeInsets.all(16),
-                    gridDelegate:
-                        const SliverGridDelegateWithFixedCrossAxisCount(
-                          crossAxisCount: 2,
-                          mainAxisSpacing: 12,
-                          crossAxisSpacing: 12,
-                          childAspectRatio: 0.75,
-                        ),
-                    itemCount:
-                        searchState.results.length +
+                    itemCount: searchState.results.length +
                         (searchState.hasNextPage ? 1 : 0),
+                    separatorBuilder: (_, _) => const SizedBox(height: 16),
                     itemBuilder: (ctx, i) {
                       // Last item = load-more trigger
                       if (i == searchState.results.length) {
-                        // Trigger loadMore when this item scrolls into view
                         ref.read(searchNotifierProvider.notifier).loadMore();
-                        return const ShimmerCard();
+                        return const ShimmerCard(height: 120);
                       }
-                      final business = searchState.results[i];
-                      return BusinessCard(
-                        business: business,
-                        onTap: () => context.push('/business/${business.id}'),
+                      final item = searchState.results[i];
+                      return ListingCard(
+                        listing: item,
+                        onTap: () => openListing(ctx, item),
                       );
                     },
                   ),

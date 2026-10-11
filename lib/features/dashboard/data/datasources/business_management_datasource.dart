@@ -1,5 +1,6 @@
 import 'package:dio/dio.dart';
 import 'package:flutter/foundation.dart';
+import '../../../discoveries/domain/entities/listing.dart';
 import '../models/dashboard_models.dart';
 import '../../../../core/errors/app_exception.dart';
 import '../../../../core/errors/failures.dart';
@@ -188,6 +189,99 @@ class BusinessManagementDataSource {
     }
   }
 
+  // ── Services: list / update / delete ──────────────────────────────────────
+
+  /// GET /business/services — ALL of the owner's services (incl. inactive).
+  Future<({List<Listing>? services, Failure? failure})> getServices() async {
+    try {
+      final res = await _dio.get('/business/services');
+      final list = (res.data['data'] as List)
+          .map((e) => Listing.fromService(Map<String, dynamic>.from(e as Map)))
+          .toList();
+      return (services: list, failure: null);
+    } on DioException catch (e) {
+      return (services: null, failure: AppException.fromDioError(e).failure);
+    } catch (e) {
+      return (services: null, failure: UnknownFailure(e.toString()));
+    }
+  }
+
+  Future<({Map<String, dynamic>? service, Failure? failure})> updateService(
+    String id,
+    Map<String, dynamic> data,
+  ) async {
+    try {
+      final res = await _dio.put('/business/services/$id', data: data);
+      return (service: res.data['data'] as Map<String, dynamic>, failure: null);
+    } on DioException catch (e) {
+      return (service: null, failure: AppException.fromDioError(e).failure);
+    } catch (e) {
+      return (service: null, failure: UnknownFailure(e.toString()));
+    }
+  }
+
+  Future<({bool success, Failure? failure})> deleteService(String id) async {
+    try {
+      await _dio.delete('/business/services/$id');
+      return (success: true, failure: null);
+    } on DioException catch (e) {
+      return (success: false, failure: AppException.fromDioError(e).failure);
+    } catch (e) {
+      return (success: false, failure: UnknownFailure(e.toString()));
+    }
+  }
+
+  Future<({bool success, Failure? failure})> deleteServiceImage(
+      String id, int index) async {
+    try {
+      await _dio.delete('/business/services/$id/images/$index');
+      return (success: true, failure: null);
+    } on DioException catch (e) {
+      return (success: false, failure: AppException.fromDioError(e).failure);
+    } catch (e) {
+      return (success: false, failure: UnknownFailure(e.toString()));
+    }
+  }
+
+  // ── Products: update / delete ─────────────────────────────────────────────
+
+  Future<({Map<String, dynamic>? product, Failure? failure})> updateProduct(
+    String id,
+    Map<String, dynamic> data,
+  ) async {
+    try {
+      final res = await _dio.put('/business/products/$id', data: data);
+      return (product: res.data['data'] as Map<String, dynamic>, failure: null);
+    } on DioException catch (e) {
+      return (product: null, failure: AppException.fromDioError(e).failure);
+    } catch (e) {
+      return (product: null, failure: UnknownFailure(e.toString()));
+    }
+  }
+
+  Future<({bool success, Failure? failure})> deleteProduct(String id) async {
+    try {
+      await _dio.delete('/business/products/$id');
+      return (success: true, failure: null);
+    } on DioException catch (e) {
+      return (success: false, failure: AppException.fromDioError(e).failure);
+    } catch (e) {
+      return (success: false, failure: UnknownFailure(e.toString()));
+    }
+  }
+
+  Future<({bool success, Failure? failure})> deleteProductImage(
+      String id, int index) async {
+    try {
+      await _dio.delete('/business/products/$id/images/$index');
+      return (success: true, failure: null);
+    } on DioException catch (e) {
+      return (success: false, failure: AppException.fromDioError(e).failure);
+    } catch (e) {
+      return (success: false, failure: UnknownFailure(e.toString()));
+    }
+  }
+
   Future<({List<Map<String, dynamic>>? products, Failure? failure})>
   getProducts() async {
     try {
@@ -218,6 +312,9 @@ class BusinessManagementDataSource {
     Future<({Map<String, dynamic>? product, Failure? failure})>
       uploadProductImages(String productId, List<String> imagePaths) async {
     try {
+      // PHP only builds an array from repeated `images[]` fields.
+      // A plain `images` key is overwritten and arrives as ONE file,
+      // which is why Laravel answered "images must be an array".
       final formData = FormData.fromMap({
         'images[]': [
           for (final path in imagePaths) await MultipartFile.fromFile(path),
@@ -238,6 +335,9 @@ class BusinessManagementDataSource {
   Future<({Map<String, dynamic>? service, Failure? failure})>
       uploadServiceImages(String serviceId, List<String> imagePaths) async {
     try {
+      // PHP only builds an array from repeated `images[]` fields.
+      // A plain `images` key is overwritten and arrives as ONE file,
+      // which is why Laravel answered "images must be an array".
       final formData = FormData.fromMap({
         'images[]': [
           for (final path in imagePaths) await MultipartFile.fromFile(path),

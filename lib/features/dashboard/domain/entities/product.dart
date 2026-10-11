@@ -64,7 +64,7 @@ class Product {
       images: (json['images'] as List?)?.map((e) => e.toString()).toList() ??
           const [],
       isActive: json['is_active'] as bool? ?? true,
-      categoryId: category is Map ? category['id']?.toString() : null,
+      categoryId: (json['category_id'] ?? (category is Map ? category['id'] : null))?.toString(),
       categoryName: category is Map ? category['name'] as String? : null,
       businessProfileId: business is Map ? business['id']?.toString() : null,
       businessName: business is Map ? business['business_name'] as String? : null,

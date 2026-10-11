@@ -27,6 +27,7 @@ class AppConstants {
   static const String hiveBoxAppointments  = 'appointments_box';
   static const String hiveBoxChatQueue     = 'chat_queue_box';
   static const String hiveBoxCategories    = 'categories_box';
+  static const String hiveBoxCart          = 'cart_box';
 
   static const double defaultLat  = -1.2921;
   static const double defaultLng  = 36.8219;
@@ -38,6 +39,5 @@ class AppConstants {
   static const int noShowStrikesBeforeBan     = 3;
   static const int appointmentBufferMinutes   = 15;
 
-  static const double monthlyPlanAmountKes = 1.00;
+  static const double monthlyPlanAmountKes = 779.00;
 }
-

@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../dashboard/domain/entities/product.dart';
 import '../../data/datasources/discovery_remote_datasource.dart';
+import '../../domain/entities/listing.dart';
 import '../../data/repositories/discovery_repository_impl.dart';
 import '../../domain/entities/business.dart';
 import '../../domain/entities/category.dart';
@@ -67,6 +68,44 @@ final productDetailProvider =
   return result.product!;
 });
 
+// ── Home feed (services + products) ──────────────────────────────────────────
+
+final homeFeedProvider =
+    AsyncNotifierProvider<HomeFeedNotifier, List<Listing>>(HomeFeedNotifier.new);
+
+class HomeFeedNotifier extends AsyncNotifier<List<Listing>> {
+  ListingType? _type; // null = everything
+  ListingType? get type => _type;
+
+  @override
+  Future<List<Listing>> build() => _load();
+
+  Future<List<Listing>> _load() async {
+    final r = await ref
+        .read(discoveryRemoteDsProvider)
+        .getListings(type: _type, perPage: 10);
+    if (r.failure != null) throw r.failure!;
+    return r.items!;
+  }
+
+  Future<void> setType(ListingType? t) async {
+    _type = t;
+    state = const AsyncLoading();
+    state = await AsyncValue.guard(_load);
+  }
+
+  Future<void> refresh() async {
+    state = await AsyncValue.guard(_load);
+  }
+}
+
+final serviceDetailProvider =
+    FutureProvider.autoDispose.family<Listing, String>((ref, id) async {
+  final result = await ref.watch(discoveryRemoteDsProvider).getService(id);
+  if (result.failure != null) throw result.failure!;
+  return result.service!;
+});
+
 // ── Featured businesses ───────────────────────────────────────────────────────
 
 final featuredBusinessesProvider =
@@ -95,7 +134,7 @@ class FeaturedNotifier extends AsyncNotifier<List<Business>> {
 // ── Search state ──────────────────────────────────────────────────────────────
 
 class SearchState {
-  final List<Business> results;
+  final List<Listing> results;
   final int currentPage;
   final bool hasNextPage;
   final bool isLoading;
@@ -120,7 +159,7 @@ class SearchState {
   bool get isEmpty => results.isEmpty && !isLoading;
 
   SearchState copyWith({
-    List<Business>? results,
+    List<Listing>? results,
     int? currentPage,
     bool? hasNextPage,
     bool? isLoading,
@@ -152,8 +191,15 @@ class SearchNotifier extends Notifier<SearchState> {
   @override
   SearchState build() => const SearchState();
 
-  SearchBusinessesUseCase get _useCase =>
-      ref.read(searchBusinessesUseCaseProvider);
+  Future<({List<Listing>? businesses, bool hasNextPage, Failure? failure})>
+  _fetch({String? query, String? categoryId, required int page}) async {
+    final r = await ref.read(discoveryRemoteDsProvider).getListings(
+          query: query,
+          categoryId: categoryId,
+          page: page,
+        );
+    return (businesses: r.items, hasNextPage: r.hasNextPage, failure: r.failure);
+  }
 
   Future<void> search({String? query, String? categoryId}) async {
     if (query == state.query &&
@@ -171,11 +217,7 @@ class SearchNotifier extends Notifier<SearchState> {
       clearFailure: true,
     );
 
-    final result = await _useCase(SearchParams(
-      query:      query,
-      categoryId: categoryId,
-      page:       1,
-    ));
+    final result = await _fetch(query: query, categoryId: categoryId, page: 1);
 
     if (result.failure != null) {
       state = state.copyWith(isLoading: false, failure: result.failure);
@@ -194,11 +236,7 @@ class SearchNotifier extends Notifier<SearchState> {
     if (!state.hasNextPage || state.isLoadingMore) return;
     state = state.copyWith(isLoadingMore: true);
 
-    final result = await _useCase(SearchParams(
-      query:      state.query,
-      categoryId: state.categoryId,
-      page:       state.currentPage + 1,
-    ));
+    final result = await _fetch(query: state.query, categoryId: state.categoryId, page: state.currentPage + 1);
 
     if (result.failure != null) {
       state = state.copyWith(isLoadingMore: false, failure: result.failure);
@@ -217,11 +255,7 @@ class SearchNotifier extends Notifier<SearchState> {
     if (state.isRefreshing) return;
     state = state.copyWith(isRefreshing: true, clearFailure: true);
 
-    final result = await _useCase(SearchParams(
-      query:      state.query,
-      categoryId: state.categoryId,
-      page:       1,
-    ));
+    final result = await _fetch(query: state.query, categoryId: state.categoryId, page: 1);
 
     if (result.failure != null) {
       state = state.copyWith(isRefreshing: false, failure: result.failure);

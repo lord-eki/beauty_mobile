@@ -8,6 +8,8 @@ import '../../../../core/router/auth_guard.dart';
 import '../../../dashboard/domain/entities/product.dart';
 import '../../../orders/domain/entities/cart_item.dart';
 import '../../../orders/presentation/providers/order_providers.dart';
+import '../../../../shared/widgets/bullet_description.dart';
+import '../../../../shared/widgets/image_gallery.dart';
 import '../providers/discovery_providers.dart';
 import '../widgets/discovery_widgets.dart';
 
@@ -171,7 +173,10 @@ class _Content extends StatelessWidget {
           pinned: true,
           expandedHeight: 360,
           flexibleSpace: FlexibleSpaceBar(
-            background: _Gallery(images: p.images),
+            background: ImageGallery(
+              images: p.images,
+              placeholderIcon: Icons.shopping_bag_outlined,
+            ),
           ),
         ),
         SliverToBoxAdapter(
@@ -226,7 +231,7 @@ class _Content extends StatelessWidget {
                       style: theme.textTheme.titleMedium
                           ?.copyWith(fontWeight: FontWeight.w600)),
                   const SizedBox(height: 8),
-                  Text(p.description!, style: theme.textTheme.bodyMedium),
+                  BulletDescription(text: p.description),
                 ],
                 if (p.specifications.isNotEmpty) ...[
                   const SizedBox(height: 24),
@@ -273,111 +278,6 @@ class _Content extends StatelessWidget {
           ),
         ),
       ],
-    );
-  }
-}
-
-// ── Image gallery with page dots; tap to zoom ────────────────────────────────
-
-class _Gallery extends StatefulWidget {
-  const _Gallery({required this.images});
-
-  final List<String> images;
-
-  @override
-  State<_Gallery> createState() => _GalleryState();
-}
-
-class _GalleryState extends State<_Gallery> {
-  final _controller = PageController();
-  int _index = 0;
-
-  @override
-  void dispose() {
-    _controller.dispose();
-    super.dispose();
-  }
-
-  Widget _placeholder(ColorScheme scheme) => Container(
-        color: scheme.surfaceContainerHighest,
-        alignment: Alignment.center,
-        child: Icon(Icons.shopping_bag_outlined,
-            size: 56, color: scheme.onSurfaceVariant),
-      );
-
-  @override
-  Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
-    if (widget.images.isEmpty) return _placeholder(scheme);
-
-    return Stack(
-      fit: StackFit.expand,
-      children: [
-        PageView.builder(
-          controller: _controller,
-          itemCount: widget.images.length,
-          onPageChanged: (i) => setState(() => _index = i),
-          itemBuilder: (_, i) => GestureDetector(
-            onTap: () => _zoom(context, widget.images[i]),
-            child: Image.network(
-              widget.images[i],
-              fit: BoxFit.cover,
-              errorBuilder: (_, _, _) => _placeholder(scheme),
-              loadingBuilder: (_, child, progress) =>
-                  progress == null ? child : _placeholder(scheme),
-            ),
-          ),
-        ),
-        if (widget.images.length > 1)
-          Positioned(
-            bottom: 12,
-            left: 0,
-            right: 0,
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: List.generate(
-                widget.images.length,
-                (i) => AnimatedContainer(
-                  duration: const Duration(milliseconds: 200),
-                  margin: const EdgeInsets.symmetric(horizontal: 3),
-                  width: i == _index ? 18 : 6,
-                  height: 6,
-                  decoration: BoxDecoration(
-                    color: i == _index ? Colors.white : Colors.white54,
-                    borderRadius: BorderRadius.circular(3),
-                  ),
-                ),
-              ),
-            ),
-          ),
-      ],
-    );
-  }
-
-  void _zoom(BuildContext context, String url) {
-    showDialog<void>(
-      context: context,
-      builder: (_) => Dialog.fullscreen(
-        backgroundColor: Colors.black,
-        child: Stack(
-          children: [
-            Positioned.fill(
-              child: InteractiveViewer(
-                child: Center(child: Image.network(url, fit: BoxFit.contain)),
-              ),
-            ),
-            SafeArea(
-              child: Align(
-                alignment: Alignment.topRight,
-                child: IconButton(
-                  icon: const Icon(Icons.close, color: Colors.white),
-                  onPressed: () => Navigator.of(context).pop(),
-                ),
-              ),
-            ),
-          ],
-        ),
-      ),
     );
   }
 }
