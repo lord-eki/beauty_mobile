@@ -6,24 +6,14 @@ import '../../domain/entities/conversation.dart';
 import '../../domain/entities/message.dart';
 import '../../domain/repositories/i_chat_repository.dart';
 import '../../domain/usecases/chat_usecases.dart';
-import '../../../../core/constants/app_constants.dart';
+import '../../../auth/presentation/providers/auth_providers.dart';
 import '../../../../core/errors/failures.dart';
 import '../../../../shared/providers/core_providers.dart';
 
 // ── Dependency wiring ─────────────────────────────────────────────────────────
 
-final chatRemoteDsProvider = Provider<ChatRemoteDataSource>((ref) async {
-  // WebSocket needs the raw token — read it from secure storage
-  final storage = ref.watch(secureStorageProvider);
-  final token   = await storage.read(key: AppConstants.keyAccessToken) ?? '';
-  return ChatRemoteDataSource(ref.watch(dioProvider), token);
-} as ChatRemoteDataSource Function(Ref));
-
-// NOTE: chatRemoteDsProvider is async (needs token). We use a workaround:
-// create the datasource eagerly and pass the token lazily.
 final _chatDsProvider = Provider<ChatRemoteDataSource>((ref) {
-  // Token is fetched lazily inside the datasource when needed
-  return ChatRemoteDataSource(ref.watch(dioProvider), '');
+  return ChatRemoteDataSource(ref.watch(dioProvider));
 });
 
 final chatRepositoryProvider = Provider<IChatRepository>((ref) {
@@ -48,10 +38,6 @@ final markAsReadUseCaseProvider = Provider<MarkAsReadUseCase>(
 
 // ─────────────────────────────────────────────────────────────────────────────
 // CONVERSATIONS (inbox)
-//
-// Holds the full list of conversations. When a new message arrives in any
-// conversation, we update that conversation's lastMessage and unreadCount
-// so the inbox preview stays live without a full refresh.
 // ─────────────────────────────────────────────────────────────────────────────
 
 final conversationsProvider =
@@ -61,14 +47,16 @@ AsyncNotifierProvider<ConversationsNotifier, List<Conversation>>(
 
 class ConversationsNotifier extends AsyncNotifier<List<Conversation>> {
   @override
-  Future<List<Conversation>> build() async {
+  Future<List<Conversation>> build() => _load();
+
+  Future<List<Conversation>> _load() async {
     final result = await ref.read(getConversationsUseCaseProvider).call();
     if (result.failure != null) throw result.failure!;
     return result.conversations!;
   }
 
-  /// Called when a new message arrives — updates the conversation preview
-  /// without making a network call.
+  /// Called from an OPEN chat when a message is sent or arrives: updates the
+  /// preview, and the unread count is zero because the user is looking at it.
   void updateLastMessage(String conversationId, Message message) {
     final current = state.value ?? [];
     state = AsyncData(
@@ -77,18 +65,15 @@ class ConversationsNotifier extends AsyncNotifier<List<Conversation>> {
         return c.copyWith(
           lastMessage:   message,
           lastMessageAt: message.createdAt,
-          // Increment unread only for messages from other party
-          unreadCount: c.unreadCount + 1,
+          unreadCount:   0,
         );
       }).toList()
-      // Sort by most recent message first
-        ..sort((a, b) =>
-            (b.lastMessageAt ?? DateTime(0))
-                .compareTo(a.lastMessageAt ?? DateTime(0))),
+        ..sort((a, b) => (b.lastMessageAt ?? DateTime(0))
+            .compareTo(a.lastMessageAt ?? DateTime(0))),
     );
   }
 
-  /// Start a new conversation with a business.
+  /// Start (or reopen) a conversation with a business.
   Future<({Conversation? conversation, Failure? failure})> start({
     required String businessProfileId,
   }) async {
@@ -96,10 +81,14 @@ class ConversationsNotifier extends AsyncNotifier<List<Conversation>> {
         .read(startConversationUseCaseProvider)
         .call(businessProfileId: businessProfileId);
 
-    if (result.failure != null) return (conversation: null, failure: result.failure);
+    if (result.failure != null) {
+      return (conversation: null, failure: result.failure);
+    }
 
-    // Prepend the new conversation to the list
-    final current = state.value ?? [];
+    // The server returns the existing thread if there is one — don't duplicate it.
+    final current = (state.value ?? [])
+        .where((c) => c.id != result.conversation!.id)
+        .toList();
     state = AsyncData([result.conversation!, ...current]);
 
     return (conversation: result.conversation!, failure: null);
@@ -107,11 +96,14 @@ class ConversationsNotifier extends AsyncNotifier<List<Conversation>> {
 
   Future<void> refresh() async {
     state = const AsyncLoading();
-    state = await AsyncValue.guard(() async {
-      final result = await ref.read(getConversationsUseCaseProvider).call();
-      if (result.failure != null) throw result.failure!;
-      return result.conversations!;
-    });
+    state = await AsyncValue.guard(_load);
+  }
+
+  /// Refresh without flashing a spinner (used by the inbox's background poll).
+  Future<void> refreshSilently() async {
+    final next = await AsyncValue.guard(_load);
+    // Keep showing the old list if the refresh failed (e.g. offline).
+    if (next.hasValue) state = next;
   }
 }
 
@@ -124,14 +116,14 @@ class MessageState {
   final bool isLoading;
   final bool isSending;
   final Failure? failure;
-  final bool isConnected; // WebSocket connection status
+  final bool isConnected; // true while polling the server succeeds
 
   const MessageState({
     this.messages    = const [],
     this.isLoading   = false,
     this.isSending   = false,
     this.failure,
-    this.isConnected = false,
+    this.isConnected = true,
   });
 
   MessageState copyWith({
@@ -153,99 +145,98 @@ class MessageState {
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
-// CHAT NOTIFIER — family provider, one per conversationId
+// CHAT NOTIFIER — one per open conversation (disposed when the screen closes)
 //
-// HOW OPTIMISTIC SEND WORKS:
-// 1. User taps send → we create a local Message with status=sending
-//    and a temporary ID (prefixed "temp_")
-// 2. We immediately add it to the messages list — UI shows it instantly
-// 3. We POST to the API
-// 4a. On success: replace the temp message with the real one from the server
-// 4b. On failure: mark the temp message as status=failed — UI shows retry
+// NEW MESSAGES: while the chat is open we ask the server every few seconds for
+// anything newer than the last message we have (`after_id`). No websocket
+// server is needed. The server marks incoming messages as read when fetched.
 //
-// HOW THE WEBSOCKET WORKS:
-// 1. build() loads message history from REST API
-// 2. build() also subscribes to the WebSocket stream for this conversation
-// 3. Each incoming WebSocket message is appended to the list
-// 4. We also notify conversationsProvider so the inbox preview updates
-// 5. dispose() (called when the screen unmounts) disconnects the WebSocket
+// OPTIMISTIC SEND: the message appears immediately with a temporary id; when
+// the server confirms, it is swapped for the real one (or marked failed so the
+// user can retry).
 // ─────────────────────────────────────────────────────────────────────────────
 
-final chatNotifierProvider = NotifierProvider.family<
-    ChatNotifier, MessageState, String>(
+final chatNotifierProvider = NotifierProvider.autoDispose
+    .family<ChatNotifier, MessageState, String>(
       (arg) => ChatNotifier(arg),
 );
 
 class ChatNotifier extends Notifier<MessageState> {
   ChatNotifier(this.conversationId);
 
+  static const _pollEvery = Duration(seconds: 3);
+
   final String conversationId;
-  StreamSubscription<Message>? _wsSub;
+  Timer? _timer;
+  bool _polling = false;
   int _tempIdCounter = 0;
 
   @override
   MessageState build() {
-    // Clean up WebSocket when provider is disposed (screen unmounts)
-    ref.onDispose(() {
-      _wsSub?.cancel();
-      ref
-          .read(chatRepositoryProvider)
-          .disconnectStream(conversationId);
-    });
-
-    // Load history + connect WebSocket after first frame
+    ref.onDispose(() => _timer?.cancel());
     Future.microtask(_init);
-
     return const MessageState(isLoading: true);
   }
 
   Future<void> _init() async {
-    // 1. Load message history from REST
-    final result = await ref
-        .read(getMessagesUseCaseProvider)
-        .call(conversationId);
-
-    if (result.failure != null) {
-      state = state.copyWith(isLoading: false, failure: result.failure);
-      return;
-    }
-
-    // Messages arrive oldest-first from API — show newest at bottom
-    final messages = result.messages!;
-    state = state.copyWith(isLoading: false, messages: messages);
-
-    // 2. Connect WebSocket and listen for incoming messages
-    _subscribeToWebSocket();
+    await _poll(initial: true);
+    // Keep polling even if the first load failed — it recovers on its own.
+    _timer = Timer.periodic(_pollEvery, (_) => _poll());
   }
 
-  void _subscribeToWebSocket() {
-    final stream = ref
-        .read(chatRepositoryProvider)
-        .messageStream(conversationId);
+  String? get _lastServerId {
+    for (var i = state.messages.length - 1; i >= 0; i--) {
+      final id = state.messages[i].id;
+      if (!id.startsWith('temp_')) return id;
+    }
+    return null;
+  }
 
-    _wsSub = stream.listen(
-          (incoming) {
-        // Append incoming message — avoid duplicates
-        final exists = state.messages.any((m) => m.id == incoming.id);
-        if (exists) return;
+  Future<void> _poll({bool initial = false}) async {
+    if (_polling) return;
+    _polling = true;
+    try {
+      final afterId = initial ? null : _lastServerId;
+      final result = await ref
+          .read(getMessagesUseCaseProvider)
+          .call(conversationId);
 
+      if (result.failure != null) {
         state = state.copyWith(
-          messages:    [...state.messages, incoming],
-          isConnected: true,
+          isLoading:   false,
+          isConnected: false,
+          failure: state.messages.isEmpty ? result.failure : null,
         );
+        return;
+      }
 
-        // Mark as read immediately since the user has the chat open
-        ref.read(markAsReadUseCaseProvider).call(incoming.id);
+      final incoming = result.messages!;
 
-        // Update inbox preview
-        ref
-            .read(conversationsProvider.notifier)
-            .updateLastMessage(conversationId, incoming);
-      },
-      onError: (_) => state = state.copyWith(isConnected: false),
-    );
+      // First load, or a recovery after a failed first load: replace the list.
+      if (afterId == null) {
+        state = state.copyWith(
+          isLoading:   false,
+          isConnected: true,
+          messages:    incoming,
+          clearFailure: true,
+        );
+        return;
+      }
 
-    state = state.copyWith(isConnected: true);
+      state = state.copyWith(isConnected: true, isLoading: false);
+      if (incoming.isEmpty) return;
+
+      final known = state.messages.map((m) => m.id).toSet();
+      final fresh = incoming.where((m) => !known.contains(m.id)).toList();
+      if (fresh.isEmpty) return;
+
+      state = state.copyWith(messages: [...state.messages, ...fresh]);
+      ref
+          .read(conversationsProvider.notifier)
+          .updateLastMessage(conversationId, fresh.last);
+    } finally {
+      _polling = false;
+    }
   }
 
   // ── Send message ───────────────────────────────────────────────────────────
@@ -253,62 +244,29 @@ class ChatNotifier extends Notifier<MessageState> {
   Future<void> send(String content) async {
     if (content.trim().isEmpty) return;
 
-    // Create a temporary message with a local ID
     _tempIdCounter++;
     final tempId = 'temp_$_tempIdCounter';
+    final myId   = ref.read(currentUserProvider)?.id ?? 'me';
+
     final tempMessage = Message(
       id:             tempId,
       conversationId: conversationId,
-      senderId:       'me', // replaced by real data on success
+      senderId:       myId,
       type:           MessageType.text,
       content:        content.trim(),
       isRead:         false,
       createdAt:      DateTime.now(),
-      status:         MessageStatus.sending, // shown as "sending" in UI
+      status:         MessageStatus.sending,
     );
 
-    // Add to list immediately — optimistic update
     state = state.copyWith(
       messages:  [...state.messages, tempMessage],
       isSending: true,
     );
 
-    // POST to API
-    final result = await ref.read(sendMessageUseCaseProvider).call(
-      conversationId: conversationId,
-      content:        content.trim(),
-      type:           MessageType.text,
-    );
-
-    if (result.failure != null) {
-      // Mark temp message as failed — user can retry
-      state = state.copyWith(
-        isSending: false,
-        messages: state.messages
-            .map((m) => m.id == tempId
-            ? m.copyWith(status: MessageStatus.failed)
-            : m)
-            .toList(),
-        failure: result.failure,
-      );
-      return;
-    }
-
-    // Replace temp message with real server message
-    state = state.copyWith(
-      isSending: false,
-      messages: state.messages
-          .map((m) => m.id == tempId ? result.message! : m)
-          .toList(),
-    );
-
-    // Update inbox preview with sent message
-    ref
-        .read(conversationsProvider.notifier)
-        .updateLastMessage(conversationId, result.message!);
+    await _deliver(tempId, content.trim(), MessageType.text);
+    state = state.copyWith(isSending: false);
   }
-
-  // ── Retry a failed message ─────────────────────────────────────────────────
 
   Future<void> retry(String tempId) async {
     final failed = state.messages.firstWhere(
@@ -316,37 +274,43 @@ class ChatNotifier extends Notifier<MessageState> {
       orElse: () => throw StateError('Message not found'),
     );
 
-    // Mark as sending again
     state = state.copyWith(
       messages: state.messages
-          .map((m) => m.id == tempId
-          ? m.copyWith(status: MessageStatus.sending)
-          : m)
+          .map((m) => m.id == tempId ? m.copyWith(status: MessageStatus.sending) : m)
           .toList(),
     );
 
+    await _deliver(tempId, failed.content ?? '', failed.type);
+  }
+
+  Future<void> _deliver(String tempId, String content, MessageType type) async {
     final result = await ref.read(sendMessageUseCaseProvider).call(
       conversationId: conversationId,
-      content:        failed.content ?? '',
-      type:           failed.type,
+      content:        content,
+      type:           type,
     );
 
     if (result.failure != null) {
       state = state.copyWith(
         messages: state.messages
-            .map((m) => m.id == tempId
-            ? m.copyWith(status: MessageStatus.failed)
-            : m)
+            .map((m) => m.id == tempId ? m.copyWith(status: MessageStatus.failed) : m)
             .toList(),
+        failure: result.failure,
       );
       return;
     }
 
+    final real = result.message!;
+    // A poll may already have delivered the real message — don't show it twice.
+    final alreadyThere = state.messages.any((m) => m.id == real.id);
     state = state.copyWith(
-      messages: state.messages
-          .map((m) => m.id == tempId ? result.message! : m)
-          .toList(),
+      messages: alreadyThere
+          ? state.messages.where((m) => m.id != tempId).toList()
+          : state.messages.map((m) => m.id == tempId ? real : m).toList(),
+      isConnected: true,
     );
+
+    ref.read(conversationsProvider.notifier).updateLastMessage(conversationId, real);
   }
 
   void clearFailure() => state = state.copyWith(clearFailure: true);

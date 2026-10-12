@@ -6,6 +6,7 @@ import '../providers/discovery_providers.dart';
 import '../widgets/discovery_widgets.dart';
 import '../../../../core/router/app_router.dart';
 import '../../../../core/utils/external_links.dart';
+import '../../../chat/presentation/widgets/chat_launcher.dart';
 
 class BusinessDetailScreen extends ConsumerWidget {
   const BusinessDetailScreen({super.key, required this.businessId});
@@ -109,6 +110,17 @@ class BusinessDetailScreen extends ConsumerWidget {
                     ],
 
                     Wrap(spacing: 12, runSpacing: 8, children: [
+                      FilledButton.tonalIcon(
+                        onPressed: () => messageBusiness(
+                          context,
+                          ref,
+                          businessId: business.id,
+                          businessName: business.businessName,
+                        ),
+                        icon: const Icon(Ionicons.chatbubble_ellipses_outline,
+                            size: 18),
+                        label: const Text('Message'),
+                      ),
                       if ((business.whatsapp ?? '').trim().isNotEmpty)
                         OutlinedButton.icon(
                           onPressed: () => ExternalLinks.whatsApp(

@@ -32,8 +32,8 @@ class ChatRepositoryImpl implements IChatRepository {
 
   @override
   Future<({List<Message>? messages, Failure? failure})>
-  getMessages(String conversationId) async {
-    final result = await _remote.getMessages(conversationId);
+  getMessages(String conversationId, {String? afterId}) async {
+    final result = await _remote.getMessages(conversationId, afterId: afterId);
     if (result.failure != null) return (messages: null, failure: result.failure);
     return (
     messages: result.messages!.map((m) => m.toEntity()).toList(),
@@ -63,11 +63,4 @@ class ChatRepositoryImpl implements IChatRepository {
     return (success: result.success, failure: result.failure);
   }
 
-  @override
-  Stream<Message> messageStream(String conversationId) =>
-      _remote.messageStream(conversationId);
-
-  @override
-  void disconnectStream(String conversationId) =>
-      _remote.disconnectStream(conversationId);
 }

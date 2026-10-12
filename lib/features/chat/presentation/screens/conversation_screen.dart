@@ -65,15 +65,11 @@ class _ConversationScreenState extends ConsumerState<ConversationScreen> {
             Text(widget.businessName,
                 style: const TextStyle(
                     fontSize: 16, fontWeight: FontWeight.w600)),
-            Text(
-              chatState.isConnected ? 'Online' : 'Connecting...',
-              style: TextStyle(
-                fontSize: 12,
-                color: chatState.isConnected
-                    ? Colors.green[600]
-                    : Colors.orange[600],
+            if (!chatState.isConnected)
+              Text(
+                'Reconnecting...',
+                style: TextStyle(fontSize: 12, color: Colors.orange[600]),
               ),
-            ),
           ],
         ),
       ),

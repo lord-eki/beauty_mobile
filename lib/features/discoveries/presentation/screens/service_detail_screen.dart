@@ -8,6 +8,7 @@ import '../../../../core/router/auth_guard.dart';
 import '../../../../shared/widgets/bullet_description.dart';
 import '../../../../shared/widgets/image_gallery.dart';
 import '../../domain/entities/listing.dart';
+import '../../../chat/presentation/widgets/chat_launcher.dart';
 import '../providers/discovery_providers.dart';
 import '../widgets/discovery_widgets.dart';
 
@@ -41,11 +42,30 @@ class ServiceDetailScreen extends ConsumerWidget {
                 padding: const EdgeInsets.fromLTRB(16, 10, 16, 12),
                 child: SizedBox(
                   height: 50,
-                  child: FilledButton(
-                    onPressed: service.businessId == null
-                        ? null
-                        : () => _book(context, ref, service),
-                    child: Text('Book now · ${service.priceLabel}'),
+                  child: Row(
+                    children: [
+                      OutlinedButton.icon(
+                        onPressed: service.businessId == null
+                            ? null
+                            : () => messageBusiness(
+                                  context,
+                                  ref,
+                                  businessId: service.businessId!,
+                                  businessName: service.businessName ?? 'Business',
+                                ),
+                        icon: const Icon(Icons.chat_bubble_outline, size: 18),
+                        label: const Text('Message'),
+                      ),
+                      const SizedBox(width: 12),
+                      Expanded(
+                        child: FilledButton(
+                          onPressed: service.businessId == null
+                              ? null
+                              : () => _book(context, ref, service),
+                          child: Text('Book now · ${service.priceLabel}'),
+                        ),
+                      ),
+                    ],
                   ),
                 ),
               ),

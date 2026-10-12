@@ -10,6 +10,7 @@ import '../../../orders/domain/entities/cart_item.dart';
 import '../../../orders/presentation/providers/order_providers.dart';
 import '../../../../shared/widgets/bullet_description.dart';
 import '../../../../shared/widgets/image_gallery.dart';
+import '../../../chat/presentation/widgets/chat_launcher.dart';
 import '../providers/discovery_providers.dart';
 import '../widgets/discovery_widgets.dart';
 
@@ -270,6 +271,22 @@ class _Content extends StatelessWidget {
                       trailing: const Icon(Icons.chevron_right),
                       onTap: () =>
                           context.push('/business/${p.businessProfileId}'),
+                    ),
+                  ),
+                  const SizedBox(height: 12),
+                  Consumer(
+                    builder: (ctx, ref, _) => SizedBox(
+                      width: double.infinity,
+                      child: OutlinedButton.icon(
+                        onPressed: () => messageBusiness(
+                          ctx,
+                          ref,
+                          businessId: p.businessProfileId!,
+                          businessName: p.businessName ?? 'Seller',
+                        ),
+                        icon: const Icon(Icons.chat_bubble_outline, size: 18),
+                        label: const Text('Message seller'),
+                      ),
                     ),
                   ),
                 ],

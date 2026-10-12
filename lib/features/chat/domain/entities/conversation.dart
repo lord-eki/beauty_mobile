@@ -9,7 +9,9 @@ class Conversation {
   final String businessName;
   final String? businessImage;
   final String? customerName;
-  final String status; // 'active' | 'closed' | 'blocked'
+  final String? title;   
+  final String? avatar;
+  final String status; 
   final Message? lastMessage;
   final int unreadCount;
   final DateTime? lastMessageAt;
@@ -22,6 +24,8 @@ class Conversation {
     required this.businessName,
     this.businessImage,
     this.customerName,
+    this.title,
+    this.avatar,
     required this.status,
     this.lastMessage,
     required this.unreadCount,
@@ -29,6 +33,10 @@ class Conversation {
   });
 
   bool get hasUnread => unreadCount > 0;
+
+  /// Name shown in the inbox and chat header.
+  String get displayName =>
+      (title != null && title!.isNotEmpty) ? title! : businessName;
 
   /// Preview text shown in the inbox list
   String get preview {
@@ -54,6 +62,8 @@ class Conversation {
       businessName:      businessName,
       businessImage:     businessImage,
       customerName:      customerName,
+      title:             title,
+      avatar:            avatar,
       status:            status         ?? this.status,
       lastMessage:       lastMessage    ?? this.lastMessage,
       unreadCount:       unreadCount    ?? this.unreadCount,

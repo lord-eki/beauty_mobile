@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -5,12 +6,38 @@ import 'package:cached_network_image/cached_network_image.dart';
 import 'package:ionicons_plus/ionicons_plus.dart';
 import '../providers/chat_providers.dart';
 import '../../domain/entities/conversation.dart';
+import '../../../../core/router/app_router.dart';
 
-class InboxScreen extends ConsumerWidget {
+class InboxScreen extends ConsumerStatefulWidget {
   const InboxScreen({super.key});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<InboxScreen> createState() => _InboxScreenState();
+}
+
+class _InboxScreenState extends ConsumerState<InboxScreen> {
+  Timer? _timer;
+
+  @override
+  void initState() {
+    super.initState();
+    // Pick up new messages while the inbox is open.
+    Future.microtask(
+        () => ref.read(conversationsProvider.notifier).refreshSilently());
+    _timer = Timer.periodic(
+      const Duration(seconds: 15),
+      (_) => ref.read(conversationsProvider.notifier).refreshSilently(),
+    );
+  }
+
+  @override
+  void dispose() {
+    _timer?.cancel();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
     final conversations = ref.watch(conversationsProvider);
     final theme         = Theme.of(context);
     final scheme        = theme.colorScheme;
@@ -66,7 +93,17 @@ class InboxScreen extends ConsumerWidget {
               separatorBuilder: (_, _) => const Divider(height: 1, indent: 72),
               itemBuilder: (_, i) => _ConversationTile(
                 conversation: list[i],
-                onTap: () => context.push('/inbox/${list[i].id}'),
+                onTap: () async {
+                  await context.push(
+                    '/inbox/${list[i].id}',
+                    extra: ConversationRouteArgs(
+                        businessName: list[i].displayName),
+                  );
+                  // Unread counts change while chatting — refresh on return.
+                  if (mounted) {
+                    ref.read(conversationsProvider.notifier).refreshSilently();
+                  }
+                },
               ),
             ),
           );
@@ -97,13 +134,14 @@ class _ConversationTile extends StatelessWidget {
       leading: CircleAvatar(
         radius: 26,
         backgroundColor: scheme.primaryContainer,
-        backgroundImage: conversation.businessImage != null
-            ? CachedNetworkImageProvider(conversation.businessImage!)
+        backgroundImage: (conversation.avatar ?? conversation.businessImage) != null
+            ? CachedNetworkImageProvider(
+                (conversation.avatar ?? conversation.businessImage)!)
             : null,
-        child: conversation.businessImage == null
+        child: (conversation.avatar ?? conversation.businessImage) == null
             ? Text(
-          conversation.businessName.isNotEmpty
-              ? conversation.businessName[0].toUpperCase()
+          conversation.displayName.isNotEmpty
+              ? conversation.displayName[0].toUpperCase()
               : '?',
           style: TextStyle(
               fontWeight: FontWeight.w700,
@@ -115,7 +153,9 @@ class _ConversationTile extends StatelessWidget {
         children: [
           Expanded(
             child: Text(
-              conversation.businessName,
+              conversation.displayName,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
               style: theme.textTheme.titleSmall?.copyWith(
                 fontWeight: hasUnread ? FontWeight.w700 : FontWeight.w500,
               ),
