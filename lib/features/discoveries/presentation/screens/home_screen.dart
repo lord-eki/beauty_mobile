@@ -17,13 +17,14 @@ class HomeScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final theme      = Theme.of(context);
+    final theme = Theme.of(context);
     final categories = ref.watch(categoriesProvider);
-    final feed       = ref.watch(homeFeedProvider);
-    final feedType   = ref.read(homeFeedProvider.notifier).type;
-    final isOffline  = feed.hasValue && ref.read(homeFeedProvider.notifier).isOffline;
-    final viewMode   = ref.watch(listingViewModeProvider);
-    final cartCount  = ref
+    final feed = ref.watch(homeFeedProvider);
+    final feedType = ref.read(homeFeedProvider.notifier).type;
+    final isOffline =
+        feed.hasValue && ref.read(homeFeedProvider.notifier).isOffline;
+    final viewMode = ref.watch(listingViewModeProvider);
+    final cartCount = ref
         .watch(cartProvider)
         .fold<int>(0, (sum, i) => sum + i.quantity);
 
@@ -64,27 +65,39 @@ class HomeScreen extends ConsumerWidget {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text('Discover beauty services near you',
-                          style: theme.textTheme.bodyMedium?.copyWith(
-                              color: theme.colorScheme.onSurfaceVariant)),
+                      Text(
+                        'Discover beauty services near you',
+                        style: theme.textTheme.bodyMedium?.copyWith(
+                          color: theme.colorScheme.onSurfaceVariant,
+                        ),
+                      ),
                       const SizedBox(height: 16),
                       GestureDetector(
                         onTap: () => context.go(AppRoutes.search),
                         child: Container(
                           padding: const EdgeInsets.symmetric(
-                              horizontal: 16, vertical: 14),
+                            horizontal: 16,
+                            vertical: 14,
+                          ),
                           decoration: BoxDecoration(
                             color: theme.colorScheme.surfaceContainerHighest,
                             borderRadius: BorderRadius.circular(14),
                           ),
-                          child: Row(children: [
-                            Icon(Ionicons.search_outline,
-                                color: theme.colorScheme.onSurfaceVariant),
-                            const SizedBox(width: 10),
-                            Text('Search services, salons...',
+                          child: Row(
+                            children: [
+                              Icon(
+                                Ionicons.search_outline,
+                                color: theme.colorScheme.onSurfaceVariant,
+                              ),
+                              const SizedBox(width: 10),
+                              Text(
+                                'Search services, salons...',
                                 style: theme.textTheme.bodyMedium?.copyWith(
-                                    color: theme.colorScheme.onSurfaceVariant)),
-                          ]),
+                                  color: theme.colorScheme.onSurfaceVariant,
+                                ),
+                              ),
+                            ],
+                          ),
                         ),
                       ),
                     ],
@@ -112,9 +125,12 @@ class HomeScreen extends ConsumerWidget {
                   children: [
                     Padding(
                       padding: const EdgeInsets.fromLTRB(20, 20, 20, 12),
-                      child: Text('Browse by category',
-                          style: theme.textTheme.titleMedium?.copyWith(
-                              fontWeight: FontWeight.w600)),
+                      child: Text(
+                        'Browse by category',
+                        style: theme.textTheme.titleMedium?.copyWith(
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
                     ),
                     SizedBox(
                       height: 40,
@@ -128,9 +144,12 @@ class HomeScreen extends ConsumerWidget {
                         ),
                         error: (err, _) => Padding(
                           padding: const EdgeInsets.symmetric(horizontal: 20),
-                          child: Text('Could not load categories',
-                              style: TextStyle(
-                                  color: theme.colorScheme.onSurfaceVariant)),
+                          child: Text(
+                            'Could not load categories',
+                            style: TextStyle(
+                              color: theme.colorScheme.onSurfaceVariant,
+                            ),
+                          ),
                         ),
                         data: (cats) => ListView.separated(
                           scrollDirection: Axis.horizontal,
@@ -138,7 +157,7 @@ class HomeScreen extends ConsumerWidget {
                           itemCount: cats.length,
                           separatorBuilder: (_, _) => const SizedBox(width: 8),
                           itemBuilder: (ctx, i) => CategoryChip(
-                            category:   cats[i],
+                            category: cats[i],
                             isSelected: false,
                             onTap: () => context.push(
                               AppRoutes.search,
@@ -159,9 +178,12 @@ class HomeScreen extends ConsumerWidget {
                   child: Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
-                      Text('Latest listings',
-                          style: theme.textTheme.titleMedium?.copyWith(
-                              fontWeight: FontWeight.w600)),
+                      Text(
+                        'Latest listings',
+                        style: theme.textTheme.titleMedium?.copyWith(
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
                       const ViewModeToggle(),
                     ],
                   ),
@@ -217,9 +239,12 @@ class HomeScreen extends ConsumerWidget {
                         child: Padding(
                           padding: const EdgeInsets.all(32),
                           child: Center(
-                            child: Text('Nothing listed yet — check back soon',
-                                style: TextStyle(
-                                    color: theme.colorScheme.onSurfaceVariant)),
+                            child: Text(
+                              'Nothing listed yet — check back soon',
+                              style: TextStyle(
+                                color: theme.colorScheme.onSurfaceVariant,
+                              ),
+                            ),
                           ),
                         ),
                       )
@@ -258,14 +283,19 @@ class _OfflineBanner extends StatelessWidget {
       ),
       child: Row(
         children: [
-          Icon(Icons.cloud_off_outlined,
-              size: 18, color: scheme.onSecondaryContainer),
+          Icon(
+            Ionicons.cloud_offline_outline,
+            size: 18,
+            color: scheme.onSecondaryContainer,
+          ),
           const SizedBox(width: 8),
           Expanded(
             child: Text(
               "You're offline — showing your last saved listings",
               style: TextStyle(
-                  fontSize: 12.5, color: scheme.onSecondaryContainer),
+                fontSize: 12.5,
+                color: scheme.onSecondaryContainer,
+              ),
             ),
           ),
           TextButton(onPressed: onRetry, child: const Text('Retry')),

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:ionicons_plus/ionicons_plus.dart';
 
 import '../../../../core/errors/failures.dart';
 import '../../../../core/router/app_router.dart';
@@ -44,7 +45,8 @@ class _ProductDetailScreenState extends ConsumerState<ProductDetailScreen> {
         ),
         error: (err, _) => ErrorRetryWidget(
           message: err is Failure ? err.message : 'Could not load this product',
-          onRetry: () => ref.invalidate(productDetailProvider(widget.productId)),
+          onRetry: () =>
+              ref.invalidate(productDetailProvider(widget.productId)),
         ),
         data: (p) => _Content(product: p),
       ),
@@ -111,11 +113,15 @@ class _ProductDetailScreenState extends ConsumerState<ProductDetailScreen> {
     ref.requireAuth(context, () {
       if (p.businessProfileId == null) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('This product cannot be ordered right now')),
+          const SnackBar(
+            content: Text('This product cannot be ordered right now'),
+          ),
         );
         return;
       }
-      ref.read(cartProvider.notifier).add(
+      ref
+          .read(cartProvider.notifier)
+          .add(
             CartItem(
               productId: p.id,
               businessProfileId: p.businessProfileId!,
@@ -160,13 +166,13 @@ class _Content extends StatelessWidget {
     final stockLabel = !p.inStock
         ? 'Out of stock'
         : p.stockQuantity <= 5
-            ? 'Only ${p.stockQuantity} left'
-            : 'In stock';
+        ? 'Only ${p.stockQuantity} left'
+        : 'In stock';
     final stockColor = !p.inStock
         ? scheme.error
         : p.stockQuantity <= 5
-            ? Colors.orange.shade800
-            : Colors.green.shade700;
+        ? Colors.orange.shade800
+        : Colors.green.shade700;
 
     return CustomScrollView(
       slivers: [
@@ -196,49 +202,69 @@ class _Content extends StatelessWidget {
                   ],
                 ),
                 const SizedBox(height: 12),
-                Text(p.name,
-                    style: theme.textTheme.headlineSmall
-                        ?.copyWith(fontWeight: FontWeight.w700)),
+                Text(
+                  p.name,
+                  style: theme.textTheme.headlineSmall?.copyWith(
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
                 if (p.brand != null && p.brand!.isNotEmpty) ...[
                   const SizedBox(height: 4),
-                  Text(p.brand!,
-                      style: theme.textTheme.bodyMedium
-                          ?.copyWith(color: scheme.onSurfaceVariant)),
+                  Text(
+                    p.brand!,
+                    style: theme.textTheme.bodyMedium?.copyWith(
+                      color: scheme.onSurfaceVariant,
+                    ),
+                  ),
                 ],
                 const SizedBox(height: 12),
                 Row(
                   crossAxisAlignment: CrossAxisAlignment.center,
                   children: [
-                    Text(_money(p.effectivePrice),
-                        style: theme.textTheme.headlineSmall?.copyWith(
-                            color: scheme.primary,
-                            fontWeight: FontWeight.w800)),
+                    Text(
+                      _money(p.effectivePrice),
+                      style: theme.textTheme.headlineSmall?.copyWith(
+                        color: scheme.primary,
+                        fontWeight: FontWeight.w800,
+                      ),
+                    ),
                     if (p.hasDiscount) ...[
                       const SizedBox(width: 10),
-                      Text(_money(p.price),
-                          style: theme.textTheme.bodyLarge?.copyWith(
-                              color: scheme.onSurfaceVariant,
-                              decoration: TextDecoration.lineThrough)),
+                      Text(
+                        _money(p.price),
+                        style: theme.textTheme.bodyLarge?.copyWith(
+                          color: scheme.onSurfaceVariant,
+                          decoration: TextDecoration.lineThrough,
+                        ),
+                      ),
                       const SizedBox(width: 8),
                       _Pill(
-                          label: '-${p.discountPercentage}%',
-                          color: scheme.error),
+                        label: '-${p.discountPercentage}%',
+                        color: scheme.error,
+                      ),
                     ],
                   ],
                 ),
-                if (p.description != null && p.description!.trim().isNotEmpty) ...[
+                if (p.description != null &&
+                    p.description!.trim().isNotEmpty) ...[
                   const SizedBox(height: 24),
-                  Text('Description',
-                      style: theme.textTheme.titleMedium
-                          ?.copyWith(fontWeight: FontWeight.w600)),
+                  Text(
+                    'Description',
+                    style: theme.textTheme.titleMedium?.copyWith(
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
                   const SizedBox(height: 8),
                   BulletDescription(text: p.description),
                 ],
                 if (p.specifications.isNotEmpty) ...[
                   const SizedBox(height: 24),
-                  Text('Details',
-                      style: theme.textTheme.titleMedium
-                          ?.copyWith(fontWeight: FontWeight.w600)),
+                  Text(
+                    'Details',
+                    style: theme.textTheme.titleMedium?.copyWith(
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
                   const SizedBox(height: 8),
                   ...p.specifications.entries.map(
                     (e) => Padding(
@@ -248,13 +274,19 @@ class _Content extends StatelessWidget {
                         children: [
                           SizedBox(
                             width: 120,
-                            child: Text(e.key,
-                                style: theme.textTheme.bodyMedium?.copyWith(
-                                    color: scheme.onSurfaceVariant)),
+                            child: Text(
+                              e.key,
+                              style: theme.textTheme.bodyMedium?.copyWith(
+                                color: scheme.onSurfaceVariant,
+                              ),
+                            ),
                           ),
                           Expanded(
-                              child: Text(e.value,
-                                  style: theme.textTheme.bodyMedium)),
+                            child: Text(
+                              e.value,
+                              style: theme.textTheme.bodyMedium,
+                            ),
+                          ),
                         ],
                       ),
                     ),
@@ -265,7 +297,7 @@ class _Content extends StatelessWidget {
                   Card(
                     margin: EdgeInsets.zero,
                     child: ListTile(
-                      leading: const Icon(Icons.storefront_outlined),
+                      leading: const Icon(Ionicons.storefront_outline),
                       title: Text(p.businessName ?? 'View seller'),
                       subtitle: const Text('Sold by'),
                       trailing: const Icon(Icons.chevron_right),
@@ -284,8 +316,11 @@ class _Content extends StatelessWidget {
                           businessId: p.businessProfileId!,
                           businessName: p.businessName ?? 'Seller',
                         ),
-                        icon: const Icon(Icons.chat_bubble_outline, size: 18),
-                        label: const Text('seller'),
+                        icon: const Icon(
+                          Ionicons.chatbox_ellipses_outline,
+                          size: 18,
+                        ),
+                        label: const Text('Message the seller'),
                       ),
                     ),
                   ),
@@ -309,15 +344,16 @@ class _Pill extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Container(
-        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-        decoration: BoxDecoration(
-          color: color.withValues(alpha: 0.12),
-          borderRadius: BorderRadius.circular(20),
-        ),
-        child: Text(label,
-            style: TextStyle(
-                color: color, fontSize: 12, fontWeight: FontWeight.w600)),
-      );
+    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+    decoration: BoxDecoration(
+      color: color.withValues(alpha: 0.12),
+      borderRadius: BorderRadius.circular(20),
+    ),
+    child: Text(
+      label,
+      style: TextStyle(color: color, fontSize: 12, fontWeight: FontWeight.w600),
+    ),
+  );
 }
 
 class _QtyStepper extends StatelessWidget {
@@ -336,7 +372,7 @@ class _QtyStepper extends StatelessWidget {
     final scheme = Theme.of(context).colorScheme;
     return Container(
       decoration: BoxDecoration(
-        border: Border.all(color: scheme.outlineVariant),
+        border: Border.all(color: scheme.primary),
         borderRadius: BorderRadius.circular(12),
       ),
       child: Row(
@@ -344,18 +380,22 @@ class _QtyStepper extends StatelessWidget {
         children: [
           IconButton(
             visualDensity: VisualDensity.compact,
-            icon: const Icon(Icons.remove),
+            icon: const Icon(Ionicons.remove_circle_outline),
+            color: scheme.primary,
             onPressed: value > 1 ? () => onChanged(value - 1) : null,
           ),
           SizedBox(
             width: 24,
-            child: Text('$value',
-                textAlign: TextAlign.center,
-                style: const TextStyle(fontWeight: FontWeight.w700)),
+            child: Text(
+              '$value',
+              textAlign: TextAlign.center,
+              style: const TextStyle(fontWeight: FontWeight.w700),
+            ),
           ),
           IconButton(
             visualDensity: VisualDensity.compact,
-            icon: const Icon(Icons.add),
+            icon: const Icon(Ionicons.add_circle_outline),
+            color: scheme.primary,
             onPressed: value < max ? () => onChanged(value + 1) : null,
           ),
         ],

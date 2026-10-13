@@ -5,7 +5,6 @@ import '../../domain/entities/business.dart';
 import '../../domain/entities/category.dart';
 import '../../domain/entities/service.dart';
 
-
 class ShimmerCard extends StatefulWidget {
   const ShimmerCard({super.key, this.height = 200});
   final double height;
@@ -57,25 +56,21 @@ class _ShimmerCardState extends State<ShimmerCard>
 // ── Business card ─────────────────────────────────────────────────────────────
 
 class BusinessCard extends StatelessWidget {
-  const BusinessCard({
-    super.key,
-    required this.business,
-    required this.onTap,
-  });
+  const BusinessCard({super.key, required this.business, required this.onTap});
 
   final Business business;
   final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
-    final theme  = Theme.of(context);
+    final theme = Theme.of(context);
     final scheme = theme.colorScheme;
 
     return GestureDetector(
       onTap: onTap,
       child: Container(
         decoration: BoxDecoration(
-          color:        theme.cardColor,
+          color: theme.cardColor,
           borderRadius: BorderRadius.circular(16),
           border: Border.all(color: theme.dividerColor),
         ),
@@ -89,11 +84,11 @@ class BusinessCard extends StatelessWidget {
               width: double.infinity,
               child: business.thumbnailUrl != null
                   ? CachedNetworkImage(
-                imageUrl:   business.thumbnailUrl!,
-                fit:        BoxFit.cover,
-                placeholder: (_, _) => const ShimmerCard(height: 140),
-                errorWidget: (_, _, _) => _PlaceholderImage(),
-              )
+                      imageUrl: business.thumbnailUrl!,
+                      fit: BoxFit.cover,
+                      placeholder: (_, _) => const ShimmerCard(height: 140),
+                      errorWidget: (_, _, _) => _PlaceholderImage(),
+                    )
                   : _PlaceholderImage(),
             ),
 
@@ -116,16 +111,22 @@ class BusinessCard extends StatelessWidget {
                         ),
                       ),
                       if (business.isVerified)
-                        Icon(Ionicons.shield_half_outline, size: 16, color: scheme.primary),
+                        Icon(
+                          Ionicons.shield_half_outline,
+                          size: 16,
+                          color: scheme.primary,
+                        ),
                     ],
                   ),
                   const SizedBox(height: 4),
                   if (business.city != null)
                     Row(
                       children: [
-                        Icon(Ionicons.location_outline,
-                            size: 13,
-                            color: scheme.onSurfaceVariant),
+                        Icon(
+                          Ionicons.location_outline,
+                          size: 13,
+                          color: scheme.onSurfaceVariant,
+                        ),
                         const SizedBox(width: 2),
                         Text(
                           business.city!,
@@ -139,7 +140,11 @@ class BusinessCard extends StatelessWidget {
                   Row(
                     children: [
                       // Rating
-                      Icon(Ionicons.star_outline, size: 14, color: Colors.amber[700]),
+                      Icon(
+                        Ionicons.star_outline,
+                        size: 14,
+                        color: Colors.amber[700],
+                      ),
                       const SizedBox(width: 2),
                       Text(
                         business.averageRating.toStringAsFixed(1),
@@ -191,7 +196,7 @@ class _TypeBadge extends StatelessWidget {
     final label = switch (type) {
       BusinessType.services => 'Services',
       BusinessType.products => 'Products',
-      BusinessType.both     => 'Both',
+      BusinessType.both => 'Both',
     };
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
@@ -232,17 +237,17 @@ class CategoryChip extends StatelessWidget {
       onTap: onTap,
       child: AnimatedContainer(
         duration: const Duration(milliseconds: 200),
-        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 13),
         decoration: BoxDecoration(
-          color:        isSelected ? scheme.primary : scheme.surfaceContainerHighest,
+          color: isSelected ? scheme.primary : scheme.surfaceContainerHighest,
           borderRadius: BorderRadius.circular(20),
         ),
         child: Text(
           category.name,
           style: TextStyle(
-            fontSize:   13,
+            fontSize: 13,
             fontWeight: FontWeight.w500,
-            color:      isSelected ? scheme.onPrimary : scheme.onSurfaceVariant,
+            color: isSelected ? scheme.onPrimary : scheme.onSurfaceVariant,
           ),
         ),
       ),
@@ -253,22 +258,18 @@ class CategoryChip extends StatelessWidget {
 // ── Service tile ──────────────────────────────────────────────────────────────
 
 class ServiceTile extends StatelessWidget {
-  const ServiceTile({
-    super.key,
-    required this.service,
-    required this.onTap,
-  });
+  const ServiceTile({super.key, required this.service, required this.onTap});
 
   final Service service;
   final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
-    final theme  = Theme.of(context);
+    final theme = Theme.of(context);
     final scheme = theme.colorScheme;
 
     return ListTile(
-      onTap:       onTap,
+      onTap: onTap,
       contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
       leading: ClipRRect(
         borderRadius: BorderRadius.circular(10),
@@ -277,67 +278,90 @@ class ServiceTile extends StatelessWidget {
           height: 56,
           child: service.thumbnailUrl != null
               ? CachedNetworkImage(
-            imageUrl:    service.thumbnailUrl!,
-            fit:         BoxFit.cover,
-            placeholder: (_, _) => const ShimmerCard(height: 56),
-            errorWidget: (_, _, _) => Container(
-              color: scheme.surfaceContainerHighest,
-              child: Icon(Ionicons.barcode_outline,
-                  color: scheme.onSurfaceVariant),
-            ),
-          )
+                  imageUrl: service.thumbnailUrl!,
+                  fit: BoxFit.cover,
+                  placeholder: (_, _) => const ShimmerCard(height: 56),
+                  errorWidget: (_, _, _) => Container(
+                    color: scheme.surfaceContainerHighest,
+                    child: Icon(
+                      Ionicons.barcode_outline,
+                      color: scheme.onSurfaceVariant,
+                    ),
+                  ),
+                )
               : Container(
-            color: scheme.surfaceContainerHighest,
-            child: Icon(Ionicons.barcode_outline, color: scheme.onSurfaceVariant),
-          ),
+                  color: scheme.surfaceContainerHighest,
+                  child: Icon(
+                    Ionicons.barcode_outline,
+                    color: scheme.onSurfaceVariant,
+                  ),
+                ),
         ),
       ),
-      title: Text(service.name,
-          style: theme.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w600)),
+      title: Text(
+        service.name,
+        style: theme.textTheme.titleSmall?.copyWith(
+          fontWeight: FontWeight.w600,
+        ),
+      ),
       subtitle: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           if (service.description != null)
-            Text(service.description!,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: theme.textTheme.bodySmall?.copyWith(
-                    color: scheme.onSurfaceVariant)),
+            Text(
+              service.description!,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: theme.textTheme.bodySmall?.copyWith(
+                color: scheme.onSurfaceVariant,
+              ),
+            ),
           const SizedBox(height: 4),
-          Row(children: [
-            if (service.priceMin != null)
-              Text(
-                service.hasPriceRange
-                    ? 'KSh ${service.priceMin!.toStringAsFixed(0)} – ${service.priceMax!.toStringAsFixed(0)}'
-                    : 'KSh ${service.priceMin!.toStringAsFixed(0)}',
-                style: TextStyle(
+          Row(
+            children: [
+              if (service.priceMin != null)
+                Text(
+                  service.hasPriceRange
+                      ? 'KSh ${service.priceMin!.toStringAsFixed(0)} – ${service.priceMax!.toStringAsFixed(0)}'
+                      : 'KSh ${service.priceMin!.toStringAsFixed(0)}',
+                  style: TextStyle(
                     fontSize: 12,
                     fontWeight: FontWeight.w600,
-                    color: scheme.primary),
-              ),
-            if (service.durationMinutes != null) ...[
-              const SizedBox(width: 8),
-              Icon(Ionicons.timer_outline, size: 12, color: scheme.onSurfaceVariant),
-              const SizedBox(width: 2),
-              Text('${service.durationMinutes} min',
+                    color: scheme.primary,
+                  ),
+                ),
+              if (service.durationMinutes != null) ...[
+                const SizedBox(width: 8),
+                Icon(
+                  Ionicons.timer_outline,
+                  size: 12,
+                  color: scheme.onSurfaceVariant,
+                ),
+                const SizedBox(width: 2),
+                Text(
+                  '${service.durationMinutes} min',
                   style: theme.textTheme.bodySmall?.copyWith(
-                      color: scheme.onSurfaceVariant)),
+                    color: scheme.onSurfaceVariant,
+                  ),
+                ),
+              ],
+              if (service.isHomeService) ...[
+                const SizedBox(width: 8),
+                Icon(Ionicons.home_outline, size: 12, color: scheme.primary),
+                const SizedBox(width: 2),
+                Text(
+                  'Home visit',
+                  style: TextStyle(fontSize: 11, color: scheme.primary),
+                ),
+              ],
             ],
-            if (service.isHomeService) ...[
-              const SizedBox(width: 8),
-              Icon(Ionicons.home_outline, size: 12, color: scheme.primary),
-              const SizedBox(width: 2),
-              Text('Home visit',
-                  style: TextStyle(fontSize: 11, color: scheme.primary)),
-            ],
-          ]),
+          ),
         ],
       ),
       trailing: const Icon(Ionicons.chevron_forward_circle_outline),
     );
   }
 }
-
 
 class ErrorRetryWidget extends StatelessWidget {
   const ErrorRetryWidget({
@@ -358,15 +382,21 @@ class ErrorRetryWidget extends StatelessWidget {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Icon(Ionicons.wifi_outline, size: 48, color: scheme.onSurfaceVariant),
+            Icon(
+              Ionicons.wifi_outline,
+              size: 48,
+              color: scheme.onSurfaceVariant,
+            ),
             const SizedBox(height: 16),
-            Text(message,
-                textAlign: TextAlign.center,
-                style: TextStyle(color: scheme.onSurfaceVariant)),
+            Text(
+              message,
+              textAlign: TextAlign.center,
+              style: TextStyle(color: scheme.onSurfaceVariant),
+            ),
             const SizedBox(height: 24),
             OutlinedButton.icon(
               onPressed: onRetry,
-              icon:  const Icon(Ionicons.refresh_circle),
+              icon: const Icon(Ionicons.refresh_circle),
               label: const Text('Try again'),
             ),
           ],

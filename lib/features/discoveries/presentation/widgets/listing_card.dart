@@ -2,6 +2,7 @@ import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:ionicons_plus/ionicons_plus.dart';
 
 import '../../../../shared/widgets/bullet_description.dart';
 import '../../../../shared/widgets/image_gallery.dart';
@@ -77,8 +78,9 @@ class ListingCard extends StatelessWidget {
                           l.title,
                           maxLines: 2,
                           overflow: TextOverflow.ellipsis,
-                          style: theme.textTheme.titleMedium
-                              ?.copyWith(fontWeight: FontWeight.w700),
+                          style: theme.textTheme.titleMedium?.copyWith(
+                            fontWeight: FontWeight.w700,
+                          ),
                         ),
                       ),
                       const SizedBox(width: 10),
@@ -88,8 +90,9 @@ class ListingCard extends StatelessWidget {
                           Text(
                             l.priceLabel,
                             style: theme.textTheme.titleSmall?.copyWith(
-                                color: scheme.primary,
-                                fontWeight: FontWeight.w800),
+                              color: scheme.primary,
+                              fontWeight: FontWeight.w800,
+                            ),
                           ),
                           if (l.originalPriceLabel != null)
                             Text(
@@ -109,16 +112,20 @@ class ListingCard extends StatelessWidget {
                     const SizedBox(height: 6),
                     Row(
                       children: [
-                        Icon(Icons.storefront_outlined,
-                            size: 16, color: scheme.onSurfaceVariant),
+                        Icon(
+                          Icons.storefront_outlined,
+                          size: 16,
+                          color: scheme.onSurfaceVariant,
+                        ),
                         const SizedBox(width: 6),
                         Flexible(
                           child: Text(
                             l.businessName!,
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
-                            style: theme.textTheme.bodyMedium
-                                ?.copyWith(fontWeight: FontWeight.w600),
+                            style: theme.textTheme.bodyMedium?.copyWith(
+                              fontWeight: FontWeight.w600,
+                            ),
                           ),
                         ),
                         if (l.verified) ...[
@@ -127,8 +134,11 @@ class ListingCard extends StatelessWidget {
                         ],
                         if (l.reviewCount > 0) ...[
                           const SizedBox(width: 10),
-                          const Icon(Icons.star_rounded,
-                              size: 16, color: Color(0xFFF5A623)),
+                          const Icon(
+                            Icons.star_rounded,
+                            size: 16,
+                            color: Color(0xFFF5A623),
+                          ),
                           const SizedBox(width: 2),
                           Text(
                             '${l.rating.toStringAsFixed(1)} (${l.reviewCount})',
@@ -147,17 +157,22 @@ class ListingCard extends StatelessWidget {
                     children: [
                       if (l.primaryLocation != null)
                         _Fact(
-                            icon: Icons.location_on_outlined,
-                            text: l.primaryLocation!),
+                          icon: Ionicons.location_outline,
+                          text: l.primaryLocation!,
+                        ),
                       if (l.isService && l.durationMinutes != null)
                         _Fact(
-                            icon: Icons.schedule,
-                            text: '${l.durationMinutes} min'),
+                          icon: Ionicons.time_outline,
+                          text: '${l.durationMinutes} min',
+                        ),
                       if (l.isService && l.isHomeService)
-                        const _Fact(icon: Icons.home_outlined, text: 'Home service'),
+                        const _Fact(
+                          icon: Ionicons.home_outline,
+                          text: 'Home service',
+                        ),
                       if (l.openToday != null)
                         _Fact(
-                          icon: Icons.access_time,
+                          icon: Ionicons.timer_outline,
                           text: l.openToday == true
                               ? 'Today ${l.todayHours ?? ''}'.trim()
                               : 'Closed today',
@@ -167,18 +182,21 @@ class ListingCard extends StatelessWidget {
                         ),
                       if (l.isProduct)
                         _Fact(
-                          icon: Icons.inventory_2_outlined,
+                          icon: Ionicons.bag_remove_outline,
                           text: !l.inStock
                               ? 'Out of stock'
                               : (l.stockQuantity ?? 0) <= 5
-                                  ? 'Only ${l.stockQuantity} left'
-                                  : 'In stock',
+                              ? 'Only ${l.stockQuantity} left'
+                              : 'In stock',
                           color: !l.inStock ? scheme.error : null,
                         ),
                       if (l.isProduct && (l.brand ?? '').isNotEmpty)
-                        _Fact(icon: Icons.sell_outlined, text: l.brand!),
+                        _Fact(icon: Ionicons.pricetag_outline, text: l.brand!),
                       if (l.categoryName != null)
-                        _Fact(icon: Icons.category_outlined, text: l.categoryName!),
+                        _Fact(
+                          icon: Ionicons.file_tray_full_outline,
+                          text: l.categoryName!,
+                        ),
                     ],
                   ),
 
@@ -186,7 +204,10 @@ class ListingCard extends StatelessWidget {
                   if (descriptionBullets(l.description).isNotEmpty) ...[
                     const SizedBox(height: 10),
                     BulletDescription(
-                        text: l.description, maxItems: 3, compact: true),
+                      text: l.description,
+                      maxItems: 3,
+                      compact: true,
+                    ),
                   ],
 
                   // ── Weekly hours ───────────────────────────────────────────
@@ -194,14 +215,18 @@ class ListingCard extends StatelessWidget {
                     const SizedBox(height: 10),
                     Row(
                       children: [
-                        Icon(Icons.calendar_month_outlined,
-                            size: 15, color: scheme.onSurfaceVariant),
+                        Icon(
+                          Icons.calendar_month_outlined,
+                          size: 15,
+                          color: scheme.onSurfaceVariant,
+                        ),
                         const SizedBox(width: 6),
                         Expanded(
                           child: Text(
                             l.weeklyHours!,
                             style: theme.textTheme.bodySmall?.copyWith(
-                                color: scheme.onSurfaceVariant),
+                              color: scheme.onSurfaceVariant,
+                            ),
                           ),
                         ),
                       ],
@@ -224,17 +249,20 @@ class _Badge extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Container(
-        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-        decoration: BoxDecoration(
-          color: color,
-          borderRadius: BorderRadius.circular(12),
-        ),
-        child: Text(label,
-            style: const TextStyle(
-                color: Colors.white,
-                fontSize: 11,
-                fontWeight: FontWeight.w700)),
-      );
+    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+    decoration: BoxDecoration(
+      color: color,
+      borderRadius: BorderRadius.circular(12),
+    ),
+    child: Text(
+      label,
+      style: const TextStyle(
+        color: Colors.white,
+        fontSize: 11,
+        fontWeight: FontWeight.w700,
+      ),
+    ),
+  );
 }
 
 class _Fact extends StatelessWidget {
@@ -254,21 +282,24 @@ class _Fact extends StatelessWidget {
         const SizedBox(width: 4),
         ConstrainedBox(
           constraints: const BoxConstraints(maxWidth: 210),
-          child: Text(text,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: theme.textTheme.bodySmall?.copyWith(color: c)),
+          child: Text(
+            text,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: theme.textTheme.bodySmall?.copyWith(color: c),
+          ),
         ),
       ],
     );
   }
 }
 
-
-
-
 class ListingGridCard extends StatelessWidget {
-  const ListingGridCard({super.key, required this.listing, required this.onTap});
+  const ListingGridCard({
+    super.key,
+    required this.listing,
+    required this.onTap,
+  });
 
   final Listing listing;
   final VoidCallback onTap;
@@ -317,44 +348,68 @@ class ListingGridCard extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(l.title,
-                        maxLines: 2,
-                        overflow: TextOverflow.ellipsis,
-                        style: theme.textTheme.bodyMedium
-                            ?.copyWith(fontWeight: FontWeight.w700, height: 1.2)),
+                    Text(
+                      l.title,
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                      style: theme.textTheme.bodyMedium?.copyWith(
+                        fontWeight: FontWeight.w700,
+                        height: 1.2,
+                      ),
+                    ),
                     const SizedBox(height: 3),
-                    Text(l.priceLabel,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: theme.textTheme.bodyMedium?.copyWith(
-                            color: scheme.primary, fontWeight: FontWeight.w800)),
+                    Text(
+                      l.priceLabel,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: theme.textTheme.bodyMedium?.copyWith(
+                        color: scheme.primary,
+                        fontWeight: FontWeight.w800,
+                      ),
+                    ),
                     const Spacer(),
                     if (l.businessName != null)
-                      Row(children: [
-                        Flexible(
-                          child: Text(l.businessName!,
+                      Row(
+                        children: [
+                          Flexible(
+                            child: Text(
+                              l.businessName!,
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
-                              style: theme.textTheme.bodySmall),
-                        ),
-                        if (l.verified) ...[
-                          const SizedBox(width: 3),
-                          Icon(Icons.verified, size: 13, color: scheme.primary),
+                              style: theme.textTheme.bodySmall,
+                            ),
+                          ),
+                          if (l.verified) ...[
+                            const SizedBox(width: 3),
+                            Icon(
+                              Icons.verified,
+                              size: 13,
+                              color: scheme.primary,
+                            ),
+                          ],
                         ],
-                      ]),
+                      ),
                     if (l.primaryLocation != null)
-                      Row(children: [
-                        Icon(Icons.location_on_outlined,
-                            size: 12, color: scheme.onSurfaceVariant),
-                        const SizedBox(width: 2),
-                        Expanded(
-                          child: Text(l.primaryLocation!,
+                      Row(
+                        children: [
+                          Icon(
+                            Ionicons.location_outline,
+                            size: 12,
+                            color: scheme.onSurfaceVariant,
+                          ),
+                          const SizedBox(width: 2),
+                          Expanded(
+                            child: Text(
+                              l.primaryLocation!,
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
                               style: theme.textTheme.bodySmall?.copyWith(
-                                  color: scheme.onSurfaceVariant)),
-                        ),
-                      ]),
+                                color: scheme.onSurfaceVariant,
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
                   ],
                 ),
               ),
@@ -401,16 +456,18 @@ class ListingTile extends StatelessWidget {
                           ? Container(
                               color: scheme.surfaceContainerHighest,
                               child: Icon(
-                                  l.isService
-                                      ? Icons.spa_outlined
-                                      : Icons.shopping_bag_outlined,
-                                  color: scheme.onSurfaceVariant),
+                                l.isService
+                                    ? Icons.spa_outlined
+                                    : Icons.shopping_bag_outlined,
+                                color: scheme.onSurfaceVariant,
+                              ),
                             )
                           : CachedNetworkImage(
                               imageUrl: l.images.first,
                               fit: BoxFit.cover,
                               errorWidget: (_, _, _) => Container(
-                                  color: scheme.surfaceContainerHighest),
+                                color: scheme.surfaceContainerHighest,
+                              ),
                             ),
                       if (l.images.length > 1)
                         Positioned(
@@ -418,13 +475,20 @@ class ListingTile extends StatelessWidget {
                           bottom: 4,
                           child: Container(
                             padding: const EdgeInsets.symmetric(
-                                horizontal: 5, vertical: 1),
+                              horizontal: 5,
+                              vertical: 1,
+                            ),
                             decoration: BoxDecoration(
-                                color: Colors.black54,
-                                borderRadius: BorderRadius.circular(8)),
-                            child: Text('+${l.images.length - 1}',
-                                style: const TextStyle(
-                                    color: Colors.white, fontSize: 10)),
+                              color: Colors.black54,
+                              borderRadius: BorderRadius.circular(8),
+                            ),
+                            child: Text(
+                              '+${l.images.length - 1}',
+                              style: const TextStyle(
+                                color: Colors.white,
+                                fontSize: 10,
+                              ),
+                            ),
                           ),
                         ),
                     ],
@@ -436,41 +500,62 @@ class ListingTile extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Row(children: [
-                      Expanded(
-                        child: Text(l.title,
+                    Row(
+                      children: [
+                        Expanded(
+                          child: Text(
+                            l.title,
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
-                            style: theme.textTheme.titleSmall
-                                ?.copyWith(fontWeight: FontWeight.w700)),
-                      ),
-                      const SizedBox(width: 8),
-                      Text(l.priceLabel,
+                            style: theme.textTheme.titleSmall?.copyWith(
+                              fontWeight: FontWeight.w700,
+                            ),
+                          ),
+                        ),
+                        const SizedBox(width: 8),
+                        Text(
+                          l.priceLabel,
                           style: theme.textTheme.bodyMedium?.copyWith(
-                              color: scheme.primary,
-                              fontWeight: FontWeight.w800)),
-                    ]),
+                            color: scheme.primary,
+                            fontWeight: FontWeight.w800,
+                          ),
+                        ),
+                      ],
+                    ),
                     const SizedBox(height: 2),
                     if (l.businessName != null)
-                      Row(children: [
-                        Flexible(
-                          child: Text(l.businessName!,
+                      Row(
+                        children: [
+                          Flexible(
+                            child: Text(
+                              l.businessName!,
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
-                              style: theme.textTheme.bodySmall),
-                        ),
-                        if (l.verified) ...[
-                          const SizedBox(width: 3),
-                          Icon(Icons.verified, size: 13, color: scheme.primary),
+                              style: theme.textTheme.bodySmall,
+                            ),
+                          ),
+                          if (l.verified) ...[
+                            const SizedBox(width: 3),
+                            Icon(
+                              Icons.verified,
+                              size: 13,
+                              color: scheme.primary,
+                            ),
+                          ],
+                          if (l.reviewCount > 0) ...[
+                            const SizedBox(width: 8),
+                            const Icon(
+                              Icons.star_rounded,
+                              size: 14,
+                              color: Color(0xFFF5A623),
+                            ),
+                            Text(
+                              l.rating.toStringAsFixed(1),
+                              style: theme.textTheme.bodySmall,
+                            ),
+                          ],
                         ],
-                        if (l.reviewCount > 0) ...[
-                          const SizedBox(width: 8),
-                          const Icon(Icons.star_rounded,
-                              size: 14, color: Color(0xFFF5A623)),
-                          Text(l.rating.toStringAsFixed(1),
-                              style: theme.textTheme.bodySmall),
-                        ],
-                      ]),
+                      ),
                     const SizedBox(height: 4),
                     Text(
                       [
@@ -482,8 +567,9 @@ class ListingTile extends StatelessWidget {
                       ].join(' · '),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: theme.textTheme.bodySmall
-                          ?.copyWith(color: scheme.onSurfaceVariant),
+                      style: theme.textTheme.bodySmall?.copyWith(
+                        color: scheme.onSurfaceVariant,
+                      ),
                     ),
                     if (l.openToday != null) ...[
                       const SizedBox(height: 2),
@@ -492,10 +578,11 @@ class ListingTile extends StatelessWidget {
                             ? 'Open today ${l.todayHours ?? ''}'.trim()
                             : 'Closed today',
                         style: theme.textTheme.bodySmall?.copyWith(
-                            color: l.openToday == true
-                                ? Colors.green.shade700
-                                : scheme.error,
-                            fontWeight: FontWeight.w600),
+                          color: l.openToday == true
+                              ? Colors.green.shade700
+                              : scheme.error,
+                          fontWeight: FontWeight.w600,
+                        ),
                       ),
                     ],
                   ],
@@ -570,17 +657,20 @@ class ViewModeToggle extends ConsumerWidget {
       ),
       segments: const [
         ButtonSegment(
-            value: ListingViewMode.cards,
-            icon: Icon(Icons.view_agenda_outlined, size: 18),
-            tooltip: 'Cards'),
+          value: ListingViewMode.cards,
+          icon: Icon(Ionicons.layers_outline, size: 18),
+          tooltip: 'Cards',
+        ),
         ButtonSegment(
-            value: ListingViewMode.grid,
-            icon: Icon(Icons.grid_view_rounded, size: 18),
-            tooltip: 'Grid'),
+          value: ListingViewMode.grid,
+          icon: Icon(Ionicons.grid_outline, size: 18),
+          tooltip: 'Grid',
+        ),
         ButtonSegment(
-            value: ListingViewMode.tiles,
-            icon: Icon(Icons.view_list_rounded, size: 18),
-            tooltip: 'List'),
+          value: ListingViewMode.tiles,
+          icon: Icon(Ionicons.list_outline, size: 18),
+          tooltip: 'List',
+        ),
       ],
       selected: {mode},
       onSelectionChanged: (s) =>

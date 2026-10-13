@@ -1,3 +1,4 @@
+import 'package:beauty_app/core/core.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -14,10 +15,10 @@ class CheckoutScreen extends ConsumerStatefulWidget {
 }
 
 class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
-  final _phoneCtrl   = TextEditingController();
+  final _phoneCtrl = TextEditingController();
   final _addressCtrl = TextEditingController();
-  final _notesCtrl   = TextEditingController();
-  final _formKey     = GlobalKey<FormState>();
+  final _notesCtrl = TextEditingController();
+  final _formKey = GlobalKey<FormState>();
 
   DeliveryType _deliveryType = DeliveryType.pickup;
 
@@ -33,24 +34,26 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
     if (!(_formKey.currentState?.validate() ?? false)) return;
 
     final phone = _phoneCtrl.text.trim();
-    await ref.read(checkoutProvider.notifier).placeOrder(
-      deliveryType: _deliveryType,
-      deliveryAddress: {
-        if (_deliveryType == DeliveryType.delivery)
-          'address': _addressCtrl.text.trim(),
-        if (phone.isNotEmpty) 'phone': phone,
-      },
-      notes: _notesCtrl.text.trim().isEmpty ? null : _notesCtrl.text.trim(),
-    );
+    await ref
+        .read(checkoutProvider.notifier)
+        .placeOrder(
+          deliveryType: _deliveryType,
+          deliveryAddress: {
+            if (_deliveryType == DeliveryType.delivery)
+              'address': _addressCtrl.text.trim(),
+            if (phone.isNotEmpty) 'phone': phone,
+          },
+          notes: _notesCtrl.text.trim().isEmpty ? null : _notesCtrl.text.trim(),
+        );
   }
 
   @override
   Widget build(BuildContext context) {
     final checkoutState = ref.watch(checkoutProvider);
-    final cart          = ref.watch(cartProvider);
-    final cartNotifier  = ref.read(cartProvider.notifier);
-    final theme         = Theme.of(context);
-    final scheme        = theme.colorScheme;
+    final cart = ref.watch(cartProvider);
+    final cartNotifier = ref.read(cartProvider.notifier);
+    final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
 
     ref.listen<CheckoutState>(checkoutProvider, (_, next) {
       if (next is CheckoutSuccess) {
@@ -76,7 +79,7 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
     });
 
     final isPlacing = checkoutState is CheckoutPlacingOrder;
-    final total     = cartNotifier.subtotal;
+    final total = cartNotifier.subtotal;
     final isDelivery = _deliveryType == DeliveryType.delivery;
 
     return Scaffold(
@@ -89,61 +92,83 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               // ── Order summary ──────────────────────────────────────────
-              Text('Order summary',
-                  style: theme.textTheme.titleMedium
-                      ?.copyWith(fontWeight: FontWeight.w600)),
-              const SizedBox(height: 12),
-              ...cart.map((item) => Padding(
-                padding: const EdgeInsets.only(bottom: 8),
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    Expanded(
-                      child: Text('${item.productName} × ${item.quantity}',
-                          style: theme.textTheme.bodyMedium),
-                    ),
-                    Text('KSh ${item.total.toStringAsFixed(0)}',
-                        style: theme.textTheme.bodyMedium
-                            ?.copyWith(fontWeight: FontWeight.w600)),
-                  ],
+              Text(
+                'Order summary',
+                style: theme.textTheme.titleMedium?.copyWith(
+                  fontWeight: FontWeight.w600,
                 ),
-              )),
+              ),
+              const SizedBox(height: 12),
+              ...cart.map(
+                (item) => Padding(
+                  padding: const EdgeInsets.only(bottom: 8),
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      Expanded(
+                        child: Text(
+                          '${item.productName} × ${item.quantity}',
+                          style: theme.textTheme.bodyMedium,
+                        ),
+                      ),
+                      Text(
+                        'KSh ${item.total.toStringAsFixed(0)}',
+                        style: theme.textTheme.bodyMedium?.copyWith(
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
               const Divider(height: 24),
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  Text('Total',
-                      style: theme.textTheme.titleSmall
-                          ?.copyWith(fontWeight: FontWeight.w700)),
-                  Text('KSh ${total.toStringAsFixed(0)}',
-                      style: theme.textTheme.titleSmall?.copyWith(
-                          fontWeight: FontWeight.w700, color: scheme.primary)),
+                  Text(
+                    'Total',
+                    style: theme.textTheme.titleSmall?.copyWith(
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                  Text(
+                    'KSh ${total.toStringAsFixed(0)}',
+                    style: theme.textTheme.titleSmall?.copyWith(
+                      fontWeight: FontWeight.w700,
+                      color: scheme.primary,
+                    ),
+                  ),
                 ],
               ),
               const SizedBox(height: 28),
 
               // ── Delivery type ──────────────────────────────────────────
-              Text('How would you like to receive it?',
-                  style: theme.textTheme.titleMedium
-                      ?.copyWith(fontWeight: FontWeight.w600)),
+              Text(
+                'How would you like to receive it?',
+                style: theme.textTheme.titleMedium?.copyWith(
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
               const SizedBox(height: 12),
-              Row(children: [
-                _DeliveryOption(
-                  label: 'Pickup',
-                  icon: Ionicons.walk_outline,
-                  selected: _deliveryType == DeliveryType.pickup,
-                  onTap: () =>
-                      setState(() => _deliveryType = DeliveryType.pickup),
-                ),
-                const SizedBox(width: 12),
-                _DeliveryOption(
-                  label: 'Delivery',
-                  icon: Ionicons.bicycle_outline,
-                  selected: isDelivery,
-                  onTap: () =>
-                      setState(() => _deliveryType = DeliveryType.delivery),
-                ),
-              ]),
+              Row(
+                children: [
+                  _DeliveryOption(
+                    label: 'Pickup',
+                    icon: Ionicons.walk_outline,
+                    selected: _deliveryType == DeliveryType.pickup,
+                    onTap: () =>
+                        setState(() => _deliveryType = DeliveryType.pickup),
+                  ),
+                  const SizedBox(width: 12),
+                  _DeliveryOption(
+                    label: 'Delivery',
+                    icon: Ionicons.bicycle_outline,
+                    selected: isDelivery,
+                    onTap: () =>
+                        setState(() => _deliveryType = DeliveryType.delivery),
+                  ),
+                ],
+              ),
               if (isDelivery) ...[
                 const SizedBox(height: 16),
                 TextFormField(
@@ -169,7 +194,8 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
                 ),
                 validator: (v) {
                   final t = (v ?? '').trim();
-                  if (t.isEmpty) return isDelivery ? 'Enter a phone number' : null;
+                  if (t.isEmpty)
+                    return isDelivery ? 'Enter a phone number' : null;
                   return Validators.phone(t);
                 },
               ),
@@ -200,15 +226,22 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Text('Pay after ${isDelivery ? 'delivery' : 'pickup'}',
-                              style: theme.textTheme.titleSmall
-                                  ?.copyWith(fontWeight: FontWeight.w700)),
+                          Text(
+                            'Pay after ${isDelivery ? 'delivery' : 'pickup'}',
+                            style: theme.textTheme.titleSmall?.copyWith(
+                              fontWeight: FontWeight.w700,
+                            ),
+                          ),
                           const SizedBox(height: 4),
                           Text(
                             'Nothing is charged now. Pay the seller directly '
-                            '(cash or M-Pesa) when you receive your order — '
-                            'the seller will mark it as paid.',
-                            style: theme.textTheme.bodySmall,
+                            '(cash or M-Pesa) when you receive your order.',
+                            style: TextStyle(
+                              fontFamily: 'Nunito',
+                              fontSize: 12,
+                              fontWeight: FontWeight.w400,
+                              color: AppColors.textMid,
+                            ),
                           ),
                         ],
                       ),
@@ -228,7 +261,9 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
                           height: 22,
                           width: 22,
                           child: CircularProgressIndicator(
-                              strokeWidth: 2.5, color: Colors.white),
+                            strokeWidth: 2.5,
+                            color: Colors.white,
+                          ),
                         )
                       : Text('Place order · KSh ${total.toStringAsFixed(0)}'),
                 ),
@@ -276,14 +311,18 @@ class _DeliveryOption extends StatelessWidget {
           ),
           child: Column(
             children: [
-              Icon(icon,
-                  color: selected ? scheme.primary : scheme.onSurfaceVariant),
+              Icon(
+                icon,
+                color: selected ? scheme.primary : scheme.onSurfaceVariant,
+              ),
               const SizedBox(height: 6),
-              Text(label,
-                  style: TextStyle(
-                    fontWeight: FontWeight.w600,
-                    color: selected ? scheme.primary : scheme.onSurfaceVariant,
-                  )),
+              Text(
+                label,
+                style: TextStyle(
+                  fontWeight: FontWeight.w600,
+                  color: selected ? scheme.primary : scheme.onSurfaceVariant,
+                ),
+              ),
             ],
           ),
         ),

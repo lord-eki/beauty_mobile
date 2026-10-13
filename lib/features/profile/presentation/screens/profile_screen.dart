@@ -30,47 +30,56 @@ class ProfileScreen extends ConsumerWidget {
                 : null,
             child: user.profileImage == null
                 ? Text(
-              user.firstName.isNotEmpty ? user.firstName[0] : '?',
-              style: const TextStyle(fontSize: 28),
-            )
+                    user.firstName.isNotEmpty ? user.firstName[0] : '?',
+                    style: const TextStyle(fontSize: 28),
+                  )
                 : null,
           ),
           const SizedBox(height: 12),
           Center(
-            child: Text(user.fullName,
-                style: theme.textTheme.titleLarge
-                    ?.copyWith(fontWeight: FontWeight.w600)),
+            child: Text(
+              user.fullName,
+              style: theme.textTheme.titleLarge?.copyWith(
+                fontWeight: FontWeight.w600,
+              ),
+            ),
           ),
           Center(
-            child: Text(user.email,
-                style: theme.textTheme.bodyMedium
-                    ?.copyWith(color: theme.colorScheme.onSurfaceVariant)),
+            child: Text(
+              user.email,
+              style: theme.textTheme.bodyMedium?.copyWith(
+                color: theme.colorScheme.onSurfaceVariant,
+              ),
+            ),
           ),
           if (user.phone != null)
             Center(
-              child: Text(user.phone!,
-                  style: theme.textTheme.bodyMedium
-                      ?.copyWith(color: theme.colorScheme.onSurfaceVariant)),
+              child: Text(
+                user.phone!,
+                style: theme.textTheme.bodyMedium?.copyWith(
+                  color: theme.colorScheme.onSurfaceVariant,
+                ),
+              ),
             ),
           const SizedBox(height: 24),
           ListTile(
             leading: const Icon(Ionicons.create_outline),
             title: const Text('Edit profile'),
-            trailing: const Icon(Icons.chevron_right),
+            trailing: const Icon(Ionicons.chevron_forward_circle_outline),
             onTap: () => context.push(AppRoutes.editProfile),
           ),
           if (isProvider)
             ListTile(
               leading: const Icon(Ionicons.ribbon_outline),
               title: const Text('Subscription'),
-              trailing: const Icon(Icons.chevron_right),
+              trailing: const Icon(Ionicons.chevron_forward_circle_outline),
               onTap: () => context.push(AppRoutes.subscription),
             ),
           if (!isProvider)
             ListTile(
               leading: const Icon(Ionicons.receipt_outline),
               title: const Text('Orders'),
-              trailing: const Icon(Icons.chevron_right),
+              trailing: const Icon(Ionicons.chevron_forward_circle_outline),
               onTap: () => context.push(AppRoutes.orders),
             ),
           const Divider(height: 32),

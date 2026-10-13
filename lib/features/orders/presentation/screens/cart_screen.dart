@@ -11,9 +11,9 @@ class CartScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final cart   = ref.watch(cartProvider);
+    final cart = ref.watch(cartProvider);
     final notifier = ref.read(cartProvider.notifier);
-    final theme  = Theme.of(context);
+    final theme = Theme.of(context);
     final scheme = theme.colorScheme;
 
     if (cart.isEmpty) {
@@ -23,18 +23,27 @@ class CartScreen extends ConsumerWidget {
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              Icon(Ionicons.cart_outline,
-                  size: 72, color: scheme.onSurfaceVariant),
+              Icon(
+                Ionicons.cart_outline,
+                size: 72,
+                color: scheme.onSurfaceVariant,
+              ),
               const SizedBox(height: 16),
               Text('Your cart is empty', style: theme.textTheme.titleMedium),
               const SizedBox(height: 8),
-              Text('Add products to get started',
-                  style: theme.textTheme.bodyMedium?.copyWith(
-                      color: scheme.onSurfaceVariant)),
+              Text(
+                'Add products to get started',
+                style: theme.textTheme.bodyMedium?.copyWith(
+                  color: scheme.onSurfaceVariant,
+                ),
+              ),
               const SizedBox(height: 24),
-              ElevatedButton(
-                onPressed: () => context.go(AppRoutes.home),
-                child: const Text('Browse products'),
+              Padding(
+                padding: const EdgeInsets.all(8.0),
+                child: ElevatedButton(
+                  onPressed: () => context.go(AppRoutes.home),
+                  child: const Text('Browse products'),
+                ),
               ),
             ],
           ),
@@ -67,17 +76,20 @@ class CartScreen extends ConsumerWidget {
                   ClipRRect(
                     borderRadius: BorderRadius.circular(10),
                     child: SizedBox(
-                      width: 64, height: 64,
+                      width: 64,
+                      height: 64,
                       child: item.thumbnailUrl != null
                           ? CachedNetworkImage(
-                        imageUrl: item.thumbnailUrl!,
-                        fit: BoxFit.cover,
-                      )
+                              imageUrl: item.thumbnailUrl!,
+                              fit: BoxFit.cover,
+                            )
                           : Container(
-                        color: scheme.surfaceContainerHighest,
-                        child: Icon(Ionicons.bag_remove_outline,
-                            color: scheme.onSurfaceVariant),
-                      ),
+                              color: scheme.surfaceContainerHighest,
+                              child: Icon(
+                                Ionicons.bag_remove_outline,
+                                color: scheme.onSurfaceVariant,
+                              ),
+                            ),
                     ),
                   ),
                   const SizedBox(width: 12),
@@ -87,12 +99,18 @@ class CartScreen extends ConsumerWidget {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text(item.productName,
-                            style: theme.textTheme.titleSmall?.copyWith(
-                                fontWeight: FontWeight.w600)),
-                        Text(item.businessName,
-                            style: theme.textTheme.bodySmall?.copyWith(
-                                color: scheme.onSurfaceVariant)),
+                        Text(
+                          item.productName,
+                          style: theme.textTheme.titleSmall?.copyWith(
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
+                        Text(
+                          item.businessName,
+                          style: theme.textTheme.bodySmall?.copyWith(
+                            color: scheme.onSurfaceVariant,
+                          ),
+                        ),
                         const SizedBox(height: 8),
                         Row(
                           children: [
@@ -129,17 +147,22 @@ class CartScreen extends ConsumerWidget {
                             notifier.remove(item.productId);
                           } else {
                             notifier.updateQuantity(
-                                item.productId, item.quantity - 1);
+                              item.productId,
+                              item.quantity - 1,
+                            );
                           }
                         },
                         onIncrement: () => notifier.updateQuantity(
-                            item.productId, item.quantity + 1),
+                          item.productId,
+                          item.quantity + 1,
+                        ),
                       ),
                       const SizedBox(height: 8),
                       Text(
                         'KSh ${item.total.toStringAsFixed(0)}',
                         style: theme.textTheme.bodySmall?.copyWith(
-                            fontWeight: FontWeight.w600),
+                          fontWeight: FontWeight.w600,
+                        ),
                       ),
                     ],
                   ),
@@ -160,12 +183,12 @@ class CartScreen extends ConsumerWidget {
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  Text('Subtotal',
-                      style: theme.textTheme.titleSmall),
+                  Text('Subtotal', style: theme.textTheme.titleSmall),
                   Text(
                     'KSh ${notifier.subtotal.toStringAsFixed(0)}',
                     style: theme.textTheme.titleSmall?.copyWith(
-                        fontWeight: FontWeight.w700),
+                      fontWeight: FontWeight.w700,
+                    ),
                   ),
                 ],
               ),
@@ -198,7 +221,8 @@ class CartScreen extends ConsumerWidget {
               Navigator.of(ctx).pop();
             },
             style: TextButton.styleFrom(
-                foregroundColor: Theme.of(context).colorScheme.error),
+              foregroundColor: Theme.of(context).colorScheme.error,
+            ),
             child: const Text('Clear'),
           ),
         ],
@@ -232,7 +256,11 @@ class _QuantityStepper extends StatelessWidget {
             style: const TextStyle(fontWeight: FontWeight.w700),
           ),
         ),
-        _Btn(icon: Ionicons.add_circle_outline, onTap: onIncrement, scheme: scheme),
+        _Btn(
+          icon: Ionicons.add_circle_outline,
+          onTap: onIncrement,
+          scheme: scheme,
+        ),
       ],
     );
   }
@@ -249,9 +277,10 @@ class _Btn extends StatelessWidget {
     return GestureDetector(
       onTap: onTap,
       child: Container(
-        width: 28, height: 28,
+        width: 28,
+        height: 28,
         decoration: BoxDecoration(
-          color:        scheme.surfaceContainerHighest,
+          color: scheme.surfaceContainerHighest,
           borderRadius: BorderRadius.circular(8),
         ),
         child: Icon(icon, size: 16),
