@@ -7,6 +7,7 @@ import '../../../../shared/widgets/empty_state_card.dart';
 import '../../../../shared/widgets/shimmer_box.dart';
 import '../../domain/entities/product.dart';
 import '../providers/dashboard_providers.dart';
+import '../widgets/listing_quota.dart';
 import '../widgets/manage_card.dart';
 import '../widgets/product_form_sheet.dart';
 
@@ -26,7 +27,11 @@ class DashboardProductsScreen extends ConsumerWidget {
         actions: [
           IconButton(
             icon: const Icon(Ionicons.add_circle_outline),
-            onPressed: () => _openForm(context),
+            onPressed: () async {
+              if (await ensureCanAddListing(context, ref) && context.mounted) {
+                _openForm(context);
+              }
+            },
           ),
         ],
       ),
@@ -45,7 +50,11 @@ class DashboardProductsScreen extends ConsumerWidget {
                   message:
                       'Products you list will appear here for customers to shop.',
                   action: TextButton(
-                    onPressed: () => _openForm(context),
+                    onPressed: () async {
+              if (await ensureCanAddListing(context, ref) && context.mounted) {
+                _openForm(context);
+              }
+            },
                     child: const Text('Add your first product'),
                   ),
                 ),
@@ -53,15 +62,22 @@ class DashboardProductsScreen extends ConsumerWidget {
             );
           }
 
-          return RefreshIndicator(
-            onRefresh: () =>
-                ref.read(businessProductsProvider.notifier).refresh(),
-            child: ListView.separated(
-              padding: const EdgeInsets.all(16),
-              itemCount: list.length,
-              separatorBuilder: (_, _) => const SizedBox(height: 12),
-              itemBuilder: (ctx, i) => _ProductRow(product: list[i]),
-            ),
+          return Column(
+            children: [
+              const ListingQuotaBanner(),
+              Expanded(
+                child: RefreshIndicator(
+                  onRefresh: () =>
+                      ref.read(businessProductsProvider.notifier).refresh(),
+                  child: ListView.separated(
+                    padding: const EdgeInsets.all(16),
+                    itemCount: list.length,
+                    separatorBuilder: (_, _) => const SizedBox(height: 12),
+                    itemBuilder: (ctx, i) => _ProductRow(product: list[i]),
+                  ),
+                ),
+              ),
+            ],
           );
         },
       ),

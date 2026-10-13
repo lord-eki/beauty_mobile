@@ -7,6 +7,7 @@ import 'package:ionicons_plus/ionicons_plus.dart';
 import '../providers/chat_providers.dart';
 import '../../domain/entities/conversation.dart';
 import '../../../../core/router/app_router.dart';
+import '../../../auth/presentation/providers/auth_providers.dart';
 
 class InboxScreen extends ConsumerStatefulWidget {
   const InboxScreen({super.key});
@@ -75,11 +76,24 @@ class _InboxScreenState extends ConsumerState<InboxScreen> {
                   Text('No conversations yet',
                       style: theme.textTheme.titleMedium),
                   const SizedBox(height: 8),
-                  Text(
-                    'Start a chat from any business profile',
-                    style: theme.textTheme.bodyMedium?.copyWith(
-                        color: scheme.onSurfaceVariant),
+                  Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 32),
+                    child: Text(
+                      ref.watch(isProviderUserProvider)
+                          ? 'When a customer messages your business, the conversation will appear here.'
+                          : 'Tap Message on any business, service or product to start chatting.',
+                      textAlign: TextAlign.center,
+                      style: theme.textTheme.bodyMedium?.copyWith(
+                          color: scheme.onSurfaceVariant),
+                    ),
                   ),
+                  if (!ref.watch(isProviderUserProvider)) ...[
+                    const SizedBox(height: 16),
+                    FilledButton.tonal(
+                      onPressed: () => context.go(AppRoutes.home),
+                      child: const Text('Browse listings'),
+                    ),
+                  ],
                 ],
               ),
             );

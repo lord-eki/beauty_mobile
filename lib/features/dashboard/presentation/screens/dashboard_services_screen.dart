@@ -8,6 +8,7 @@ import '../../../../shared/widgets/shimmer_box.dart';
 import '../../../discoveries/domain/entities/listing.dart';
 import '../../../discoveries/presentation/widgets/discovery_widgets.dart';
 import '../providers/dashboard_providers.dart';
+import '../widgets/listing_quota.dart';
 import '../widgets/manage_card.dart';
 import '../widgets/service_form_sheet.dart';
 
@@ -24,7 +25,11 @@ class DashboardServicesScreen extends ConsumerWidget {
         actions: [
           IconButton(
             icon: const Icon(Ionicons.add_circle_outline),
-            onPressed: () => _openForm(context),
+            onPressed: () async {
+              if (await ensureCanAddListing(context, ref) && context.mounted) {
+                _openForm(context);
+              }
+            },
           ),
         ],
       ),
@@ -45,7 +50,11 @@ class DashboardServicesScreen extends ConsumerWidget {
                   message:
                       'Services you offer will appear here for customers to book.',
                   action: TextButton(
-                    onPressed: () => _openForm(context),
+                    onPressed: () async {
+              if (await ensureCanAddListing(context, ref) && context.mounted) {
+                _openForm(context);
+              }
+            },
                     child: const Text('Add your first service'),
                   ),
                 ),
@@ -53,15 +62,22 @@ class DashboardServicesScreen extends ConsumerWidget {
             );
           }
 
-          return RefreshIndicator(
-            onRefresh: () =>
-                ref.read(businessServicesProvider.notifier).refresh(),
-            child: ListView.separated(
-              padding: const EdgeInsets.all(16),
-              itemCount: list.length,
-              separatorBuilder: (_, _) => const SizedBox(height: 12),
-              itemBuilder: (ctx, i) => _ServiceRow(service: list[i]),
-            ),
+          return Column(
+            children: [
+              const ListingQuotaBanner(),
+              Expanded(
+                child: RefreshIndicator(
+                  onRefresh: () =>
+                      ref.read(businessServicesProvider.notifier).refresh(),
+                  child: ListView.separated(
+                    padding: const EdgeInsets.all(16),
+                    itemCount: list.length,
+                    separatorBuilder: (_, _) => const SizedBox(height: 12),
+                    itemBuilder: (ctx, i) => _ServiceRow(service: list[i]),
+                  ),
+                ),
+              ),
+            ],
           );
         },
       ),

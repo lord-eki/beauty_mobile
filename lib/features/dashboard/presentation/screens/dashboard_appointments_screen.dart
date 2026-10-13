@@ -7,6 +7,7 @@ import '../../../appointments/presentation/providers/appointment_providers.dart'
 import '../../../appointments/presentation/widgets/appointment_widgets.dart';
 import '../../../appointments/domain/entities/appointment.dart';
 import '../../../../shared/widgets/empty_state_card.dart';
+import '../../../../core/utils/external_links.dart';
 import '../../../../shared/widgets/shimmer_box.dart';
 import '../../../../shared/widgets/record_payment_sheet.dart';
 
@@ -175,6 +176,35 @@ class _BusinessAppointmentCard extends StatelessWidget {
                   style: theme.textTheme.bodySmall?.copyWith(
                       color: scheme.onSurfaceVariant)),
             ]),
+            if ((appointment.customerName ?? '').isNotEmpty) ...[
+              const SizedBox(height: 4),
+              Row(children: [
+                Icon(Ionicons.person_outline,
+                    size: 13, color: scheme.onSurfaceVariant),
+                const SizedBox(width: 5),
+                Expanded(
+                  child: Text(appointment.customerName!,
+                      style: theme.textTheme.bodySmall?.copyWith(
+                          fontWeight: FontWeight.w600)),
+                ),
+                if ((appointment.customerPhone ?? '').isNotEmpty) ...[
+                  IconButton(
+                    visualDensity: VisualDensity.compact,
+                    tooltip: 'Call',
+                    icon: const Icon(Ionicons.call_outline, size: 18),
+                    onPressed: () =>
+                        ExternalLinks.call(context, appointment.customerPhone!),
+                  ),
+                  IconButton(
+                    visualDensity: VisualDensity.compact,
+                    tooltip: 'WhatsApp',
+                    icon: const Icon(Ionicons.logo_whatsapp, size: 18),
+                    onPressed: () => ExternalLinks.whatsApp(
+                        context, appointment.customerPhone!),
+                  ),
+                ],
+              ]),
+            ],
             if (appointment.staffName != null) ...[
               const SizedBox(height: 4),
               Row(children: [

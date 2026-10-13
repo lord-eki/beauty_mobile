@@ -56,6 +56,8 @@ class AppointmentModel {
   final String? customerNotes;
   final String? businessNotes;
   final String? cancellationReason;
+  final String? customerName;
+  final String? customerPhone;
   final String createdAt;
 
   const AppointmentModel({
@@ -77,6 +79,8 @@ class AppointmentModel {
     this.customerNotes,
     this.businessNotes,
     this.cancellationReason,
+    this.customerName,
+    this.customerPhone,
     required this.createdAt,
   });
 
@@ -99,6 +103,8 @@ class AppointmentModel {
     customerNotes:      j['customer_notes'] as String?,
     businessNotes:      j['business_notes'] as String?,
     cancellationReason: j['cancellation_reason'] as String?,
+    customerName:       j['customer_name'] as String?,
+    customerPhone:      j['customer_phone'] as String?,
     createdAt:          j['created_at'] as String,
   );
 
@@ -121,6 +127,8 @@ class AppointmentModel {
     customerNotes:      customerNotes,
     businessNotes:      businessNotes,
     cancellationReason: cancellationReason,
+    customerName:       customerName,
+    customerPhone:      customerPhone,
     createdAt:          DateTime.parse(createdAt),
   );
 

@@ -457,21 +457,24 @@ class _EditProfileSheetState extends State<_EditProfileSheet> {
 
 // ── Subscription payment sheet ────────────────────────────────────────────────
 
-class _SubscriptionSheet extends StatefulWidget {
+class _SubscriptionSheet extends ConsumerStatefulWidget {
   const _SubscriptionSheet({required this.onPay});
   final Future<Failure?> Function(String phone) onPay;
 
   @override
-  State<_SubscriptionSheet> createState() => _SubscriptionSheetState();
+  ConsumerState<_SubscriptionSheet> createState() => _SubscriptionSheetState();
 }
 
-class _SubscriptionSheetState extends State<_SubscriptionSheet> {
+class _SubscriptionSheetState extends ConsumerState<_SubscriptionSheet> {
   final _phoneCtrl = TextEditingController();
   final _formKey   = GlobalKey<FormState>();
   bool _paying = false;
 
-  /// Single source of truth: AppConstants.monthlyPlanAmountKes
-  String get _price => AppConstants.monthlyPlanAmountKes.toStringAsFixed(0);
+  /// The server's plan price (config/subscription.php); the constant is only
+  /// a fallback while it loads.
+  String get _price => (ref.watch(subscriptionInfoProvider).value?.monthlyPrice ??
+          AppConstants.monthlyPlanAmountKes)
+      .toStringAsFixed(0);
 
   @override
   void dispose() {

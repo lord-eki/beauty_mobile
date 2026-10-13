@@ -12,6 +12,7 @@ import '../../../appointments/presentation/providers/appointment_providers.dart'
 import '../../../orders/presentation/providers/order_providers.dart';
 import '../../../chat/presentation/providers/chat_providers.dart';
 import '../../../discoveries/domain/entities/listing.dart';
+import '../../domain/entities/subscription_info.dart';
 import '../../../discoveries/presentation/providers/discovery_providers.dart';
 import '../../../auth/presentation/providers/auth_providers.dart';
 
@@ -255,6 +256,14 @@ class StaffNotifier extends AsyncNotifier<List<StaffMember>> {
 
 // ── Services & Products ──────────────────────────────────────────────────────
 
+/// Plan price + how many free listings are left.
+final subscriptionInfoProvider =
+    FutureProvider.autoDispose<SubscriptionInfo>((ref) async {
+  final r = await ref.watch(businessMgmtDsProvider).getSubscriptionInfo();
+  if (r.failure != null) throw r.failure!;
+  return r.info!;
+});
+
 /// The owner's own services (all of them, including inactive ones).
 final businessServicesProvider =
     AsyncNotifierProvider<BusinessServicesNotifier, List<Listing>>(
@@ -358,11 +367,12 @@ class DashboardManagementNotifier extends Notifier<void> {
     return (created: true, failure: uploadFailure);
   }
 
-  // ── Create / edit / delete (used by the dashboard form sheets) ────────────
+  // ── Create / edit / delete  ────────────
 
   BusinessManagementDataSource get _ds => ref.read(businessMgmtDsProvider);
 
   void _refreshLists() {
+    ref.invalidate(subscriptionInfoProvider);
     ref.invalidate(businessServicesProvider);
     ref.invalidate(businessProductsProvider);
     ref.invalidate(homeFeedProvider);

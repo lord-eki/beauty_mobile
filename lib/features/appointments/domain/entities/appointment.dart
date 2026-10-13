@@ -48,6 +48,8 @@ class Appointment {
   final String? customerNotes;
   final String? businessNotes;
   final String? cancellationReason;
+  final String? customerName;  
+  final String? customerPhone;
   final DateTime createdAt;
 
   const Appointment({
@@ -69,10 +71,11 @@ class Appointment {
     this.customerNotes,
     this.businessNotes,
     this.cancellationReason,
+    this.customerName,
+    this.customerPhone,
     required this.createdAt,
   });
 
-  /// Display date + time e.g. "Mon, 14 Apr · 9:00 AM"
   String get displayDateTime {
     final days   = ['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];
     final months = ['Jan','Feb','Mar','Apr','May','Jun',
@@ -82,8 +85,12 @@ class Appointment {
     return '$day, ${appointmentDate.day} $mon · $startTime';
   }
 
-  bool get isUpcoming =>
-      appointmentDate.isAfter(DateTime.now()) && status.isActive;
+ 
+  bool get isUpcoming {
+    final now = DateTime.now();
+    final startOfToday = DateTime(now.year, now.month, now.day);
+    return !appointmentDate.isBefore(startOfToday) && status.isActive;
+  }
 
   @override
   bool operator ==(Object other) =>

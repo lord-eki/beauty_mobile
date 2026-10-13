@@ -1,6 +1,7 @@
 import 'package:dio/dio.dart';
 import 'package:flutter/foundation.dart';
 import '../../../discoveries/domain/entities/listing.dart';
+import '../../domain/entities/subscription_info.dart';
 import '../models/dashboard_models.dart';
 import '../../../../core/errors/app_exception.dart';
 import '../../../../core/errors/failures.dart';
@@ -189,6 +190,22 @@ class BusinessManagementDataSource {
     }
   }
 
+  // GET /subscription/status — plan price + free-listing quota
+  Future<({SubscriptionInfo? info, Failure? failure})> getSubscriptionInfo() async {
+    try {
+      final res = await _dio.get('/subscription/status');
+      return (
+        info: SubscriptionInfo.fromJson(
+            Map<String, dynamic>.from(res.data['data'] as Map)),
+        failure: null,
+      );
+    } on DioException catch (e) {
+      return (info: null, failure: AppException.fromDioError(e).failure);
+    } catch (e) {
+      return (info: null, failure: UnknownFailure(e.toString()));
+    }
+  }
+
   // ── Services: list / update / delete ──────────────────────────────────────
 
   /// GET /business/services — ALL of the owner's services (incl. inactive).
@@ -312,9 +329,7 @@ class BusinessManagementDataSource {
     Future<({Map<String, dynamic>? product, Failure? failure})>
       uploadProductImages(String productId, List<String> imagePaths) async {
     try {
-      // PHP only builds an array from repeated `images[]` fields.
-      // A plain `images` key is overwritten and arrives as ONE file,
-      // which is why Laravel answered "images must be an array".
+    
       final formData = FormData.fromMap({
         'images[]': [
           for (final path in imagePaths) await MultipartFile.fromFile(path),
@@ -335,9 +350,7 @@ class BusinessManagementDataSource {
   Future<({Map<String, dynamic>? service, Failure? failure})>
       uploadServiceImages(String serviceId, List<String> imagePaths) async {
     try {
-      // PHP only builds an array from repeated `images[]` fields.
-      // A plain `images` key is overwritten and arrives as ONE file,
-      // which is why Laravel answered "images must be an array".
+
       final formData = FormData.fromMap({
         'images[]': [
           for (final path in imagePaths) await MultipartFile.fromFile(path),
