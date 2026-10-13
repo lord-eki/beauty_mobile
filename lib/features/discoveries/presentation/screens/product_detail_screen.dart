@@ -285,7 +285,7 @@ class _Content extends StatelessWidget {
                           businessName: p.businessName ?? 'Seller',
                         ),
                         icon: const Icon(Icons.chat_bubble_outline, size: 18),
-                        label: const Text('Message seller'),
+                        label: const Text('seller'),
                       ),
                     ),
                   ),

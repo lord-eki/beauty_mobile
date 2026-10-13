@@ -7,13 +7,20 @@ import '../../domain/entities/message.dart';
 import '../../domain/repositories/i_chat_repository.dart';
 import '../../domain/usecases/chat_usecases.dart';
 import '../../../auth/presentation/providers/auth_providers.dart';
+import 'package:hive_flutter/hive_flutter.dart';
+import '../../../../core/constants/app_constants.dart';
 import '../../../../core/errors/failures.dart';
 import '../../../../shared/providers/core_providers.dart';
 
 // ── Dependency wiring ─────────────────────────────────────────────────────────
 
 final _chatDsProvider = Provider<ChatRemoteDataSource>((ref) {
-  return ChatRemoteDataSource(ref.watch(dioProvider));
+  return ChatRemoteDataSource(
+    ref.watch(dioProvider),
+    // Saved inbox / message history for reading offline (per user)
+    cacheBox: Hive.box(AppConstants.hiveBoxChatQueue),
+    currentUserId: () => ref.read(currentUserProvider)?.id,
+  );
 });
 
 final chatRepositoryProvider = Provider<IChatRepository>((ref) {
@@ -46,12 +53,26 @@ AsyncNotifierProvider<ConversationsNotifier, List<Conversation>>(
 );
 
 class ConversationsNotifier extends AsyncNotifier<List<Conversation>> {
+  bool _offline = false;
+
+  /// True when the list on screen is the saved copy (no connection).
+  bool get isOffline => _offline;
+
   @override
-  Future<List<Conversation>> build() => _load();
+  Future<List<Conversation>> build() {
+    // Signing out wipes the saved chats from this device.
+    ref.listen(currentUserProvider, (prev, next) {
+      if (prev != null && next == null) {
+        ref.read(_chatDsProvider).clearCache();
+      }
+    });
+    return _load();
+  }
 
   Future<List<Conversation>> _load() async {
     final result = await ref.read(getConversationsUseCaseProvider).call();
     if (result.failure != null) throw result.failure!;
+    _offline = result.fromCache;
     return result.conversations!;
   }
 
@@ -99,24 +120,20 @@ class ConversationsNotifier extends AsyncNotifier<List<Conversation>> {
     state = await AsyncValue.guard(_load);
   }
 
-  /// Refresh without flashing a spinner (used by the inbox's background poll).
+  /// Refresh without flashing a spinner .
   Future<void> refreshSilently() async {
     final next = await AsyncValue.guard(_load);
-    // Keep showing the old list if the refresh failed (e.g. offline).
     if (next.hasValue) state = next;
   }
 }
 
-// ─────────────────────────────────────────────────────────────────────────────
-// MESSAGE STATE
-// ─────────────────────────────────────────────────────────────────────────────
 
 class MessageState {
   final List<Message> messages;
   final bool isLoading;
   final bool isSending;
   final Failure? failure;
-  final bool isConnected; // true while polling the server succeeds
+  final bool isConnected; 
 
   const MessageState({
     this.messages    = const [],
@@ -144,17 +161,6 @@ class MessageState {
   }
 }
 
-// ─────────────────────────────────────────────────────────────────────────────
-// CHAT NOTIFIER — one per open conversation (disposed when the screen closes)
-//
-// NEW MESSAGES: while the chat is open we ask the server every few seconds for
-// anything newer than the last message we have (`after_id`). No websocket
-// server is needed. The server marks incoming messages as read when fetched.
-//
-// OPTIMISTIC SEND: the message appears immediately with a temporary id; when
-// the server confirms, it is swapped for the real one (or marked failed so the
-// user can retry).
-// ─────────────────────────────────────────────────────────────────────────────
 
 final chatNotifierProvider = NotifierProvider.autoDispose
     .family<ChatNotifier, MessageState, String>(
@@ -199,7 +205,7 @@ class ChatNotifier extends Notifier<MessageState> {
       final afterId = initial ? null : _lastServerId;
       final result = await ref
           .read(getMessagesUseCaseProvider)
-          .call(conversationId);
+          .call(conversationId, afterId: afterId);
 
       if (result.failure != null) {
         state = state.copyWith(
@@ -216,7 +222,7 @@ class ChatNotifier extends Notifier<MessageState> {
       if (afterId == null) {
         state = state.copyWith(
           isLoading:   false,
-          isConnected: true,
+          isConnected: !result.fromCache,
           messages:    incoming,
           clearFailure: true,
         );

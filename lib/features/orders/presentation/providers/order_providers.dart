@@ -112,11 +112,6 @@ class CartNotifier extends Notifier<List<CartItem>> {
       state.any((i) => i.productId == productId);
 }
 
-// CHECKOUT STATE
-//
-// The app does NOT handle payment. The customer places the order, the seller
-// delivers (or hands it over), the customer pays the seller directly (cash,
-// M-Pesa, ...) and the SELLER then records the payment in the app.
 
 sealed class CheckoutState {}
 class CheckoutIdle         extends CheckoutState {}

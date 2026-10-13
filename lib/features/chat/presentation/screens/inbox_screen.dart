@@ -85,7 +85,28 @@ class _InboxScreenState extends ConsumerState<InboxScreen> {
             );
           }
 
-          return RefreshIndicator(
+          final offline = ref.read(conversationsProvider.notifier).isOffline;
+          return Column(children: [
+            if (offline)
+              Container(
+                width: double.infinity,
+                color: scheme.secondaryContainer,
+                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                child: Row(children: [
+                  Icon(Icons.cloud_off_outlined,
+                      size: 16, color: scheme.onSecondaryContainer),
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: Text(
+                      "You're offline — showing your saved conversations",
+                      style: TextStyle(
+                          fontSize: 12.5, color: scheme.onSecondaryContainer),
+                    ),
+                  ),
+                ]),
+              ),
+            Expanded(
+              child: RefreshIndicator(
             onRefresh: () =>
                 ref.read(conversationsProvider.notifier).refresh(),
             child: ListView.separated(
@@ -106,7 +127,9 @@ class _InboxScreenState extends ConsumerState<InboxScreen> {
                 },
               ),
             ),
-          );
+          ),
+            ),
+          ]);
         },
       ),
     );

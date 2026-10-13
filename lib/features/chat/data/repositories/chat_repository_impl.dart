@@ -11,12 +11,15 @@ class ChatRepositoryImpl implements IChatRepository {
   final ChatRemoteDataSource _remote;
 
   @override
-  Future<({List<Conversation>? conversations, Failure? failure})>
+  Future<({List<Conversation>? conversations, bool fromCache, Failure? failure})>
   getConversations() async {
     final result = await _remote.getConversations();
-    if (result.failure != null) return (conversations: null, failure: result.failure);
+    if (result.failure != null) {
+      return (conversations: null, fromCache: false, failure: result.failure);
+    }
     return (
     conversations: result.conversations!.map((c) => c.toEntity()).toList(),
+    fromCache:     result.fromCache,
     failure:       null,
     );
   }
@@ -31,13 +34,16 @@ class ChatRepositoryImpl implements IChatRepository {
   }
 
   @override
-  Future<({List<Message>? messages, Failure? failure})>
+  Future<({List<Message>? messages, bool fromCache, Failure? failure})>
   getMessages(String conversationId, {String? afterId}) async {
     final result = await _remote.getMessages(conversationId, afterId: afterId);
-    if (result.failure != null) return (messages: null, failure: result.failure);
+    if (result.failure != null) {
+      return (messages: null, fromCache: false, failure: result.failure);
+    }
     return (
-    messages: result.messages!.map((m) => m.toEntity()).toList(),
-    failure:  null,
+    messages:  result.messages!.map((m) => m.toEntity()).toList(),
+    fromCache: result.fromCache,
+    failure:   null,
     );
   }
 

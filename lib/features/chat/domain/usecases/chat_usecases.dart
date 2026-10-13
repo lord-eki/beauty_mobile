@@ -6,7 +6,7 @@ import '../../../../core/errors/failures.dart';
 class GetConversationsUseCase {
   const GetConversationsUseCase(this._repo);
   final IChatRepository _repo;
-  Future<({List<Conversation>? conversations, Failure? failure})> call() =>
+  Future<({List<Conversation>? conversations, bool fromCache, Failure? failure})> call() =>
       _repo.getConversations();
 }
 
@@ -22,10 +22,11 @@ class StartConversationUseCase {
 class GetMessagesUseCase {
   const GetMessagesUseCase(this._repo);
   final IChatRepository _repo;
-  Future<({List<Message>? messages, Failure? failure})> call(
-      String conversationId,
-      ) =>
-      _repo.getMessages(conversationId);
+  Future<({List<Message>? messages, bool fromCache, Failure? failure})> call(
+    String conversationId, {
+    String? afterId,
+  }) =>
+      _repo.getMessages(conversationId, afterId: afterId);
 }
 
 class SendMessageUseCase {

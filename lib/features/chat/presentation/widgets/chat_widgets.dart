@@ -288,7 +288,7 @@ class ConnectionBanner extends StatelessWidget {
       padding: const EdgeInsets.symmetric(vertical: 6),
       color:   Colors.orange[700],
       child: const Text(
-        'Reconnecting...',
+        'No connection — showing saved messages, retrying…',
         textAlign: TextAlign.center,
         style: TextStyle(color: Colors.white, fontSize: 12),
       ),
