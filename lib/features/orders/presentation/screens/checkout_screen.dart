@@ -5,7 +5,6 @@ import 'package:go_router/go_router.dart';
 import 'package:ionicons_plus/ionicons_plus.dart';
 import '../providers/order_providers.dart';
 import '../../domain/entities/order.dart';
-import '../../../../core/utils/validators.dart';
 
 class CheckoutScreen extends ConsumerStatefulWidget {
   const CheckoutScreen({super.key});
@@ -194,8 +193,9 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
                 ),
                 validator: (v) {
                   final t = (v ?? '').trim();
-                  if (t.isEmpty)
+                  if (t.isEmpty) {
                     return isDelivery ? 'Enter a phone number' : null;
+                  }
                   return Validators.phone(t);
                 },
               ),

@@ -33,7 +33,7 @@ class ListingCard extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            // ── Photos ───────────────────────────────────────────────────────
+            // ── Photos
             AspectRatio(
               aspectRatio: 16 / 10,
               child: Stack(
@@ -59,6 +59,12 @@ class ListingCard extends StatelessWidget {
                       top: 40,
                       left: 10,
                       child: _Badge(label: 'Offer', color: scheme.error),
+                    ),
+                  if (l.isBoosted)
+                    Positioned(
+                      top: 10,
+                      bottom: 10,
+                      child: _Badge(label: 'Featured', color: scheme.primary),
                     ),
                 ],
               ),
@@ -232,6 +238,18 @@ class ListingCard extends StatelessWidget {
                       ],
                     ),
                   ],
+                  const SizedBox(height: 12),
+                  SizedBox(
+                    width: double.infinity,
+                    child: FilledButton.tonalIcon(
+                      onPressed: onTap,
+                      label: const Text('View Details'),
+                      icon: Icon(
+                        Ionicons.arrow_forward_circle_outline,
+                        size: 18,
+                      ),
+                    ),
+                  ),
                 ],
               ),
             ),
@@ -410,6 +428,16 @@ class ListingGridCard extends StatelessWidget {
                           ),
                         ],
                       ),
+                    const SizedBox(height: 6),
+                    SizedBox(
+                      width: double.infinity,
+                      height: 32,
+                      child: FilledButton.tonal(
+                        onPressed: onTap,
+                        style: FilledButton.styleFrom(padding: EdgeInsets.zero),
+                        child: const Text('View details'),
+                      ),
+                    ),
                   ],
                 ),
               ),
@@ -585,6 +613,18 @@ class ListingTile extends StatelessWidget {
                         ),
                       ),
                     ],
+                    Align(
+                      alignment: Alignment.centerRight,
+                      child: TextButton(
+                        onPressed: onTap,
+                        style: TextButton.styleFrom(
+                          visualDensity: VisualDensity.compact,
+                          minimumSize: const Size(0, 28),
+                          padding: EdgeInsets.zero,
+                        ),
+                        child: const Text('Details ›'),
+                      ),
+                    ),
                   ],
                 ),
               ),
@@ -618,7 +658,7 @@ class SliverListings extends StatelessWidget {
             crossAxisCount: 2,
             mainAxisSpacing: 12,
             crossAxisSpacing: 12,
-            mainAxisExtent: 268,
+            mainAxisExtent: 308,
           ),
           itemCount: items.length,
           itemBuilder: (_, i) =>

@@ -1,3 +1,4 @@
+import 'package:beauty_app/features/chat/presentation/widgets/message_bell.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -45,7 +46,7 @@ class DashboardHomeScreen extends ConsumerWidget {
           },
           child: CustomScrollView(
             slivers: [
-              // ── Header ────────────────────────────────────────────────
+              //  Header
               SliverToBoxAdapter(
                 child: Padding(
                   padding: const EdgeInsets.fromLTRB(20, 20, 20, 8),
@@ -73,6 +74,7 @@ class DashboardHomeScreen extends ConsumerWidget {
                           ],
                         ),
                       ),
+                      MessageBell(),
                       // Subscription warning badge
                       profile.maybeWhen(
                         data: (p) => p.isSubscriptionExpiringSoon

@@ -73,7 +73,9 @@ class _LoggingInterceptor extends Interceptor {
   void onRequest(RequestOptions options, RequestInterceptorHandler handler) {
     assert(() {
       
-      print('→ ${options.method} ${options.path}');
+      if (kDebugMode) {
+        print('→ ${options.method} ${options.path}');
+      }
       return true;
     }());
     handler.next(options);

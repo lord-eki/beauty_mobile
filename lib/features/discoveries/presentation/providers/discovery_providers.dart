@@ -1,3 +1,5 @@
+import 'dart:math';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../dashboard/domain/entities/product.dart';
 import '../../data/datasources/discovery_remote_datasource.dart';
@@ -10,7 +12,7 @@ import '../../domain/usecases/discovery_usecases.dart';
 import '../../../../core/errors/failures.dart';
 import '../../../../shared/providers/core_providers.dart';
 
-// ── Dependency wiring ─────────────────────────────────────────────────────────
+//  Dependency wiring
 
 final discoveryRemoteDsProvider = Provider<DiscoveryRemoteDataSource>((ref) {
   return DiscoveryRemoteDataSource(
@@ -22,30 +24,30 @@ final discoveryRemoteDsProvider = Provider<DiscoveryRemoteDataSource>((ref) {
 final discoveryRepositoryProvider = Provider<IDiscoveryRepository>((ref) {
   return DiscoveryRepositoryImpl(
     remoteDataSource: ref.watch(discoveryRemoteDsProvider),
-    businessesBox:    ref.watch(businessesBoxProvider),
-    categoriesBox:    ref.watch(categoriesBoxProvider),
+    businessesBox: ref.watch(businessesBoxProvider),
+    categoriesBox: ref.watch(categoriesBoxProvider),
   );
 });
 
 final getCategoriesUseCaseProvider = Provider<GetCategoriesUseCase>(
-      (ref) => GetCategoriesUseCase(ref.watch(discoveryRepositoryProvider)),
+  (ref) => GetCategoriesUseCase(ref.watch(discoveryRepositoryProvider)),
 );
 final searchBusinessesUseCaseProvider = Provider<SearchBusinessesUseCase>(
-      (ref) => SearchBusinessesUseCase(ref.watch(discoveryRepositoryProvider)),
+  (ref) => SearchBusinessesUseCase(ref.watch(discoveryRepositoryProvider)),
 );
 final getFeaturedUseCaseProvider = Provider<GetFeaturedBusinessesUseCase>(
-      (ref) => GetFeaturedBusinessesUseCase(ref.watch(discoveryRepositoryProvider)),
+  (ref) => GetFeaturedBusinessesUseCase(ref.watch(discoveryRepositoryProvider)),
 );
 final getBusinessDetailUseCaseProvider = Provider<GetBusinessDetailUseCase>(
-      (ref) => GetBusinessDetailUseCase(ref.watch(discoveryRepositoryProvider)),
+  (ref) => GetBusinessDetailUseCase(ref.watch(discoveryRepositoryProvider)),
 );
 
-// ── Categories ────────────────────────────────────────────────────────────────
+//  Categories
 
 final categoriesProvider =
-AsyncNotifierProvider<CategoriesNotifier, List<Category>>(
-  CategoriesNotifier.new,
-);
+    AsyncNotifierProvider<CategoriesNotifier, List<Category>>(
+      CategoriesNotifier.new,
+    );
 
 class CategoriesNotifier extends AsyncNotifier<List<Category>> {
   @override
@@ -56,7 +58,7 @@ class CategoriesNotifier extends AsyncNotifier<List<Category>> {
   }
 }
 
-// ── Latest products (home) ────────────────────────────────────────────────────
+//  Latest products
 
 final latestProductsProvider = FutureProvider<List<Product>>((ref) async {
   final result = await ref.watch(discoveryRemoteDsProvider).getLatestProducts();
@@ -64,37 +66,67 @@ final latestProductsProvider = FutureProvider<List<Product>>((ref) async {
   return result.products!;
 });
 
-final productDetailProvider =
-    FutureProvider.autoDispose.family<Product, String>((ref, id) async {
-  final result = await ref.watch(discoveryRemoteDsProvider).getProduct(id);
-  if (result.failure != null) throw result.failure!;
-  return result.product!;
-});
+final productDetailProvider = FutureProvider.autoDispose
+    .family<Product, String>((ref, id) async {
+      final result = await ref.watch(discoveryRemoteDsProvider).getProduct(id);
+      if (result.failure != null) throw result.failure!;
+      return result.product!;
+    });
 
-// ── Home feed (services + products) ──────────────────────────────────────────
+//  Home feed
 
-final homeFeedProvider =
-    AsyncNotifierProvider<HomeFeedNotifier, List<Listing>>(HomeFeedNotifier.new);
+final homeFeedProvider = AsyncNotifierProvider<HomeFeedNotifier, List<Listing>>(
+  HomeFeedNotifier.new,
+);
 
 class HomeFeedNotifier extends AsyncNotifier<List<Listing>> {
-  ListingType? _type; // null = everything
+  ListingType? _type;
   ListingType? get type => _type;
 
   bool _offline = false;
 
-  /// True when the list on screen is the saved copy (no connection).
   bool get isOffline => _offline;
+
+  int _page = 1;
+  bool _hasNext = false;
+  int _seed = Random().nextInt(10);
+  bool get hasNext => _hasNext && !_offline;
 
   @override
   Future<List<Listing>> build() => _load();
 
   Future<List<Listing>> _load() async {
+    _page = 1;
+
     final r = await ref
         .read(discoveryRemoteDsProvider)
-        .getListings(type: _type, perPage: 10);
+        .getListings(type: _type, perPage: 10, page: 1, seed: _seed);
     if (r.failure != null) throw r.failure!;
     _offline = r.fromCache;
+    _hasNext = r.hasNextPage;
+
     return r.items!;
+  }
+
+  Future<void> loadMore() async {
+    final current = state.value;
+    if (current == null || !_hasNext || _offline) return;
+
+    try {
+      final r = await ref
+          .read(discoveryRemoteDsProvider)
+          .getListings(type: _type, perPage: 10, page: _page + 1, seed: _seed);
+      if (r.failure != null) return;
+      if (!identical(state.value, current)) return;
+      _page++;
+      _hasNext = r.hasNextPage;
+      final seen = current.map((l) => '${l.type.name}-${l.id}').toSet();
+      state = AsyncData([
+        ...current,
+        ...r.items!.where((l) => seen.add('${l.type.name}-${l.id}')),
+      ]);
+    } finally {
+    }
   }
 
   Future<void> setType(ListingType? t) async {
@@ -104,23 +136,24 @@ class HomeFeedNotifier extends AsyncNotifier<List<Listing>> {
   }
 
   Future<void> refresh() async {
+    _seed = Random().nextInt(10);
     state = await AsyncValue.guard(_load);
   }
 }
 
-final serviceDetailProvider =
-    FutureProvider.autoDispose.family<Listing, String>((ref, id) async {
-  final result = await ref.watch(discoveryRemoteDsProvider).getService(id);
-  if (result.failure != null) throw result.failure!;
-  return result.service!;
-});
+final serviceDetailProvider = FutureProvider.autoDispose
+    .family<Listing, String>((ref, id) async {
+      final result = await ref.watch(discoveryRemoteDsProvider).getService(id);
+      if (result.failure != null) throw result.failure!;
+      return result.service!;
+    });
 
-// ── Featured businesses ───────────────────────────────────────────────────────
+//  Featured businesses
 
 final featuredBusinessesProvider =
-AsyncNotifierProvider<FeaturedNotifier, List<Business>>(
-  FeaturedNotifier.new,
-);
+    AsyncNotifierProvider<FeaturedNotifier, List<Business>>(
+      FeaturedNotifier.new,
+    );
 
 class FeaturedNotifier extends AsyncNotifier<List<Business>> {
   @override
@@ -140,7 +173,7 @@ class FeaturedNotifier extends AsyncNotifier<List<Business>> {
   }
 }
 
-// ── Search state ──────────────────────────────────────────────────────────────
+//  Search state
 
 class SearchState {
   final List<Listing> results;
@@ -154,12 +187,12 @@ class SearchState {
   final String? categoryId;
 
   const SearchState({
-    this.results       = const [],
-    this.currentPage   = 0,
-    this.hasNextPage   = false,
-    this.isLoading     = false,
+    this.results = const [],
+    this.currentPage = 0,
+    this.hasNextPage = false,
+    this.isLoading = false,
     this.isLoadingMore = false,
-    this.isRefreshing  = false,
+    this.isRefreshing = false,
     this.failure,
     this.query,
     this.categoryId,
@@ -180,21 +213,22 @@ class SearchState {
     bool clearFailure = false,
   }) {
     return SearchState(
-      results:       results       ?? this.results,
-      currentPage:   currentPage   ?? this.currentPage,
-      hasNextPage:   hasNextPage   ?? this.hasNextPage,
-      isLoading:     isLoading     ?? this.isLoading,
+      results: results ?? this.results,
+      currentPage: currentPage ?? this.currentPage,
+      hasNextPage: hasNextPage ?? this.hasNextPage,
+      isLoading: isLoading ?? this.isLoading,
       isLoadingMore: isLoadingMore ?? this.isLoadingMore,
-      isRefreshing:  isRefreshing  ?? this.isRefreshing,
-      failure:       clearFailure  ? null : (failure ?? this.failure),
-      query:         query         ?? this.query,
-      categoryId:    categoryId    ?? this.categoryId,
+      isRefreshing: isRefreshing ?? this.isRefreshing,
+      failure: clearFailure ? null : (failure ?? this.failure),
+      query: query ?? this.query,
+      categoryId: categoryId ?? this.categoryId,
     );
   }
 }
 
-final searchNotifierProvider =
-NotifierProvider<SearchNotifier, SearchState>(SearchNotifier.new);
+final searchNotifierProvider = NotifierProvider<SearchNotifier, SearchState>(
+  SearchNotifier.new,
+);
 
 class SearchNotifier extends Notifier<SearchState> {
   @override
@@ -202,12 +236,14 @@ class SearchNotifier extends Notifier<SearchState> {
 
   Future<({List<Listing>? businesses, bool hasNextPage, Failure? failure})>
   _fetch({String? query, String? categoryId, required int page}) async {
-    final r = await ref.read(discoveryRemoteDsProvider).getListings(
-          query: query,
-          categoryId: categoryId,
-          page: page,
-        );
-    return (businesses: r.items, hasNextPage: r.hasNextPage, failure: r.failure);
+    final r = await ref
+        .read(discoveryRemoteDsProvider)
+        .getListings(query: query, categoryId: categoryId, page: page);
+    return (
+      businesses: r.items,
+      hasNextPage: r.hasNextPage,
+      failure: r.failure,
+    );
   }
 
   Future<void> search({String? query, String? categoryId}) async {
@@ -218,11 +254,11 @@ class SearchNotifier extends Notifier<SearchState> {
     }
 
     state = state.copyWith(
-      isLoading:    true,
-      results:      [],
-      currentPage:  0,
-      query:        query,
-      categoryId:   categoryId,
+      isLoading: true,
+      results: [],
+      currentPage: 0,
+      query: query,
+      categoryId: categoryId,
       clearFailure: true,
     );
 
@@ -234,8 +270,8 @@ class SearchNotifier extends Notifier<SearchState> {
     }
 
     state = state.copyWith(
-      isLoading:   false,
-      results:     result.businesses ?? [],
+      isLoading: false,
+      results: result.businesses ?? [],
       currentPage: 1,
       hasNextPage: result.hasNextPage,
     );
@@ -245,7 +281,11 @@ class SearchNotifier extends Notifier<SearchState> {
     if (!state.hasNextPage || state.isLoadingMore) return;
     state = state.copyWith(isLoadingMore: true);
 
-    final result = await _fetch(query: state.query, categoryId: state.categoryId, page: state.currentPage + 1);
+    final result = await _fetch(
+      query: state.query,
+      categoryId: state.categoryId,
+      page: state.currentPage + 1,
+    );
 
     if (result.failure != null) {
       state = state.copyWith(isLoadingMore: false, failure: result.failure);
@@ -254,9 +294,9 @@ class SearchNotifier extends Notifier<SearchState> {
 
     state = state.copyWith(
       isLoadingMore: false,
-      results:       [...state.results, ...result.businesses ?? []],
-      currentPage:   state.currentPage + 1,
-      hasNextPage:   result.hasNextPage,
+      results: [...state.results, ...result.businesses ?? []],
+      currentPage: state.currentPage + 1,
+      hasNextPage: result.hasNextPage,
     );
   }
 
@@ -264,7 +304,11 @@ class SearchNotifier extends Notifier<SearchState> {
     if (state.isRefreshing) return;
     state = state.copyWith(isRefreshing: true, clearFailure: true);
 
-    final result = await _fetch(query: state.query, categoryId: state.categoryId, page: 1);
+    final result = await _fetch(
+      query: state.query,
+      categoryId: state.categoryId,
+      page: 1,
+    );
 
     if (result.failure != null) {
       state = state.copyWith(isRefreshing: false, failure: result.failure);
@@ -273,19 +317,19 @@ class SearchNotifier extends Notifier<SearchState> {
 
     state = state.copyWith(
       isRefreshing: false,
-      results:      result.businesses ?? [],
-      currentPage:  1,
-      hasNextPage:  result.hasNextPage,
+      results: result.businesses ?? [],
+      currentPage: 1,
+      hasNextPage: result.hasNextPage,
     );
   }
 
   void clearFailure() => state = state.copyWith(clearFailure: true);
 }
 
-final businessDetailProvider = AsyncNotifierProvider.family<
-    BusinessDetailNotifier, Business, String>(
+final businessDetailProvider =
+    AsyncNotifierProvider.family<BusinessDetailNotifier, Business, String>(
       (arg) => BusinessDetailNotifier(arg),
-);
+    );
 
 class BusinessDetailNotifier extends AsyncNotifier<Business> {
   BusinessDetailNotifier(this.businessId);
@@ -307,14 +351,14 @@ class BusinessDetailNotifier extends AsyncNotifier<Business> {
   }
 }
 
-// ── Listing layout (cards / 2-per-row grid / compact tiles) ──────────────────
+// Listing layout
 
 enum ListingViewMode { cards, grid, tiles }
 
 final listingViewModeProvider =
     NotifierProvider<ListingViewModeNotifier, ListingViewMode>(
-  ListingViewModeNotifier.new,
-);
+      ListingViewModeNotifier.new,
+    );
 
 class ListingViewModeNotifier extends Notifier<ListingViewMode> {
   static const _key = 'listing_view_mode';

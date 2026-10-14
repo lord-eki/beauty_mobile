@@ -17,15 +17,12 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
   final _searchCtrl = TextEditingController();
   String? _selectedCategoryId;
 
-  // Debounce timer — waits 400ms after typing stops before searching
-  // This prevents one API call per keystroke
   DateTime _lastTyped = DateTime.now();
 
   @override
   void initState() {
     super.initState();
     _selectedCategoryId = widget.initialCategoryId;
-    // Trigger initial search on mount
     WidgetsBinding.instance.addPostFrameCallback((_) {
       ref
           .read(searchNotifierProvider.notifier)
@@ -42,7 +39,6 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
   void _onQueryChanged(String query) {
     _lastTyped = DateTime.now();
     final typed = _lastTyped;
-    // Wait 400ms then search if no new character was typed
     Future.delayed(const Duration(milliseconds: 400), () {
       if (_lastTyped == typed && mounted) {
         ref
@@ -102,7 +98,7 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
       ),
       body: Column(
         children: [
-          // ── Category filter chips ──────────────────────────────────────
+          //  Category filter chips
           categories.maybeWhen(
             data: (cats) => SizedBox(
               height: 52,
@@ -112,7 +108,7 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
                   horizontal: 16,
                   vertical: 6,
                 ),
-                itemCount: cats.length + 1, // +1 for "All" chip
+                itemCount: cats.length + 1,
                 separatorBuilder: (_, _) => const SizedBox(width: 8),
                 itemBuilder: (_, i) {
                   if (i == 0) {
@@ -157,7 +153,7 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
 
           const Divider(height: 1),
 
-          // ── Results ────────────────────────────────────────────────────
+          //  Results
           Expanded(
             child: Builder(
               builder: (_) {
@@ -213,26 +209,39 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
                 return RefreshIndicator(
                   onRefresh: () =>
                       ref.read(searchNotifierProvider.notifier).refresh(),
-                  child: CustomScrollView(
-                    slivers: [
-                      SliverPadding(
-                        padding: const EdgeInsets.all(16),
-                        sliver: SliverListings(
-                          items: searchState.results,
-                          mode: ref.watch(listingViewModeProvider),
-                          onTap: (l) => openListing(context, l),
-                        ),
-                      ),
-                      if (searchState.hasNextPage)
-                        SliverToBoxAdapter(
-                          child: _LoadMore(
-                            onVisible: () => ref
-                                .read(searchNotifierProvider.notifier)
-                                .loadMore(),
+                  child: NotificationListener<ScrollNotification>(
+                    onNotification: (n) {
+                      if (n.metrics.axis == Axis.vertical &&
+                          n.metrics.extentAfter < 400) {
+                        ref.read(homeFeedProvider.notifier).loadMore();
+                      }
+                      return false;
+                    },
+                    child: CustomScrollView(
+                      slivers: [
+                        SliverPadding(
+                          padding: const EdgeInsets.all(16),
+                          sliver: SliverListings(
+                            items: searchState.results,
+                            mode: ref.watch(listingViewModeProvider),
+                            onTap: (l) => openListing(context, l),
                           ),
                         ),
-                      const SliverToBoxAdapter(child: SizedBox(height: 24)),
-                    ],
+                        if (searchState.hasNextPage)
+                          const SliverToBoxAdapter(
+                            child: Padding(
+                              padding: EdgeInsetsGeometry.all(20),
+                              child: Center(
+                                child: CircularProgressIndicator(
+                                  strokeWidth: 2,
+                                ),
+                              ),
+                            ),
+                          ),
+
+                        const SliverToBoxAdapter(child: SizedBox(height: 24)),
+                      ],
+                    ),
                   ),
                 );
               },
@@ -242,30 +251,4 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
       ),
     );
   }
-}
-
-
-/// Sits at the end of the results; when it scrolls into view it asks for the
-/// next page.
-class _LoadMore extends StatefulWidget {
-  const _LoadMore({required this.onVisible});
-
-  final VoidCallback onVisible;
-
-  @override
-  State<_LoadMore> createState() => _LoadMoreState();
-}
-
-class _LoadMoreState extends State<_LoadMore> {
-  @override
-  void initState() {
-    super.initState();
-    WidgetsBinding.instance.addPostFrameCallback((_) => widget.onVisible());
-  }
-
-  @override
-  Widget build(BuildContext context) => const Padding(
-        padding: EdgeInsets.symmetric(horizontal: 16),
-        child: ShimmerCard(height: 100),
-      );
 }

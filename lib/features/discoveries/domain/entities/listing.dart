@@ -1,4 +1,3 @@
-
 enum ListingType { service, product }
 
 class Listing {
@@ -17,6 +16,7 @@ class Listing {
     this.durationMinutes,
     this.isHomeService = false,
     this.isActive = true,
+    this.isBoosted = false,
     this.stockQuantity,
     this.brand,
     this.businessId,
@@ -53,6 +53,7 @@ class Listing {
   final String? brand;
 
   final bool isActive;
+  final bool isBoosted;
 
   // Business
   final String? businessId;
@@ -72,7 +73,10 @@ class Listing {
   bool get isProduct => type == ListingType.product;
 
   bool get hasDiscount =>
-      isProduct && discountedPrice != null && price != null && discountedPrice! < price!;
+      isProduct &&
+      discountedPrice != null &&
+      price != null &&
+      discountedPrice! < price!;
 
   double? get effectivePrice =>
       isProduct ? (hasDiscount ? discountedPrice : price) : priceMin;
@@ -96,7 +100,6 @@ class Listing {
 
   String? get primaryLocation => locations.isEmpty ? null : locations.first;
 
-  // ── Parsing ────────────────────────────────────────────────────────────────
 
   factory Listing.fromService(Map<String, dynamic> j) {
     final biz = _biz(j['business_profile']);
@@ -113,6 +116,7 @@ class Listing {
       durationMinutes: _i(j['duration_minutes']),
       isHomeService: j['is_home_service'] == true || j['is_home_service'] == 1,
       isActive: j['is_active'] == null ? true : (j['is_active'] == true || j['is_active'] == 1),
+      isBoosted: j['is_boosted'] == true || j['is_boosted'] == 1 || j['is_boosted'] == '1',
       businessId: (j['business_profile_id'] ?? biz.id)?.toString(),
       businessName: biz.name,
       businessType: biz.type,
@@ -142,6 +146,7 @@ class Listing {
       stockQuantity: _i(j['stock_quantity']),
       brand: j['brand'] as String?,
       isActive: j['is_active'] == null ? true : (j['is_active'] == true || j['is_active'] == 1),
+      isBoosted: j['is_boosted'] == true || j['is_boosted'] == 1 || j['is_boosted'] == '1',
       businessId: (j['business_profile_id'] ?? biz.id)?.toString(),
       businessName: biz.name,
       businessType: biz.type,
@@ -156,13 +161,13 @@ class Listing {
     );
   }
 
-  // ── Helpers ────────────────────────────────────────────────────────────────
 
   static String _money(double v) =>
       'KSh ${v.toStringAsFixed(0).replaceAllMapped(RegExp(r'\B(?=(\d{3})+(?!\d))'), (_) => ',')}';
 
-  static double? _d(dynamic v) =>
-      v == null ? null : (v is num ? v.toDouble() : double.tryParse(v.toString()));
+  static double? _d(dynamic v) => v == null
+      ? null
+      : (v is num ? v.toDouble() : double.tryParse(v.toString()));
 
   static int? _i(dynamic v) =>
       v == null ? null : (v is num ? v.toInt() : int.tryParse(v.toString()));
