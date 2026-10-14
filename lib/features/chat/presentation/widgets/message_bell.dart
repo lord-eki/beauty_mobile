@@ -29,7 +29,7 @@ class _MessageBellState extends ConsumerState<MessageBell>
   @override
   void initState() {
     super.initState();
-    _poll = Timer.periodic(Duration(seconds: 20), (_) {
+    _poll = Timer.periodic(Duration(seconds: 5), (_) {
       if (ref.read(currentUserProvider) != null) {
         ref.read(conversationsProvider.notifier).refreshSilently();
       }
@@ -98,8 +98,8 @@ class _MessageBellState extends ConsumerState<MessageBell>
               label: Text(count > 99 ? '99+' : '$count'),
               child: Icon(
                 count > 0
-                    ? Ionicons.notifications_circle_outline
-                    : Ionicons.notifications_off_circle_outline,
+                    ? Ionicons.notifications_outline
+                    : Ionicons.notifications_off_outline,
               ),
             ),
           ),
@@ -201,20 +201,23 @@ class _MessageTray extends ConsumerWidget {
                     );
                   },
                 ),
-                
-                SizedBox(height: 8,),
-                SizedBox(
-                  width: double.infinity,
-                  child: OutlinedButton(
-                    onPressed: (){
-                      final router = GoRouter.of(context);
-                      Navigator.pop(context);
-                      router.go(AppRoutes.inbox);
-                    },
-                    child: Text(unread.length > 5 ? 'View all (${unread.length})' : 'Open inbox')
-                  )
-                )
 
+            SizedBox(height: 8),
+            SizedBox(
+              width: double.infinity,
+              child: OutlinedButton(
+                onPressed: () {
+                  final router = GoRouter.of(context);
+                  Navigator.pop(context);
+                  router.go(AppRoutes.inbox);
+                },
+                child: Text(
+                  unread.length > 5
+                      ? 'View all (${unread.length})'
+                      : 'Open inbox',
+                ),
+              ),
+            ),
           ],
         ),
       ),

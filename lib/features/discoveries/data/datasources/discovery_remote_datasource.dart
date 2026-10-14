@@ -199,6 +199,11 @@ class DiscoveryRemoteDataSource {
                 : Listing.fromProduct(m),
           );
         }
+
+        final pg = res.data['meta']?['pagination'];
+        final cur = pg?['current_page'] as int? ?? 1;
+        final last = pg?['total_pages'] as int? ?? 1;
+        if (cur < last) hasNext = true;
       }
 
       if (svc != null) collect(responses[i++], ListingType.service);
@@ -265,7 +270,7 @@ class DiscoveryRemoteDataSource {
     }
   }
 
-  // ── Saved copies of individual listings (so detail pages work offline) ─────
+  //  Saved copies of individual listings (so detail pages work offline)
 
   void _putDetail(String type, dynamic id, Map<String, dynamic> json) {
     try {
@@ -312,7 +317,7 @@ class DiscoveryRemoteDataSource {
 
     for (var i = 0; i < a.length || i < b.length; i++) {
       if (i < a.length) out.add(a[i]);
-      if (i < a.length) out.add(b[i]);
+      if (i < b.length) out.add(b[i]);
     }
 
     return out;

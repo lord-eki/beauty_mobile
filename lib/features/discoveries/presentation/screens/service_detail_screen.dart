@@ -11,6 +11,7 @@ import '../../domain/entities/listing.dart';
 import '../../../chat/presentation/widgets/chat_launcher.dart';
 import '../providers/discovery_providers.dart';
 import '../widgets/discovery_widgets.dart';
+import 'package:ionicons_plus/ionicons_plus.dart';
 
 class ServiceDetailScreen extends ConsumerWidget {
   const ServiceDetailScreen({super.key, required this.serviceId});
@@ -45,15 +46,22 @@ class ServiceDetailScreen extends ConsumerWidget {
                   child: Row(
                     children: [
                       OutlinedButton.icon(
+                        style: OutlinedButton.styleFrom(
+                          minimumSize: const Size(0, 50),
+                        ),
                         onPressed: service.businessId == null
                             ? null
                             : () => messageBusiness(
-                                  context,
-                                  ref,
-                                  businessId: service.businessId!,
-                                  businessName: service.businessName ?? 'Business',
-                                ),
-                        icon: const Icon(Icons.chat_bubble_outline, size: 18),
+                                context,
+                                ref,
+                                businessId: service.businessId!,
+                                businessName:
+                                    service.businessName ?? 'Business',
+                              ),
+                        icon: const Icon(
+                          Ionicons.chatbox_ellipses_outline,
+                          size: 18,
+                        ),
                         label: const Text('Message'),
                       ),
                       const SizedBox(width: 12),
@@ -126,25 +134,36 @@ class _Content extends StatelessWidget {
                       _Pill(label: s.categoryName!, color: scheme.primary),
                     if (s.durationMinutes != null)
                       _Pill(
-                          label: '${s.durationMinutes} min',
-                          color: scheme.secondary),
+                        label: '${s.durationMinutes} min',
+                        color: scheme.secondary,
+                      ),
                     if (s.isHomeService)
                       _Pill(label: 'Home service', color: Colors.teal),
                   ],
                 ),
                 const SizedBox(height: 12),
-                Text(s.title,
-                    style: theme.textTheme.headlineSmall
-                        ?.copyWith(fontWeight: FontWeight.w700)),
+                Text(
+                  s.title,
+                  style: theme.textTheme.headlineSmall?.copyWith(
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
                 const SizedBox(height: 8),
-                Text(s.priceLabel,
-                    style: theme.textTheme.headlineSmall?.copyWith(
-                        color: scheme.primary, fontWeight: FontWeight.w800)),
+                Text(
+                  s.priceLabel,
+                  style: theme.textTheme.headlineSmall?.copyWith(
+                    color: scheme.primary,
+                    fontWeight: FontWeight.w800,
+                  ),
+                ),
                 if (descriptionBullets(s.description).isNotEmpty) ...[
                   const SizedBox(height: 24),
-                  Text("What's included",
-                      style: theme.textTheme.titleMedium
-                          ?.copyWith(fontWeight: FontWeight.w600)),
+                  Text(
+                    "What's included",
+                    style: theme.textTheme.titleMedium?.copyWith(
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
                   const SizedBox(height: 8),
                   BulletDescription(text: s.description),
                 ],
@@ -154,9 +173,12 @@ class _Content extends StatelessWidget {
                     s.weeklyHours != null ||
                     s.todayHours != null) ...[
                   const SizedBox(height: 24),
-                  Text('Where & when',
-                      style: theme.textTheme.titleMedium
-                          ?.copyWith(fontWeight: FontWeight.w600)),
+                  Text(
+                    'Where & when',
+                    style: theme.textTheme.titleMedium?.copyWith(
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
                   const SizedBox(height: 8),
                   Card(
                     margin: EdgeInsets.zero,
@@ -167,7 +189,9 @@ class _Content extends StatelessWidget {
                         children: [
                           for (final loc in s.locations)
                             _InfoRow(
-                                icon: Icons.location_on_outlined, text: loc),
+                              icon: Icons.location_on_outlined,
+                              text: loc,
+                            ),
                           if (s.openToday != null)
                             _InfoRow(
                               icon: Icons.access_time,
@@ -180,8 +204,9 @@ class _Content extends StatelessWidget {
                             ),
                           if (s.weeklyHours != null)
                             _InfoRow(
-                                icon: Icons.calendar_month_outlined,
-                                text: s.weeklyHours!),
+                              icon: Icons.calendar_month_outlined,
+                              text: s.weeklyHours!,
+                            ),
                         ],
                       ),
                     ),
@@ -198,19 +223,26 @@ class _Content extends StatelessWidget {
                       title: Row(
                         children: [
                           Flexible(
-                            child: Text(s.businessName ?? 'View business',
-                                overflow: TextOverflow.ellipsis),
+                            child: Text(
+                              s.businessName ?? 'View business',
+                              overflow: TextOverflow.ellipsis,
+                            ),
                           ),
                           if (s.verified) ...[
                             const SizedBox(width: 4),
-                            Icon(Icons.verified,
-                                size: 16, color: scheme.primary),
+                            Icon(
+                              Icons.verified,
+                              size: 16,
+                              color: scheme.primary,
+                            ),
                           ],
                         ],
                       ),
-                      subtitle: Text(s.reviewCount > 0
-                          ? '${s.rating.toStringAsFixed(1)} ★ · ${s.reviewCount} reviews'
-                          : 'Offered by'),
+                      subtitle: Text(
+                        s.reviewCount > 0
+                            ? '${s.rating.toStringAsFixed(1)} ★ · ${s.reviewCount} reviews'
+                            : 'Offered by',
+                      ),
                       trailing: const Icon(Icons.chevron_right),
                       onTap: () => context.push('/business/${s.businessId}'),
                     ),
@@ -244,8 +276,11 @@ class _InfoRow extends StatelessWidget {
           Icon(icon, size: 18, color: c),
           const SizedBox(width: 10),
           Expanded(
-              child: Text(text,
-                  style: theme.textTheme.bodyMedium?.copyWith(color: c))),
+            child: Text(
+              text,
+              style: theme.textTheme.bodyMedium?.copyWith(color: c),
+            ),
+          ),
         ],
       ),
     );
@@ -260,13 +295,14 @@ class _Pill extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Container(
-        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-        decoration: BoxDecoration(
-          color: color.withValues(alpha: 0.12),
-          borderRadius: BorderRadius.circular(20),
-        ),
-        child: Text(label,
-            style: TextStyle(
-                color: color, fontSize: 12, fontWeight: FontWeight.w600)),
-      );
+    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+    decoration: BoxDecoration(
+      color: color.withValues(alpha: 0.12),
+      borderRadius: BorderRadius.circular(20),
+    ),
+    child: Text(
+      label,
+      style: TextStyle(color: color, fontSize: 12, fontWeight: FontWeight.w600),
+    ),
+  );
 }
