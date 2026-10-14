@@ -64,7 +64,7 @@ class _ImageGalleryState extends State<ImageGallery> {
             ),
           ),
         ),
-        // Photo count, e.g. "2/5"
+        
         Positioned(
           top: widget.compact ? 6 : 10,
           right: widget.compact ? 6 : 10,

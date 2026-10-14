@@ -62,7 +62,7 @@ class ListingCard extends StatelessWidget {
                     ),
                   if (l.isBoosted)
                     Positioned(
-                      top: 10,
+                      right: 10,
                       bottom: 10,
                       child: _Badge(label: 'Featured', color: scheme.primary),
                     ),
@@ -75,7 +75,7 @@ class ListingCard extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  // ── Title + price ──────────────────────────────────────────
+                  // ── Title + price 
                   Row(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
