@@ -169,6 +169,27 @@ Future<({bool success , Failure? failure})>logout() async {
     }
   }
 
+  //PUT /api/user/profile
+  Future<({UserModel? user, Failure? failure})> updateProfile({
+      required String firstName,
+      required String lastName,
+      required String phone,
+  }) async{
+      try{
+        final res = await _dio.put('/user/profile',data: {
+          'first_name':firstName,
+          'last_name':lastName,
+          'phone' : phone
+        });
+
+        return (user: UserModel.fromJson(res.data['data'] as Map<String,dynamic>), failure: null);
+      }on DioException catch(e){
+        return (user: null, failure: AppException.fromDioError(e).failure);
+      }catch(e){
+        return (user: null , failure: UnknownFailure(e.toString()));
+      }
+  }
+
 
 
 

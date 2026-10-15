@@ -62,12 +62,9 @@ class AuthRepositoryImpl implements IAuthRepository {
 
   @override
   Future<({bool? success, Failure? failure})> logout() async {
-    // Revoke the token on the server first. If we wipe local storage first
-    // the request goes out without a token (401) and the token stays valid.
     try {
-      await _remote.logout().timeout(const Duration(seconds: 5));
+      await _remote.logout().timeout(const Duration(seconds: 8));
     } catch (_) {
-      // Offline / slow server: still log the user out locally.
     }
     await _clearSession();
     return (success: true, failure: null);
@@ -132,6 +129,12 @@ class AuthRepositoryImpl implements IAuthRepository {
     required String otp,
   }) async {
     final result = await _remote.verifyPhone(phone: phone, otp: otp);
+    if(result.failure == null){
+      final fresh = await _remote.getProfile();
+      if(fresh.user != null){
+        await _userBox.put('current_user', fresh.user!.toHive());
+      }
+    }
     return (success: result.success, failure: result.failure);
   }
 
@@ -200,6 +203,16 @@ class AuthRepositoryImpl implements IAuthRepository {
       }
       return null;
     }
+  }
+
+  @override
+  Future<({User? user , Failure? failure})> updateProfile({required String firstName, required String lastName, required String phone}) async{
+      final result = await _remote.updateProfile(firstName: firstName, lastName: lastName, phone: phone);
+      if(result.failure != null) return (user: null, failure: result.failure);
+
+      await _userBox.put('current_user', result.user!.toHive());
+
+      return (user: result.user!.toEntity(), failure: null);
   }
 
   

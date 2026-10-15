@@ -57,8 +57,8 @@ class UserModel {
     'last_name':         lastName,
     'profile_image':     profileImage,
     'user_type':         userType,
-    'email_verified_at': emailVerified,
-    'phone_verified_at': phoneVerified,
+    'email_verified': emailVerified,
+    'phone_verified': phoneVerified,
     'is_active':         isActive,
     'created_at':        createdAt,
   };

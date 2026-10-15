@@ -137,7 +137,6 @@ class ConversationRouteArgs {
 }
 
 /// Screens a guest may NOT open. Everything else (home, search, business /
-/// service / product detail, categories) is public.
 bool _requiresAuth(String loc) =>
     loc.startsWith('/appointments') ||
     loc.startsWith('/book') ||
@@ -154,7 +153,6 @@ final appRouterProvider = Provider<GoRouter>((ref) {
   final seenOnboarding = prefs.getBool(AppConstants.prefIsOnboarded) ?? false;
 
   final router = GoRouter(
-    // First launch: onboarding once. After that: straight to the listings.
     initialLocation: seenOnboarding ? AppRoutes.home : AppRoutes.onboarding,
     debugLogDiagnostics: false,
     refreshListenable: _AuthNotifierListenable(ref),
@@ -162,13 +160,13 @@ final appRouterProvider = Provider<GoRouter>((ref) {
       final auth = ref.read(authNotifierProvider);
       final loc = state.matchedLocation;
 
-      // Session still being restored (native splash is still showing).
       if (auth is AuthInitial) return null;
 
-      final onAuthOrOnboarding =
-          loc.startsWith('/auth') || loc == AppRoutes.onboarding;
+      // final onAuthOrOnboarding =
+      //     loc.startsWith('/auth') || loc == AppRoutes.onboarding;
+      
+      final onAuthOrOnboarding = loc.startsWith('/auth') && loc !=AppRoutes.verifyOtp || loc == AppRoutes.onboarding;
 
-      //  Signed in 
       if (auth is AuthAuthenticated) {
         final isProvider = auth.user.isProvider;
 

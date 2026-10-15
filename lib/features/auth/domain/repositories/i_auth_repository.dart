@@ -41,4 +41,6 @@ abstract class IAuthRepository {
   });
 
   Future<({bool? success , Failure? failure})> resendEmailVerification();
+
+  Future<({User? user, Failure? failure})> updateProfile ({required String firstName,required String lastName,required String phone});
 }

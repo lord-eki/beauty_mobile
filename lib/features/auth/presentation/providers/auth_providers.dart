@@ -60,6 +60,10 @@ final resendEmailVerificationUseCaseProvider =
           ResendEmailVerificationUsecase(ref.watch(authRepositoryProvider)),
     );
 
+final updateUserProfileUseCaseProvider = Provider<UpdateUserProfileUseCase>(
+  (ref) => UpdateUserProfileUseCase(ref.watch(authRepositoryProvider)),
+);
+
 /// The three possible states of auth.
 sealed class AuthState {}
 
@@ -94,6 +98,7 @@ final authNotifierProvider = StateNotifierProvider<AuthNotifier, AuthState>((
     resendEmailVerificationUseCase: ref.watch(
       resendEmailVerificationUseCaseProvider,
     ),
+    updateProfileUseCase: ref.watch(updateUserProfileUseCaseProvider),
   );
 });
 
@@ -108,6 +113,7 @@ class AuthNotifier extends StateNotifier<AuthState> {
     required VerifyPhoneUseCase verifyPhoneUseCase,
     required ResendOtpUseCase resendOtpUseCase,
     required ResendEmailVerificationUsecase resendEmailVerificationUseCase,
+    required UpdateUserProfileUseCase updateProfileUseCase,
   }) : _login = loginUseCase,
        _register = registerUseCase,
        _logout = logoutUseCase,
@@ -117,6 +123,7 @@ class AuthNotifier extends StateNotifier<AuthState> {
        _verifyPhone = verifyPhoneUseCase,
        _resendOtp = resendOtpUseCase,
        _resendEmailVerification = resendEmailVerificationUseCase,
+       _updateProfile = updateProfileUseCase,
        super(AuthInitial()) {
     SessionController.onSessionExpired = _handleSessionExpired;
     restoreSession();
@@ -131,12 +138,12 @@ class AuthNotifier extends StateNotifier<AuthState> {
   final VerifyPhoneUseCase _verifyPhone;
   final ResendOtpUseCase _resendOtp;
   final ResendEmailVerificationUsecase _resendEmailVerification;
+  final UpdateUserProfileUseCase _updateProfile;
 
   User? get currentUser =>
       state is AuthAuthenticated ? (state as AuthAuthenticated).user : null;
 
   Future<void> restoreSession() async {
-
     try {
       final result = await _restoreSession();
       state = result.user != null
@@ -193,13 +200,11 @@ class AuthNotifier extends StateNotifier<AuthState> {
     await _logout();
   }
 
-
   void _handleSessionExpired() {
     if (state is AuthUnauthenticated) return;
     logout();
   }
 
-  /// Returns the failure if any, null on success.
   Future<Failure?> forgotPassword({required String email}) async {
     final result = await _forgotPassword(email: email);
     return result.failure;
@@ -237,6 +242,22 @@ class AuthNotifier extends StateNotifier<AuthState> {
   Future<Failure?> resendOtp({required String phone}) async {
     final result = await _resendOtp(phone: phone);
     return result.failure;
+  }
+
+  Future<Failure?> updateProfile({
+    required String firstName,
+    required String lastName,
+    required String phone,
+  }) async {
+    final result = await _updateProfile(
+      firstName: firstName,
+      lastName: lastName,
+      phone: phone,
+    );
+    if (result.failure != null) return result.failure;
+
+    state = AuthAuthenticated(result.user!);
+    return null;
   }
 
   Future<Failure?> resendEmailVerification() async {

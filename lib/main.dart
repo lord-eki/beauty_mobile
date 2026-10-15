@@ -47,6 +47,7 @@ Future<void> main() async {
     ),
   );
 }
+ 
 
 class BeautyMarketplaceApp extends ConsumerWidget {
   const BeautyMarketplaceApp({super.key});
@@ -55,7 +56,6 @@ class BeautyMarketplaceApp extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final router = ref.watch(appRouterProvider);
 
-    // Release the native splash as soon as auth has been resolved.
     ref.listen<AuthState>(authNotifierProvider, (_, next) {
       if (next is! AuthInitial) FlutterNativeSplash.remove();
     });

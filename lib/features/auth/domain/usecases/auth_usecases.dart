@@ -64,7 +64,7 @@ class ForgotPasswordUseCase {
   }
 }
 
-// ── Reset password ────────────────────────────────────────────────────────────
+//  Reset password 
 
 class ResetPasswordUseCase {
   const ResetPasswordUseCase(this._repository);
@@ -83,7 +83,7 @@ class ResetPasswordUseCase {
   }
 }
 
-// ── Verify phone ──────────────────────────────────────────────────────────────
+//  Verify phone 
 
 class VerifyPhoneUseCase {
   const VerifyPhoneUseCase(this._repository);
@@ -106,7 +106,7 @@ class ResendOtpUseCase {
   }
 }
 
-// ---- Verify email -------
+//  Verify email 
 class ResendEmailVerificationUsecase {
   const ResendEmailVerificationUsecase(this._repository);
   final IAuthRepository _repository;
@@ -114,4 +114,14 @@ class ResendEmailVerificationUsecase {
   Future<({bool? success , Failure? failure})> call(){
     return _repository.resendEmailVerification();
   }
+
+  
 }
+
+// Update profile
+  class UpdateUserProfileUseCase{
+    const UpdateUserProfileUseCase(this._repository);
+    final IAuthRepository _repository;
+
+    Future<({User? user, Failure? failure})> call({required String firstName, required String lastName, required phone}) => _repository.updateProfile(firstName: firstName, lastName: lastName, phone: phone);
+  }

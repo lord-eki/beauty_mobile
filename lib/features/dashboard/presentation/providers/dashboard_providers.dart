@@ -16,7 +16,7 @@ import '../../domain/entities/subscription_info.dart';
 import '../../../discoveries/presentation/providers/discovery_providers.dart';
 import '../../../auth/presentation/providers/auth_providers.dart';
 
-// ── Dependency wiring ─────────────────────────────────────────────────────────
+//  Dependency wiring 
 
 final businessMgmtDsProvider = Provider<BusinessManagementDataSource>(
       (ref) => BusinessManagementDataSource(ref.watch(dioProvider)),
@@ -78,7 +78,7 @@ final uploadServiceImagesUseCaseProvider = Provider<UploadServiceImagesUseCase>(
 );
 
 
-// ── Business profile ──────────────────────────────────────────────────────────
+//  Business profile 
 
 final myBusinessProfileProvider =
 AsyncNotifierProvider<MyBusinessProfileNotifier, BusinessProfile>(
@@ -88,8 +88,6 @@ AsyncNotifierProvider<MyBusinessProfileNotifier, BusinessProfile>(
 class MyBusinessProfileNotifier extends AsyncNotifier<BusinessProfile> {
   @override
   Future<BusinessProfile> build() async {
-    // Stale-while-revalidate: show the cached profile instantly (works
-    // offline), then refresh quietly in the background.
     final cached = ref.read(businessMgmtRepoProvider).getCachedProfile();
     if (cached != null) {
       Future.microtask(_refreshQuietly);
@@ -104,13 +102,9 @@ class MyBusinessProfileNotifier extends AsyncNotifier<BusinessProfile> {
   Future<void> _refreshQuietly() async {
     final result = await ref.read(getMyProfileUseCaseProvider).call();
     if (!ref.mounted) return;
-    // On failure keep showing the cached copy and stay silent.
     if (result.profile != null) state = AsyncData(result.profile!);
   }
 
-  /// First-time setup. Only call this when the current state is an
-  /// AsyncError carrying a NotFoundFailure (see _DashboardShell) — the
-  /// backend rejects a second call for an account that already has one.
   Future<Failure?> createBusinessProfile({
     required String businessName,
     required String businessType,
@@ -158,7 +152,7 @@ class MyBusinessProfileNotifier extends AsyncNotifier<BusinessProfile> {
   }
 }
 
-// ── Schedule ──────────────────────────────────────────────────────────────────
+//  Schedule 
 
 final scheduleProvider =
 AsyncNotifierProvider<ScheduleNotifier, List<ServiceAvailability>>(
@@ -182,7 +176,7 @@ class ScheduleNotifier extends AsyncNotifier<List<ServiceAvailability>> {
   }
 }
 
-// ── Products ──────────────────────────────────────────────────────────────────
+//  Products 
 
 final businessProductsProvider =
 AsyncNotifierProvider<BusinessProductsNotifier, List<Product>>(
@@ -207,7 +201,7 @@ class BusinessProductsNotifier extends AsyncNotifier<List<Product>> {
   }
 }
 
-// ── Staff ─────────────────────────────────────────────────────────────────────
+//  Staff 
 
 final staffProvider =
 AsyncNotifierProvider<StaffNotifier, List<StaffMember>>(
@@ -247,16 +241,15 @@ class StaffNotifier extends AsyncNotifier<List<StaffMember>> {
     final result =
     await ref.read(removeStaffUseCaseProvider).call(staffId);
     if (result.failure != null) {
-      state = AsyncData(previous); // restore on failure
+      state = AsyncData(previous); 
       return result.failure;
     }
     return null;
   }
 }
 
-// ── Services & Products ──────────────────────────────────────────────────────
+//  Services & Products 
 
-/// Plan price + how many free listings are left.
 final subscriptionInfoProvider =
     FutureProvider.autoDispose<SubscriptionInfo>((ref) async {
   final r = await ref.watch(businessMgmtDsProvider).getSubscriptionInfo();
@@ -264,7 +257,6 @@ final subscriptionInfoProvider =
   return r.info!;
 });
 
-/// The owner's own services (all of them, including inactive ones).
 final businessServicesProvider =
     AsyncNotifierProvider<BusinessServicesNotifier, List<Listing>>(
   BusinessServicesNotifier.new,
@@ -450,6 +442,12 @@ class DashboardManagementNotifier extends Notifier<void> {
   Future<Failure?> setProductActive(String id, bool active) async {
     final r = await _ds.updateProduct(id, {'is_active': active});
     if (r.failure == null) _refreshLists();
+    return r.failure;
+  }
+
+  Future<Failure?> setProductStock(String id, int quantity)async{
+    final r = await _ds.updateProduct(id,{'stock_quantity': quantity});
+    if(r.failure == null) _refreshLists();
     return r.failure;
   }
 
