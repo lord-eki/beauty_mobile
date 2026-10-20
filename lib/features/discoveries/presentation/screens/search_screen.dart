@@ -213,7 +213,7 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
                     onNotification: (n) {
                       if (n.metrics.axis == Axis.vertical &&
                           n.metrics.extentAfter < 400) {
-                        ref.read(homeFeedProvider.notifier).loadMore();
+                        ref.read(searchNotifierProvider.notifier).loadMore();
                       }
                       return false;
                     },

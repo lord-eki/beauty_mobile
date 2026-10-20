@@ -89,6 +89,7 @@ class HomeFeedNotifier extends AsyncNotifier<List<Listing>> {
 
   int _page = 1;
   bool _hasNext = false;
+  bool _loadingMore =  false;
   int _seed = Random().nextInt(10);
   bool get hasNext => _hasNext && !_offline;
 
@@ -111,6 +112,8 @@ class HomeFeedNotifier extends AsyncNotifier<List<Listing>> {
   Future<void> loadMore() async {
     final current = state.value;
     if (current == null || !_hasNext || _offline) return;
+    if(_loadingMore) return;
+    _loadingMore =  true;
 
     try {
       final r = await ref
@@ -126,6 +129,7 @@ class HomeFeedNotifier extends AsyncNotifier<List<Listing>> {
         ...r.items!.where((l) => seen.add('${l.type.name}-${l.id}')),
       ]);
     } finally {
+      _loadingMore =  false;
     }
   }
 
@@ -231,6 +235,7 @@ final searchNotifierProvider = NotifierProvider<SearchNotifier, SearchState>(
 );
 
 class SearchNotifier extends Notifier<SearchState> {
+  int _seed = Random().nextInt(10);
   @override
   SearchState build() => const SearchState();
 
@@ -238,7 +243,7 @@ class SearchNotifier extends Notifier<SearchState> {
   _fetch({String? query, String? categoryId, required int page}) async {
     final r = await ref
         .read(discoveryRemoteDsProvider)
-        .getListings(query: query, categoryId: categoryId, page: page);
+        .getListings(query: query, categoryId: categoryId, page: page,seed: _seed);
     return (
       businesses: r.items,
       hasNextPage: r.hasNextPage,
@@ -252,6 +257,8 @@ class SearchNotifier extends Notifier<SearchState> {
         state.results.isNotEmpty) {
       return;
     }
+
+    _seed =  Random().nextInt(10);
 
     state = state.copyWith(
       isLoading: true,
@@ -302,6 +309,7 @@ class SearchNotifier extends Notifier<SearchState> {
 
   Future<void> refresh() async {
     if (state.isRefreshing) return;
+    _seed =  Random().nextInt(10);
     state = state.copyWith(isRefreshing: true, clearFailure: true);
 
     final result = await _fetch(
